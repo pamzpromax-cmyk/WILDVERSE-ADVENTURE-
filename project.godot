@@ -9,6 +9,9 @@ run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 config/description="An original open-world wildlife and exploration adventure."
 
+[autoload]
+GameState="*res://scripts/game_state.gd"
+
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720
