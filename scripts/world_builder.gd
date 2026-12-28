@@ -71,11 +71,11 @@ func _process(delta: float) -> void:
 	if driving_vehicle and is_instance_valid(current_transport) and is_instance_valid(player):
 		match current_transport_mode:
 			"horse":
-				player.global_position = current_transport.global_position + Vector3.UP * 1.42
+				player.global_position = current_transport.global_position + Vector3.UP * 1.17
 			"boat":
-				player.global_position = current_transport.global_position + Vector3.UP * 0.88
+				player.global_position = current_transport.global_position + Vector3.UP * 0.25
 			"plane":
-				player.global_position = current_transport.global_position + Vector3.UP * 0.42
+				player.global_position = current_transport.global_position + Vector3.UP * 0.35
 		player.global_rotation.y = current_transport.global_rotation.y
 	interaction_scan_timer -= delta
 	if interaction_scan_timer <= 0.0:
@@ -1233,8 +1233,12 @@ func _exit_transport() -> void:
 			return
 	current_transport.call("set_drive_input", 0.0, 0.0)
 	current_transport.call("set_occupied", false)
-	var exit_side := current_transport.global_basis.x * 2.5
-	player.global_position = current_transport.global_position + exit_side + Vector3(0, 0.35, 0)
+	var exit_distance := 2.5
+	if current_transport_mode == "boat":
+		exit_distance = 8.5
+	var exit_position := current_transport.global_position + current_transport.global_basis.x * exit_distance
+	exit_position.y = _terrain_height(exit_position.x, exit_position.z) + 0.35
+	player.global_position = exit_position
 	player.rotation.y = current_transport.rotation.y
 	player.velocity = Vector3.ZERO
 	player.visible = true
