@@ -4,6 +4,7 @@ var selected_region := "Emerald Canopy"
 
 func _ready() -> void:
 	selected_region = GameState.selected_region
+	UINavigation.add_back_arrow(self)
 	$Page/Content/RegionButtons/EmeraldButton.pressed.connect(func(): _select_region("Emerald Canopy", "Ancient forest trails, hidden clearings and rare birds."))
 	$Page/Content/RegionButtons/RiverButton.pressed.connect(func(): _select_region("Riverlands", "Waterfalls, winding rivers and lakeside camps."))
 	$Page/Content/RegionButtons/HighlandButton.pressed.connect(func(): _select_region("Highland Frontier", "Rocky ridges, misty valleys and mountain wildlife."))
@@ -19,7 +20,15 @@ func _select_region(region: String, description: String) -> void:
 	_update_region(region, description)
 
 func _update_region(region: String, description: String) -> void:
-	$Page/Content/RegionInfo.text = "DESTINATION: " + region.to_upper() + "\n" + description
+	var transport := "HORSE"
+	match region:
+		"Riverlands":
+			transport = "RESCUE BOAT"
+		"Highland Frontier":
+			transport = "AIRCRAFT"
+		"Savannah Basin":
+			transport = "FIELD JEEP"
+	$Page/Content/RegionInfo.text = "DESTINATION: " + region.to_upper() + "\n" + description + "\nREQUIRED CAMPAIGN TRANSPORT: " + transport + "\nTHREE DIFFICULT CAMPAIGN STAGES — COMPLETE THEM IN ORDER."
 
 func _start_expedition() -> void:
 	GameState.selected_region = selected_region

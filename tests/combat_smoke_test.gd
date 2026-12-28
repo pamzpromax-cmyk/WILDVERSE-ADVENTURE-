@@ -43,10 +43,15 @@ func _run_combat_test() -> void:
 	if target == null:
 		_fail("first hostile is not a Node3D")
 		return
+	# Isolate one stationary target so ambient patrols cannot steal an aim selection.
+	for hostile in hostiles:
+		if hostile != target and is_instance_valid(hostile):
+			hostile.remove_from_group("combat_hostiles")
 	target.set_script(null)
-	target.global_position = player.global_position + Vector3(0.0, 0.0, -5.0)
-	player.rotation.y = 0.0
+	player.global_rotation = Vector3.ZERO
 	player.velocity = Vector3.ZERO
+	var aim_direction := -player.global_basis.z.normalized()
+	target.global_position = player.global_position + aim_direction * 5.0
 	inventory["Arrows"] = 10
 	inventory["Stun Rifle Cells"] = 10
 
@@ -68,6 +73,7 @@ func _run_combat_test() -> void:
 
 	# Rifle: the targeted stun pulse must reduce hostile health.
 	controller.call("cycle_weapon")
+	target.global_position = player.global_position + (-player.global_basis.z.normalized() * 5.0)
 	target.set_meta("combat_health", 100.0)
 	var rifle_result := str(controller.call("attack"))
 	if not rifle_result.begins_with("STUN PULSE HIT"):
@@ -80,6 +86,7 @@ func _run_combat_test() -> void:
 	# Sidearm: second firearm option must work and consume a shared cell.
 	await create_timer(0.4).timeout
 	controller.call("cycle_weapon")
+	target.global_position = player.global_position + (-player.global_basis.z.normalized() * 5.0)
 	target.set_meta("combat_health", 100.0)
 	var sidearm_result := str(controller.call("attack"))
 	if not sidearm_result.begins_with("SIDEARM STUN HIT"):
@@ -92,7 +99,7 @@ func _run_combat_test() -> void:
 	# Knife: short-range defence must work without consuming ammunition.
 	await create_timer(0.4).timeout
 	controller.call("cycle_weapon")
-	target.global_position = player.global_position + Vector3(0.0, 0.0, -1.4)
+	target.global_position = player.global_position + (-player.global_basis.z.normalized() * 1.4)
 	target.set_meta("combat_health", 100.0)
 	var arrows_before_knife := int(inventory.get("Arrows", 10))
 	var cells_before_knife := int(inventory.get("Stun Rifle Cells", 10))
@@ -110,7 +117,10 @@ func _run_combat_test() -> void:
 	# Punch: close-range protection must work without ammunition.
 	await create_timer(0.7).timeout
 	controller.call("cycle_weapon")
+	player.velocity = Vector3.ZERO
+	target.global_position = player.global_position + (-player.global_basis.z.normalized() * 0.9)
 	target.set_meta("combat_health", 100.0)
+	print("PUNCH DEBUG player=", player.global_position, " direction=", -player.global_basis.z, " target=", target.global_position, " in_group=", target.is_in_group("combat_hostiles"), " selected=", controller.call("_find_hostile", 2.0, 1.0, 1.15))
 	var punch_result := str(controller.call("attack"))
 	if not punch_result.begins_with("PUNCH CONNECTED"):
 		_fail("punch did not connect at close range: " + punch_result)

@@ -1,6 +1,7 @@
 extends Control
 
 func _ready() -> void:
+	UINavigation.add_back_arrow(self)
 	$Page/Content/BackButton.pressed.connect(_go_back)
 	_refresh()
 

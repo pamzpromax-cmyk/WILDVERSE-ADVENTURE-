@@ -4,6 +4,7 @@ var chosen_character := "Ranger"
 
 func _ready() -> void:
 	chosen_character = GameState.selected_character
+	UINavigation.add_back_arrow(self)
 	$Page/Content/Cards/ChooseRanger.pressed.connect(func(): _choose("Ranger"))
 	$Page/Content/Cards/ChooseTracker.pressed.connect(func(): _choose("Tracker"))
 	$Page/Content/Cards/ChooseScout.pressed.connect(func(): _choose("Scout"))

@@ -1,6 +1,7 @@
 extends Control
 
 func _ready() -> void:
+	UINavigation.add_back_arrow(self)
 	$Page/Content/BackButton.pressed.connect(_go_back)
 	$Page/Content/QualityOptions.item_selected.connect(_on_quality_selected)
 	$Page/Content/AudioOptions.item_selected.connect(_on_audio_selected)

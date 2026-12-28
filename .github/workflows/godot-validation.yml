@@ -59,3 +59,11 @@ jobs:
           godot --headless --path . --script res://tests/daily_reward_smoke_test.gd 2>&1 | tee /tmp/daily-reward.log
           if grep -E "SCRIPT ERROR:|Failed to load script|DAILY REWARD TEST FAILED" /tmp/daily-reward.log; then exit 1; fi
           grep -F "DAILY REWARD TEST PASSED:" /tmp/daily-reward.log
+
+      - name: Test staged regional campaigns and page back arrows
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path . --script res://tests/region_campaign_smoke_test.gd 2>&1 | tee /tmp/region-campaign.log
+          if grep -E "SCRIPT ERROR:|Failed to load script|REGION CAMPAIGN TEST FAILED" /tmp/region-campaign.log; then exit 1; fi
+          grep -F "REGION CAMPAIGN TEST PASSED:" /tmp/region-campaign.log
