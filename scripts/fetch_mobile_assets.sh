@@ -22,9 +22,8 @@ download_model() {
     exit 1
   fi
 
-  # Godot 4.3 cannot import EXT_meshopt_compression or KHR_mesh_quantization.
-  # Decode the meshopt streams, then convert quantized attributes back to
-  # standard float attributes while preserving meshes, transforms and textures.
+  # Normalize compressed meshopt streams and quantized attributes before Godot import.
+  # This keeps the bundled GLBs deterministic across editor and export environments.
   local unpacked="$destination.unpacked.glb"
   local standard="$destination.godot.glb"
   gltf-transform copy "$destination" "$unpacked"
@@ -41,7 +40,7 @@ download_model() {
   echo "Verified standard GLB $filename ($(stat -c%s "$destination") bytes)"
 }
 
-# Animated Quaternius horse GLB, hosted by GraySoft; CC0 1.0.
+# Realistic static Mint White Horse GLB; controller retains scripted movement fallback; CC0 1.0.
 download_model "trail_horse.glb" "https://mint.gg/free-3d-models/download/white-horse.glb"
 
 # Vehicles: lower polygon LODs chosen for mobile hardware.

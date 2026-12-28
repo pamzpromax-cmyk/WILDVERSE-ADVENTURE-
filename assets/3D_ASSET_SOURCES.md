@@ -1,12 +1,12 @@
 # Wildverse Adventure — mobile 3D asset sources
 
-The build pipeline downloads these models into `assets/models/` before Godot imports the project. Tevy LOD models use Meshopt compression and KHR quantization, so the pipeline uses glTF Transform to decode and dequantize them into standard GLB for Godot 4.3. Once bundled into the APK, the game uses local GLBs and does not need a network connection to render these assets.
+The build pipeline downloads these models into `assets/models/` before Godot imports the project. Tevy LOD models use Meshopt compression and KHR quantization, so the pipeline uses glTF Transform to decode and dequantize them into standard GLB for Godot 4.8. Once bundled into the APK, the game uses local GLBs and does not need a network connection to render these assets.
 
 All Tevy and Mint models below are published under **CC0 1.0 Universal**. The additional Mint wildlife models are static meshes, so they use the existing animal controllers for roaming rather than bone-animated gaits. The imported LODs are chosen to reduce mobile polygon cost. Source pages publish model-level triangle counts and file formats; actual APK size and device performance still require Android device testing.
 
 | File | In-game use | Source |
 |---|---|---|
-| `trail_horse.glb` | Rideable horse mesh | [Mint White Horse](https://mint.gg/free-3d-models/white-horse), CC0 1.0 |
+| `trail_horse.glb` | Rideable realistic static horse mesh | [Mint White Horse](https://mint.gg/free-3d-models/white-horse), CC0 1.0; 19,156 triangles; scripted movement fallback |
 | `african_elephant.glb` | African elephant replacement | [Mint African elephant](https://mint.gg/free-3d-models/african-elephant) |
 | `african_lion.glb` | African lion replacement | [Mint African lion](https://mint.gg/free-3d-models/african-lion) |
 | `giraffe.glb` | Giraffe replacement | [Mint giraffe](https://mint.gg/free-3d-models/giraffe) |

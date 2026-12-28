@@ -20,7 +20,7 @@ jobs:
   android-debug-apk:
     runs-on: ubuntu-latest
     container:
-      image: barichello/godot-ci:4.3
+      image: barichello/godot-ci:4.8
     env:
       ANDROID_HOME: /usr/lib/android-sdk
       ANDROID_SDK_ROOT: /usr/lib/android-sdk
@@ -49,19 +49,48 @@ jobs:
           chmod +x scripts/fetch_mobile_assets.sh
           scripts/fetch_mobile_assets.sh
 
-      - name: Prepare Godot 4.3 templates and Android toolchain
+      - name: Install system fonts for Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          apt-get update
+          apt-get install -y --no-install-recommends fontconfig fonts-dejavu-core
+          fc-match sans-serif
+
+      - name: Prepare Godot 4.8 templates and Android toolchain
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p "$HOME/.local/share/godot/export_templates" "$HOME/.config"
-          if [ -d /root/.local/share/godot/export_templates/4.3.stable ]; then
-            cp -a /root/.local/share/godot/export_templates/4.3.stable "$HOME/.local/share/godot/export_templates/"
+          if [ -d /root/.local/share/godot/export_templates/4.8.stable ]; then
+            cp -a /root/.local/share/godot/export_templates/4.8.stable "$HOME/.local/share/godot/export_templates/"
           fi
           if [ -d /root/.config/godot ]; then
             cp -a /root/.config/godot "$HOME/.config/"
           fi
-          test -d "$HOME/.local/share/godot/export_templates/4.3.stable"
+          test -d "$HOME/.local/share/godot/export_templates/4.8.stable"
+
+          # Godot 4.8 requires Android build-tools 36.1.0 and SDK platform 36.
+          # The base CI image can lag behind the engine release, so install the
+          # exact engine-matched packages before attempting the APK export.
+          SDKMANAGER="$(find "$ANDROID_HOME" -type f -name sdkmanager -print -quit)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Android SDK command-line manager (sdkmanager) is missing from $ANDROID_HOME" >&2
+            exit 1
+          fi
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses
+          set -o pipefail
+          "$SDKMANAGER" --install \
+            "platform-tools" \
+            "build-tools;36.1.0" \
+            "platforms;android-36" \
+            "cmdline-tools;latest" \
+            "ndk;29.0.14206865" \
+            "cmake;3.22.1"
           test -d "$ANDROID_HOME/platform-tools"
+          test -d "$ANDROID_HOME/build-tools/36.1.0"
+          test -d "$ANDROID_HOME/platforms/android-36"
           java -version
           godot --version
 
@@ -77,11 +106,12 @@ jobs:
             -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Wildverse Debug,O=Wildverse,C=UG"
 
-      - name: Import resources
+      - name: Import resources and check engine logs
         shell: bash
         run: |
           set -euo pipefail
-          godot --headless --editor --path . --quit
+          godot --headless --editor --path . --quit 2>&1 | tee /tmp/android-import.log
+          if grep -E "SCRIPT ERROR:|Failed to load script|^ERROR:" /tmp/android-import.log; then exit 1; fi
 
       - name: Export arm64 Android debug APK
         shell: bash
@@ -90,6 +120,7 @@ jobs:
           mkdir -p build/android
           godot --headless --verbose --path . --export-debug "Android" "build/android/WildverseAdventure-debug.apk" 2>&1 | tee /tmp/android-export.log
           test -s build/android/WildverseAdventure-debug.apk
+          if grep -E "SCRIPT ERROR:|Failed to load script|^ERROR:" /tmp/android-export.log; then exit 1; fi
           ls -lh build/android/WildverseAdventure-debug.apk
 
       - name: Upload installable debug APK

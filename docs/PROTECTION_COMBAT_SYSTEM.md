@@ -41,17 +41,17 @@ The GitHub Actions workflow runs this test after project import, main-menu start
 
 ## Research notes
 
-- Godot 4.3 documents `Area3D` as a region for detecting overlapping physics bodies and areas. It remains a possible next step for more complete hitboxes and interactions.
-- Godot 4.3 documents `RigidBody3D` as a physics-simulated body moved through forces and impulses. The arrow prototype is currently a simpler custom projectile to keep its trajectory and test repeatable.
+- Godot 4.8 documents `Area3D` as a region for detecting overlapping physics bodies and areas. It remains a possible next step for more complete hitboxes and interactions.
+- Godot 4.8 documents `RigidBody3D` as a physics-simulated body moved through forces and impulses. The arrow prototype is currently a simpler custom projectile to keep its trajectory and test repeatable.
 - Godot's AnimationTree documentation explains that it blends animations stored in an AnimationPlayer. The current character is pivot-based rather than skeletal, so the next major realism stage should import a rigged GLB and use a proper animation library/state machine.
 - Poly Haven confirms its models, textures and HDRIs are CC0. It is a useful source for the game's environment materials and general 3D assets, but this milestone has not imported any weapon model from it.
 - A searched Kenney Mini Forest bow listing is described as CC0 but contains only an 80-triangle low-poly bow, so it is not being presented as a realistic hero weapon asset.
 
 ## References checked
 
-- Godot 4.3 Area3D: https://docs.godotengine.org/en/4.3/classes/class_area3d.html
-- Godot 4.3 RigidBody3D: https://docs.godotengine.org/en/4.3/classes/class_rigidbody3d.html
+- Godot 4.8 Area3D: https://docs.godotengine.org/en/4.8/classes/class_area3d.html
+- Godot 4.8 RigidBody3D: https://docs.godotengine.org/en/4.8/classes/class_rigidbody3d.html
 - Godot AnimationTree: https://docs.godotengine.org/en/stable/tutorials/animation/animation_tree.html
-- Godot 4.3 touch input: https://docs.godotengine.org/en/4.3/classes/class_inputeventscreentouch.html
+- Godot 4.8 touch input: https://docs.godotengine.org/en/4.8/classes/class_inputeventscreentouch.html
 - Poly Haven license: https://polyhaven.com/en/license
 - Kenney Mini Forest bow listing: https://flockbay.com/assets/weapon-bow/
