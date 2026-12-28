@@ -11,11 +11,17 @@ const PREMIUM_ITEMS := [
 	{"title": "HORSE BREED COLLECTION", "price": "$2.99", "description": "Chestnut, black, grey and palomino horse variations."},
 	{"title": "WESTERN SADDLE & TACK PACK", "price": "$1.99", "description": "Premium saddles, bridles, blankets and stable decorations."},
 	{"title": "SAFARI 4X4 VEHICLE PACK", "price": "$3.99", "description": "Additional off-road utility vehicles and paint finishes."},
-	{"title": "PERFORMANCE CAR PACK", "price": "$4.99", "description": "Rally, sports and touring car collection."},
+	{"title": "RALLY CAR GARAGE", "price": "$3.99", "description": "Rally cars, gravel tyres, liveries and racing garage props."},
+	{"title": "CLASSIC MOTOR COLLECTION", "price": "$3.99", "description": "Classic touring cars, vintage coupes and retro paint finishes."},
+	{"title": "SPORTS & SUPERCAR COLLECTION", "price": "$4.99", "description": "Performance road cars, sports coupes and premium paint styles."},
+	{"title": "FRONTIER TRUCK & PICKUP PACK", "price": "$3.49", "description": "Utility trucks, pickups, cargo bodies and off-road variants."},
 	{"title": "RIVERCRAFT COLLECTION", "price": "$2.99", "description": "Rescue boats, speedboats and personal watercraft."},
-	{"title": "AIRCRAFT HANGAR PACK", "price": "$4.99", "description": "Light aircraft, helicopter and utility aircraft."},
+	{"title": "AIRCRAFT HANGAR PACK", "price": "$4.99", "description": "Light aircraft, helicopters and utility aircraft."},
 	{"title": "FRONTIER HOME COLLECTION", "price": "$2.99", "description": "Cabins, ranch homes, interiors and furniture styles."},
-	{"title": "EXPLORER WARDROBE", "price": "$1.99", "description": "Field outfits, jackets, boots and accessories."}
+	{"title": "TOWNHOUSE & ESTATE PACK", "price": "$3.99", "description": "Townhomes, larger estate homes, gardens and gates."},
+	{"title": "SALoon & NIGHTLIFE INTERIORS", "price": "$2.49", "description": "Saloon, cafe, dance hall and social venue interiors."},
+	{"title": "EXPLORER WARDROBE", "price": "$1.99", "description": "Field outfits, jackets, boots and accessories."},
+	{"title": "FRONTIER SOCIAL STORIES", "price": "$2.99", "description": "Additional friendship, picnic and non-explicit adult date storylines."}
 ]
 
 @onready var wallet_label: Label = $Page/Content/Wallet
