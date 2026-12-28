@@ -9,6 +9,10 @@ var credits := 0
 var total_credits_earned := 0
 var completed_missions: Dictionary = {}
 var claimed_rewards: Dictionary = {}
+var inventory: Dictionary = {}
+var discovered_sites: Dictionary = {}
+var collected_items: Dictionary = {}
+var player_stamina := 100.0
 var return_scene_path := "res://scenes/main_menu.tscn"
 
 func _ready() -> void:
@@ -41,6 +45,24 @@ func claim_reward(reward_id: String, payout: int) -> bool:
 	save_game()
 	return true
 
+func discover_site(site_id: String, site_name: String, payout: int = 15) -> bool:
+	if discovered_sites.has(site_id):
+		return false
+	discovered_sites[site_id] = site_name
+	discoveries += 1
+	award_credits(payout)
+	save_game()
+	return true
+
+func collect_field_item(item_id: String, item_name: String, inventory_key: String, payout: int = 5) -> bool:
+	if collected_items.has(item_id):
+		return false
+	collected_items[item_id] = item_name
+	inventory[inventory_key] = int(inventory.get(inventory_key, 0)) + 1
+	award_credits(payout)
+	save_game()
+	return true
+
 func save_game() -> void:
 	var config := ConfigFile.new()
 	config.set_value("player", "selected_character", selected_character)
@@ -50,6 +72,10 @@ func save_game() -> void:
 	config.set_value("wallet", "total_credits_earned", total_credits_earned)
 	config.set_value("progress", "completed_missions", completed_missions)
 	config.set_value("progress", "claimed_rewards", claimed_rewards)
+	config.set_value("progress", "discovered_sites", discovered_sites)
+	config.set_value("progress", "collected_items", collected_items)
+	config.set_value("inventory", "items", inventory)
+	config.set_value("player", "stamina", player_stamina)
 	var error := config.save(SAVE_PATH)
 	if error != OK:
 		push_warning("Wildverse save failed: " + str(error))
@@ -65,7 +91,17 @@ func load_game() -> void:
 	total_credits_earned = int(config.get_value("wallet", "total_credits_earned", total_credits_earned))
 	var saved_missions: Variant = config.get_value("progress", "completed_missions", {})
 	var saved_rewards: Variant = config.get_value("progress", "claimed_rewards", {})
+	var saved_sites: Variant = config.get_value("progress", "discovered_sites", {})
+	var saved_items: Variant = config.get_value("progress", "collected_items", {})
+	var saved_inventory: Variant = config.get_value("inventory", "items", {})
+	player_stamina = clampf(float(config.get_value("player", "stamina", player_stamina)), 0.0, 100.0)
 	if saved_missions is Dictionary:
 		completed_missions = saved_missions
 	if saved_rewards is Dictionary:
 		claimed_rewards = saved_rewards
+	if saved_sites is Dictionary:
+		discovered_sites = saved_sites
+	if saved_items is Dictionary:
+		collected_items = saved_items
+	if saved_inventory is Dictionary:
+		inventory = saved_inventory
