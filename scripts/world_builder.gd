@@ -972,6 +972,49 @@ func _build_pause_overlay(root: Control) -> void:
 		_open_menu()
 	)
 
+func _build_amuzah_face(visual: Node3D) -> void:
+	# Face details are a low-poly, photo-guided approximation. The reference photo itself
+	# is intentionally not stored in the public project or used as a face texture.
+	var skin := _material("amuzah_skin_detail", Color(0.34, 0.18, 0.13), 0.9)
+	var skin_shadow := _material("amuzah_skin_shadow", Color(0.25, 0.12, 0.09), 0.92)
+	var hair := _material("amuzah_close_crop_hair", Color(0.035, 0.027, 0.024), 0.96)
+	var eye_white := _material("amuzah_eye_white", Color(0.72, 0.64, 0.55), 0.62)
+	var iris := _material("amuzah_iris", Color(0.075, 0.045, 0.03), 0.42)
+	var brow := _material("amuzah_brows", Color(0.085, 0.052, 0.036), 0.95)
+	var lips := _material("amuzah_lips", Color(0.25, 0.105, 0.085), 0.82)
+	var mouth_line := _material("amuzah_mouth_line", Color(0.10, 0.045, 0.035), 0.96)
+
+	var hair_mesh := _sphere_mesh()
+	hair_mesh.radial_segments = 36
+	hair_mesh.rings = 20
+	_add_mesh(visual, "CloseCroppedHair", hair_mesh, hair, Vector3(0, 2.675, 0.012), Vector3(0.386, 0.082, 0.365))
+
+	# Broad cheek and jaw planes keep the face softer and fuller than the old featureless sphere.
+	for side in [-1.0, 1.0]:
+		_add_mesh(visual, "CheekVolume", _sphere_mesh(), skin, Vector3(side * 0.205, 2.16, -0.255), Vector3(0.16, 0.125, 0.105))
+		_add_mesh(visual, "Ear", _sphere_mesh(), skin, Vector3(side * 0.375, 2.205, -0.015), Vector3(0.065, 0.092, 0.052))
+		_add_mesh(visual, "EarInner", _sphere_mesh(), skin_shadow, Vector3(side * 0.397, 2.205, -0.055), Vector3(0.024, 0.047, 0.018))
+
+	# Eyes, dark irises and gently angled brows are placed on the forward (-Z) face.
+	for side in [-1.0, 1.0]:
+		_add_mesh(visual, "EyeSclera", _sphere_mesh(), eye_white, Vector3(side * 0.145, 2.335, -0.329), Vector3(0.073, 0.043, 0.026))
+		_add_mesh(visual, "EyeIris", _sphere_mesh(), iris, Vector3(side * 0.145, 2.333, -0.354), Vector3(0.034, 0.032, 0.014))
+		_add_mesh(visual, "EyePupil", _sphere_mesh(), mouth_line, Vector3(side * 0.145, 2.333, -0.365), Vector3(0.016, 0.021, 0.008))
+		_add_mesh(visual, "Eyebrow", _capsule_mesh(0.022, 0.16), brow, Vector3(side * 0.145, 2.414, -0.326), Vector3.ONE, Vector3(0, 0, PI * 0.5))
+
+	# Nose bridge, rounded tip and understated nostrils.
+	_add_mesh(visual, "NoseBridge", _sphere_mesh(), skin, Vector3(0, 2.225, -0.349), Vector3(0.055, 0.125, 0.058))
+	_add_mesh(visual, "NoseTip", _sphere_mesh(), skin, Vector3(0, 2.145, -0.397), Vector3(0.084, 0.06, 0.066))
+	for side in [-1.0, 1.0]:
+		_add_mesh(visual, "NoseWing", _sphere_mesh(), skin, Vector3(side * 0.061, 2.135, -0.375), Vector3(0.042, 0.035, 0.044))
+		_add_mesh(visual, "Nostril", _sphere_mesh(), skin_shadow, Vector3(side * 0.043, 2.119, -0.432), Vector3(0.018, 0.012, 0.009))
+
+	# Closed, naturally full lips and a very subtle mouth seam.
+	_add_mesh(visual, "UpperLip", _sphere_mesh(), lips, Vector3(0, 2.025, -0.365), Vector3(0.112, 0.033, 0.038))
+	_add_mesh(visual, "LowerLip", _sphere_mesh(), lips, Vector3(0, 1.986, -0.363), Vector3(0.104, 0.034, 0.035))
+	_add_mesh(visual, "MouthSeam", _sphere_mesh(), mouth_line, Vector3(0, 2.008, -0.399), Vector3(0.086, 0.006, 0.008))
+
+
 func _build_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "AmuzahPromax" if GameState.selected_character == "Amuzah Promax" else "PlayerCharacter"
@@ -997,8 +1040,16 @@ func _build_player() -> void:
 	elif GameState.selected_character == "Amuzah Promax":
 		player_outfit = Color(0.12, 0.28, 0.22)
 	_add_mesh(visual, "ExplorerTorso", _capsule_mesh(0.42, 1.05), _material("player_outfit_" + GameState.selected_character, player_outfit), Vector3(0, 1.28, 0))
-	_add_mesh(visual, "ExplorerHead", _sphere_mesh(), _material("player_skin", Color(0.48, 0.29, 0.2)), Vector3(0, 2.25, 0), Vector3(0.38, 0.45, 0.36))
-	_add_mesh(visual, "ExplorerCap", _sphere_mesh(), _material("player_cap", Color(0.18, 0.23, 0.16)), Vector3(0, 2.5, 0), Vector3(0.42, 0.18, 0.4))
+	var player_skin := _material("player_skin", Color(0.34, 0.18, 0.13), 0.9)
+	if GameState.selected_character == "Amuzah Promax":
+		var detailed_head := _sphere_mesh()
+		detailed_head.radial_segments = 36
+		detailed_head.rings = 24
+		_add_mesh(visual, "ExplorerHead", detailed_head, player_skin, Vector3(0, 2.25, 0), Vector3(0.39, 0.46, 0.37))
+		_build_amuzah_face(visual)
+	else:
+		_add_mesh(visual, "ExplorerHead", _sphere_mesh(), player_skin, Vector3(0, 2.25, 0), Vector3(0.38, 0.45, 0.36))
+		_add_mesh(visual, "ExplorerCap", _sphere_mesh(), _material("player_cap", Color(0.18, 0.23, 0.16)), Vector3(0, 2.5, 0), Vector3(0.42, 0.18, 0.4))
 	for side in [-1.0, 1.0]:
 		_add_mesh(visual, "ExplorerArm", _capsule_mesh(0.14, 0.78), _material("player_outfit_" + GameState.selected_character, player_outfit), Vector3(side * 0.55, 1.35, 0))
 		_add_mesh(visual, "ExplorerLeg", _capsule_mesh(0.17, 0.78), _material("player_trousers", Color(0.12, 0.17, 0.19)), Vector3(side * 0.23, 0.48, 0))
