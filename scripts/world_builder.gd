@@ -1318,8 +1318,8 @@ func _build_pause_overlay(root: Control) -> void:
 	root.add_child(pause_overlay)
 	var panel := PanelContainer.new()
 	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.position = Vector2(-190, -155)
-	panel.size = Vector2(380, 310)
+	panel.position = Vector2(-210, -220)
+	panel.size = Vector2(420, 440)
 	pause_overlay.add_child(panel)
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override("separation", 16)
@@ -1333,6 +1333,16 @@ func _build_pause_overlay(root: Control) -> void:
 	resume.custom_minimum_size = Vector2(0, 54)
 	content.add_child(resume)
 	resume.pressed.connect(_resume_game)
+	var profile := Button.new()
+	profile.text = "PLAYER PROFILE"
+	profile.custom_minimum_size = Vector2(0, 54)
+	content.add_child(profile)
+	profile.pressed.connect(_open_profile_from_pause)
+	var settings := Button.new()
+	settings.text = "SETTINGS"
+	settings.custom_minimum_size = Vector2(0, 54)
+	content.add_child(settings)
+	settings.pressed.connect(_open_settings_from_pause)
 	var menu := Button.new()
 	menu.text = "RETURN TO MAIN MENU"
 	menu.custom_minimum_size = Vector2(0, 54)
@@ -1341,6 +1351,25 @@ func _build_pause_overlay(root: Control) -> void:
 		_resume_game()
 		_open_menu()
 	)
+
+
+func _open_profile_from_pause() -> void:
+	GameState.return_scene_path = "res://scenes/world_3d.tscn"
+	GameState.secondary_return_scene_path = ""
+	if is_instance_valid(player):
+		GameState.player_stamina = player.call("get_stamina")
+	GameState.save_game()
+	_resume_game()
+	get_tree().change_scene_to_file("res://scenes/profile.tscn")
+
+func _open_settings_from_pause() -> void:
+	GameState.return_scene_path = "res://scenes/world_3d.tscn"
+	GameState.secondary_return_scene_path = ""
+	if is_instance_valid(player):
+		GameState.player_stamina = player.call("get_stamina")
+	GameState.save_game()
+	_resume_game()
+	get_tree().change_scene_to_file("res://scenes/settings.tscn")
 
 func _build_amuzah_face(visual: Node3D) -> void:
 	# Face details are a low-poly, photo-guided approximation. The reference photo itself
@@ -1656,7 +1685,7 @@ func _build_hud() -> void:
 	pad.anchor_left = 0.02
 	pad.anchor_top = 0.68
 	pad.anchor_bottom = 0.98
-	pad.offset_right = 220
+	pad.offset_right = 220 * clampf(GameState.touch_control_scale, 0.8, 1.4)
 	pad.add_theme_constant_override("h_separation", 5)
 	pad.add_theme_constant_override("v_separation", 5)
 	root.add_child(pad)
@@ -1672,8 +1701,8 @@ func _build_hud() -> void:
 	flight_row.anchor_right = 1.0
 	flight_row.anchor_top = 0.25
 	flight_row.anchor_bottom = 0.35
-	flight_row.offset_left = -250
-	flight_row.offset_right = -8
+	flight_row.offset_left = -250 * clampf(GameState.touch_control_scale, 0.8, 1.4)
+	flight_row.offset_right = -8 * clampf(GameState.touch_control_scale, 0.8, 1.4)
 	flight_row.add_theme_constant_override("separation", 6)
 	root.add_child(flight_row)
 	_add_hold_hud_button(flight_row, "CLIMB", _climb_start, _vertical_end)
@@ -1684,8 +1713,8 @@ func _build_hud() -> void:
 	combat_row.anchor_right = 1.0
 	combat_row.anchor_top = 0.37
 	combat_row.anchor_bottom = 0.49
-	combat_row.offset_left = -250
-	combat_row.offset_right = -8
+	combat_row.offset_left = -250 * clampf(GameState.touch_control_scale, 0.8, 1.4)
+	combat_row.offset_right = -8 * clampf(GameState.touch_control_scale, 0.8, 1.4)
 	combat_row.add_theme_constant_override("separation", 6)
 	root.add_child(combat_row)
 	_add_hud_button(combat_row, "WEAPON", _cycle_weapon)
@@ -1696,8 +1725,8 @@ func _build_hud() -> void:
 	actions.anchor_right = 1.0
 	actions.anchor_top = 0.51
 	actions.anchor_bottom = 0.98
-	actions.offset_left = -145
-	actions.offset_right = -8
+	actions.offset_left = -145 * clampf(GameState.touch_control_scale, 0.8, 1.4)
+	actions.offset_right = -8 * clampf(GameState.touch_control_scale, 0.8, 1.4)
 	actions.add_theme_constant_override("separation", 7)
 	root.add_child(actions)
 	_add_hud_button(actions, "STORE", _open_frontier_store)
@@ -1714,7 +1743,7 @@ func _build_hud() -> void:
 func _add_hud_button(parent: Control, caption: String, callback: Callable) -> void:
 	var button := Button.new()
 	button.text = caption
-	button.custom_minimum_size = Vector2(118, 46)
+	button.custom_minimum_size = Vector2(118, 46) * clampf(GameState.touch_control_scale, 0.8, 1.4)
 	button.focus_mode = Control.FOCUS_NONE
 	parent.add_child(button)
 	button.pressed.connect(callback)
@@ -1730,13 +1759,13 @@ func _add_hold_hud_button(parent: Control, caption: String, pressed_callback: Ca
 
 func _add_blank_control(parent: Control) -> void:
 	var blank := Control.new()
-	blank.custom_minimum_size = Vector2(62, 54)
+	blank.custom_minimum_size = Vector2(62, 54) * clampf(GameState.touch_control_scale, 0.8, 1.4)
 	parent.add_child(blank)
 
 func _add_move_button(parent: Control, caption: String, direction: Vector2) -> void:
 	var button := Button.new()
 	button.text = caption
-	button.custom_minimum_size = Vector2(62, 54)
+	button.custom_minimum_size = Vector2(62, 54) * clampf(GameState.touch_control_scale, 0.8, 1.4)
 	button.focus_mode = Control.FOCUS_NONE
 	parent.add_child(button)
 	button.button_down.connect(func(): _set_move_input(direction))
