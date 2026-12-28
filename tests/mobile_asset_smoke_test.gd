@@ -2,6 +2,11 @@ extends SceneTree
 
 const MODEL_PATHS := [
 	"res://assets/models/trail_horse.glb",
+	"res://assets/models/african_elephant.glb",
+	"res://assets/models/african_lion.glb",
+	"res://assets/models/giraffe.glb",
+	"res://assets/models/zebra.glb",
+	"res://assets/models/hippopotamus.glb",
 	"res://assets/models/pickup_truck_lod1.glb",
 	"res://assets/models/speedboat_lod1.glb",
 	"res://assets/models/light_aircraft_lod1.glb",
@@ -72,6 +77,11 @@ func _run_asset_test() -> void:
 		"CanopyRoeDeer/RealisticModel",
 		"FrontierRedFox/RealisticModel",
 		"RanchSheep/RealisticModel",
+		"AfricanElephant/RealisticModel",
+		"Giraffe/RealisticModel",
+		"PlainsZebra/RealisticModel",
+		"SavannahLion/RealisticModel",
+		"RiverHippo/RealisticModel",
 		"Amani - Player Companion/ImportedHumanCharacter",
 		"Kito - Mechanic/ImportedHumanCharacter",
 		"Nia - Naturalist/ImportedHumanCharacter",
