@@ -873,6 +873,7 @@ func _toggle_vehicle() -> void:
 		return
 	if driving_vehicle:
 		jeep.call("set_drive_input", 0.0, 0.0)
+		jeep.call("set_occupied", false)
 		driving_vehicle = false
 		player.global_position = jeep.global_position + jeep.global_basis.x * 3.2 + Vector3(0, 0.2, 0)
 		player.rotation.y = jeep.rotation.y
@@ -892,6 +893,7 @@ func _toggle_vehicle() -> void:
 	jeep.global_position = player.global_position
 	jeep.rotation.y = player.rotation.y
 	jeep.velocity = Vector3.ZERO
+	jeep.call("set_occupied", true)
 	saved_player_collision_layer = player.collision_layer
 	saved_player_collision_mask = player.collision_mask
 	player.collision_layer = 0
