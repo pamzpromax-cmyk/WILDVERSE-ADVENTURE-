@@ -1,0 +1,118 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Theme" path="res://ui/wildverse_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/rewards.gd" id="2_script"]
+
+[node name="Rewards" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_theme")
+script = ExtResource("2_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.035, 0.12, 0.09, 1)
+
+[node name="Page" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = 30.0
+offset_right = -60.0
+offset_bottom = -30.0
+
+[node name="Content" type="VBoxContainer" parent="Page"]
+layout_mode = 2
+theme = ExtResource("1_theme")
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Page/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.82, 0.48, 1)
+theme_override_font_sizes/font_size = 40
+text = "CREDITS & REWARDS"
+horizontal_alignment = 1
+
+[node name="Wallet" type="Label" parent="Page/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.55, 1)
+theme_override_font_sizes/font_size = 26
+text = "YOUR CREDITS: 0 CR"
+horizontal_alignment = 1
+
+[node name="TotalEarned" type="Label" parent="Page/Content"]
+layout_mode = 2
+text = "TOTAL CREDITS EARNED: 0 CR"
+horizontal_alignment = 1
+
+[node name="Intro" type="Label" parent="Page/Content"]
+layout_mode = 2
+text = "Complete discoveries to unlock one-time explorer rewards. Credits are in-game points, not real money."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="StarterReward" type="PanelContainer" parent="Page/Content"]
+layout_mode = 2
+
+[node name="Row" type="HBoxContainer" parent="Page/Content/StarterReward"]
+layout_mode = 2
+
+[node name="Description" type="Label" parent="Page/Content/StarterReward/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "FIRST DISCOVERY\nRecord 1 discovery - Reward: 25 CR"
+
+[node name="ClaimButton" type="Button" parent="Page/Content/StarterReward/Row"]
+custom_minimum_size = Vector2(250, 54)
+layout_mode = 2
+text = "LOCKED - 1 DISCOVERY"
+
+[node name="NaturalistReward" type="PanelContainer" parent="Page/Content"]
+layout_mode = 2
+
+[node name="Row" type="HBoxContainer" parent="Page/Content/NaturalistReward"]
+layout_mode = 2
+
+[node name="Description" type="Label" parent="Page/Content/NaturalistReward/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "WILDLIFE OBSERVER\nRecord 3 discoveries - Reward: 50 CR"
+
+[node name="ClaimButton" type="Button" parent="Page/Content/NaturalistReward/Row"]
+custom_minimum_size = Vector2(250, 54)
+layout_mode = 2
+text = "LOCKED - 3 DISCOVERIES"
+
+[node name="ExplorerReward" type="PanelContainer" parent="Page/Content"]
+layout_mode = 2
+
+[node name="Row" type="HBoxContainer" parent="Page/Content/ExplorerReward"]
+layout_mode = 2
+
+[node name="Description" type="Label" parent="Page/Content/ExplorerReward/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "FIELD EXPERT\nRecord 5 discoveries - Reward: 100 CR"
+
+[node name="ClaimButton" type="Button" parent="Page/Content/ExplorerReward/Row"]
+custom_minimum_size = Vector2(250, 54)
+layout_mode = 2
+text = "LOCKED - 5 DISCOVERIES"
+
+[node name="Message" type="Label" parent="Page/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.86, 0.55, 1)
+text = "Discoveries unlock reward claims."
+horizontal_alignment = 1
+
+[node name="BackButton" type="Button" parent="Page/Content"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "BACK"
