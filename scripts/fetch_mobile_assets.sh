@@ -41,7 +41,7 @@ download_model() {
   echo "Verified standard GLB $filename ($(stat -c%s "$destination") bytes)"
 }
 
-# Animated Quaternius horse GLB, hosted by GraySoft; CC0 1.0.
+# Realistic static Mint White Horse GLB; controller retains scripted movement fallback; CC0 1.0.
 download_model "trail_horse.glb" "https://mint.gg/free-3d-models/download/white-horse.glb"
 
 # Vehicles: lower polygon LODs chosen for mobile hardware.

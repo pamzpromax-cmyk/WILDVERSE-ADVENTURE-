@@ -10,40 +10,32 @@ The field knife is added to the existing PUNCH → BOW → STUN RIFLE → STUN S
 
 Progression now records transport use, trades, hostile machine disables, friendship progress and field activity. Ten named badges are persistent. The mission journal has 15 additional region-based campaigns and a repeatable contract that awards credits for every five new field activities. This creates an open-ended activity loop; it does not claim that every future world region or mission has already been built.
 
-## Important visual status
+## Imported 3D assets and current visual status
 
-The horse, houses, saloon, boat and plane added in this pass are procedural geometry and are **not the final realistic 3D assets**. The purpose of this stage is to establish movement, boarding, camera switching, interactions, progression and store structure before replacing placeholders with production assets.
+The game uses a reproducible mobile asset pipeline in `scripts/fetch_mobile_assets.sh`. Before Godot import/export, it fetches 26 pinned GLB models and converts compressed/quantized Tevy models into standard GLB compatible with Godot 4.3. The models are bundled in the APK and loaded locally at runtime; the installed game does not fetch these assets over the network.
 
-### Horse asset candidate checked
+The current runtime set contains:
+- **Horse:** Mint realistic White Horse static GLB (19,156 triangles). The file in the build does not contain a skeleton or locomotion clips; the existing horse controller provides scripted motion feedback. A rigged animated horse remains a future art upgrade.
+- **Transport:** Tevy pickup truck, speedboat and light aircraft LOD1.
+- **Buildings:** Tevy village house, adobe house, boathouse, frontier saloon and town hall LODs.
+- **NPCs:** Tevy casual walker, hiker and road worker LOD1 rigged models.
+- **Wildlife:** Tevy roe deer, red fox and sheep, plus Mint African elephant, lion, giraffe, zebra, hippopotamus, crocodile, monkey and Cape buffalo.
+- **Vegetation:** Tevy baobab, umbrella acacia and mangrove tree LOD2 models.
 
-**Warhorse Lite by Literock Studios** is a strong candidate for replacing the procedural horse:
+The Tevy and Mint source pages identify the models as CC0 1.0. Runtime filenames, source URLs and uses are recorded in `assets/3D_ASSET_SOURCES.md` and `assets/ASSET_REGISTER.csv`.
 
-- 9,938 triangles, a rigged horse, 2K PBR textures and an embedded GLB.
-- Four animation clips: idle, walk, canter and rear.
-- Includes a rider saddle_socket and stirrup bones, which fit a mount-and-rider setup.
-- The author states free commercial use is permitted, with no royalties, but the asset itself may not be re-uploaded or resold.
-- It is free/name-your-own-price, currently offered as a 23 MB ZIP.
+### Godot 4.3 compatibility and asset validation
 
-Source and licence: https://literock-studios.itch.io/warhorse-lite
+Tevy LOD files use Meshopt compression and KHR quantization. The asset-fetch script uses glTF Transform to decode and dequantize those files before Godot imports them. It checks each downloaded file's GLB binary header and stops the build if a file is missing or invalid.
 
-This ZIP has not been imported into the project in this branch. When it is imported, keep the creator's licence notice/provenance in the asset register, extract only the permitted runtime GLB and required resource files, add a rider attachment to the saddle socket, and test the rig/animations in Godot 4.3. The current horse model remains a functional placeholder until that work is completed.
+The Godot smoke test checks that each of the 26 models imports as a PackedScene, contains MeshInstance3D nodes and is instanced in the expected world location. It also checks the imported player mesh, AnimationPlayer and weapon mount. CI import and scene tests establish asset loading and expected paths; they do not establish final visual quality on every Android GPU.
 
-### Verified vehicle and building candidates (not yet imported)
+### Remaining visual and gameplay work
 
-The source pages below identify CC0 1.0 glTF/GLB models and publish their LOD triangle counts. They are technically promising candidates, not models already in the repository. Their source pages and LOD data were rechecked on 28 December 2026.
+The imported assets replace selected model blockouts; they do not make the entire world finished or photorealistic. Terrain details, many environment props and structures, weapons, some character details, full animal locomotion, sound, music, effects and story content still need production iteration. Several imported wildlife models are static meshes whose existing controllers provide roaming/subtle movement rather than full skeletal locomotion.
 
-- **Boats:** [Tevy Rowing Boat](https://tevy.dev/models/rowboat/) (5,344 / 2,064 / 722 triangles, LOD0/1/2) and [Tevy Speedboat](https://tevy.dev/models/speedboat/) (15,785 / 7,941 / 3,261).
-- **Aircraft:** [Tevy Light Aircraft](https://tevy.dev/models/light-aircraft/) (40,064 / 15,942 / 4,450), a four-seat high-wing aircraft with moving control surfaces and propeller; and [Tevy Light Helicopter](https://tevy.dev/models/light-helicopter/) (71,420 / 21,926 / 3,912). The light aircraft is a possible replacement for the current procedural gyroplane, subject to a handling and seat-layout review.
-- **Vehicles:** [Crew-Cab Pickup](https://tevy.dev/models/pickup-truck/) (43,964 / 11,702 / 3,903), [Classic Coupe](https://tevy.dev/models/classic-coupe/) (56,130 / 15,051 / 5,153), [Muscle Car](https://tevy.dev/models/muscle-car/) (54,908 / 14,135 / 4,939), [Family Estate Car](https://tevy.dev/models/estate-car/) (44,776 / 10,330 / 3,560), [SUV](https://tevy.dev/models/suv/) (44,605 / 10,902 / 3,581), and [Supercar](https://tevy.dev/models/supercar/) (159,952 / 44,632 / 5,432).
-- **Houses:** [Adobe House](https://tevy.dev/models/adobe-house/) (16,215 / 6,543 / 1,985) and [Two-Storey Wooden House](https://tevy.dev/models/village-house/) (10,098 / 5,500 / 1,600).
-
-All listed Tevy models are marked CC0 1.0 on their source pages. The horse candidate is different: [Warhorse Lite](https://literock-studios.itch.io/warhorse-lite) is free for commercial use with no royalties, but the asset itself may not be re-uploaded or resold. The horse package is a 23 MB ZIP with a rigged 9,938-triangle model, 2K PBR textures, four clips, a saddle socket and stirrup bones.
-
-No model binary from these sources has been imported into this branch. The previous asset register contained a duplicate header and incorrect helicopter/pickup slugs; those records are corrected in this update. Keep each candidate marked as not imported and not Android-tested until its binary is actually added, opened in Godot 4.3, inspected and played on a target phone.
-
-For low-memory Android targets, start integration tests with LOD1 for near-range vehicles/buildings and LOD2 for distant instances. For the horse and any skinned model, test animation deformation and rider/socket alignment before accepting LODs. Build simple collision shapes separately from the detailed visible mesh. Confirm texture memory, draw calls, frame-time and device thermals before populating the full world. These published LOD counts are not proof of in-game performance.
-
-
+Continue using simple collision shapes separate from detailed visible meshes. Keep mobile LODs appropriate to viewing distance, check draw calls and texture memory, and profile frame time and device thermals on the actual Android phone. CI can export a debug APK, but physical installation, touch-control testing, visual review and performance profiling remain outstanding.
+ 
 ## West Gunfighter reference
 
 The horse experience uses the high-level design cues from West Gunfighter: free-roaming third-person horseback travel, different horse choices, missions and rewards, and a saloon/social hub. This project must use original characters, models, animation, dialogue, level design and code; it does not copy proprietary assets or source code from that game.

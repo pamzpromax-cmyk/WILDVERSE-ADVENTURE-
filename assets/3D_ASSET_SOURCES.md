@@ -6,7 +6,7 @@ All Tevy and Mint models below are published under **CC0 1.0 Universal**. The ad
 
 | File | In-game use | Source |
 |---|---|---|
-| `trail_horse.glb` | Rideable horse mesh | [Mint White Horse](https://mint.gg/free-3d-models/white-horse), CC0 1.0 |
+| `trail_horse.glb` | Rideable realistic static horse mesh | [Mint White Horse](https://mint.gg/free-3d-models/white-horse), CC0 1.0; 19,156 triangles; scripted movement fallback |
 | `african_elephant.glb` | African elephant replacement | [Mint African elephant](https://mint.gg/free-3d-models/african-elephant) |
 | `african_lion.glb` | African lion replacement | [Mint African lion](https://mint.gg/free-3d-models/african-lion) |
 | `giraffe.glb` | Giraffe replacement | [Mint giraffe](https://mint.gg/free-3d-models/giraffe) |

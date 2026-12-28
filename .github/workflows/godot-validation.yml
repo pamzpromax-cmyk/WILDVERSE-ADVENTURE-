@@ -9,6 +9,12 @@ on:
 
 jobs:
   headless-validation:
+    name: "headless-validation (pass ${{ matrix.verification_pass }}/3)"
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        verification_pass: [1, 2, 3]
     runs-on: ubuntu-latest
     container:
       image: barichello/godot-ci:4.3
