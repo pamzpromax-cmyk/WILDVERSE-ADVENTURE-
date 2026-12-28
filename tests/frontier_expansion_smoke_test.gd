@@ -82,15 +82,17 @@ func _run_frontier_test() -> void:
 			return
 
 	# Town market trades must spend credits and add inventory.
-	if not bool(game_state.call("purchase_with_credits", "Picnic baskets", 25, 1)):
-		_fail("credits-only store purchase failed")
-		return
+	for purchase_index in range(3):
+		if not bool(game_state.call("purchase_with_credits", "Picnic baskets", 25, 1)):
+			_fail("credits-only store purchase failed")
+			return
 	var inventory: Dictionary = game_state.get("inventory")
-	if int(inventory.get("Picnic baskets", 0)) != 1:
-		_fail("store purchase did not add the picnic basket")
+	if int(inventory.get("Picnic baskets", 0)) != 3:
+		_fail("store purchases did not add all picnic baskets")
 		return
+	badges = game_state.get("unlocked_badges")
 	if not badges.has("frontier_trader"):
-		_fail("trader badge was not unlocked")
+		_fail("trader badge was not unlocked after three market trades")
 		return
 
 	# Five activities unlock a repeatable contract; claiming it adds progress and credits.
