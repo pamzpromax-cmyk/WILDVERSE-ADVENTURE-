@@ -1,8 +1,8 @@
 extends Control
 
 func _ready() -> void:
-	$Page/Content/BackButton.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/world_3d.tscn"))
-	_refresh_inventory()
+	UINavigation.add_back_arrow(self)
+	$Page/Content/BackButton.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/world_3d.tscn"))	_refresh_inventory()
 
 func _refresh_inventory() -> void:
 	var lines := PackedStringArray()
