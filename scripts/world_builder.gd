@@ -1071,7 +1071,7 @@ func _build_player() -> void:
 			_add_mesh(arm_pivot, "Hand", _sphere_mesh(), player_skin, Vector3(0, -0.91, -0.01), Vector3(0.105, 0.13, 0.095))
 			var leg_pivot := Node3D.new()
 			leg_pivot.name = "LegPivot" + side_name
-			leg_pivot.position = Vector3(side * 0.23, 0.89, 0)
+			leg_pivot.position = Vector3(side * 0.23, 0.93, 0)
 			visual.add_child(leg_pivot)
 			_add_mesh(leg_pivot, "UpperLeg", _capsule_mesh(0.155, 0.55), trouser_material, Vector3(0, -0.25, 0))
 			_add_mesh(leg_pivot, "LowerLeg", _capsule_mesh(0.12, 0.48), trouser_material, Vector3(0, -0.65, 0.005))
