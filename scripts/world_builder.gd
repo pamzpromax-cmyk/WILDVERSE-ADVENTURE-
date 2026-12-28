@@ -597,7 +597,7 @@ func _build_frontier_regions() -> void:
 	_add_mesh(self, "RanchStable", _box_mesh(Vector3(18, 4.2, 9)), timber, ranch + Vector3(17, 2.1, 3))
 	_add_mesh(self, "StableRoof", _box_mesh(Vector3(19, 0.35, 10)), roof, ranch + Vector3(17, 4.35, 3))
 	_add_mesh(self, "RanchWaterTrough", _box_mesh(Vector3(3.6, 0.7, 1.1)), metal, ranch + Vector3(-5, 0.4, 8))
-	var ranch_model := _replace_visual_with_glb(self, "res://assets/models/village_house_lod1.glb", "RanchTimberHouse", ranch, Vector3.ONE, 0.0)
+	var ranch_model := _instance_glb_asset(self, "res://assets/models/village_house_lod1.glb", "RanchTimberHouse", ranch, Vector3.ONE, 0.0)
 	if ranch_model:
 		var old_ranch := get_node_or_null("RanchHouse") as MeshInstance3D
 		var old_roof := get_node_or_null("RanchRoof") as MeshInstance3D
@@ -611,7 +611,7 @@ func _build_frontier_regions() -> void:
 	var canyon := Vector3(182, _terrain_height(182, -132), -132)
 	_add_mesh(self, "CanyonBunkhouse", _box_mesh(Vector3(15, 5.0, 10)), timber, canyon + Vector3(0, 2.5, 0))
 	_add_mesh(self, "CanyonBunkhouseRoof", _box_mesh(Vector3(16, 0.32, 11)), roof, canyon + Vector3(0, 5.1, 0))
-	var adobe_model := _replace_visual_with_glb(self, "res://assets/models/adobe_house_lod1.glb", "RedRockAdobeHouse", canyon, Vector3.ONE, 0.0)
+	var adobe_model := _instance_glb_asset(self, "res://assets/models/adobe_house_lod1.glb", "RedRockAdobeHouse", canyon, Vector3.ONE, 0.0)
 	if adobe_model:
 		var old_bunkhouse := get_node_or_null("CanyonBunkhouse") as MeshInstance3D
 		var old_bunkhouse_roof := get_node_or_null("CanyonBunkhouseRoof") as MeshInstance3D
@@ -626,7 +626,7 @@ func _build_frontier_regions() -> void:
 	var delta := Vector3(168, _terrain_height(168, 158), 158)
 	_add_mesh(self, "DeltaFisheryHut", _box_mesh(Vector3(10, 4.5, 8)), plaster, delta + Vector3(0, 2.25, 0))
 	_add_mesh(self, "DeltaFisheryRoof", _box_mesh(Vector3(11, 0.3, 9)), roof, delta + Vector3(0, 4.65, 0))
-	var boathouse_model := _replace_visual_with_glb(self, "res://assets/models/boathouse_lod1.glb", "DeltaTimberBoathouse", delta, Vector3.ONE, 0.0)
+	var boathouse_model := _instance_glb_asset(self, "res://assets/models/boathouse_lod1.glb", "DeltaTimberBoathouse", delta, Vector3.ONE, 0.0)
 	if boathouse_model:
 		var old_fishery := get_node_or_null("DeltaFisheryHut") as MeshInstance3D
 		var old_fishery_roof := get_node_or_null("DeltaFisheryRoof") as MeshInstance3D
@@ -1051,6 +1051,8 @@ func _add_humanoid(parent: Node3D, character_name: String, pos: Vector3, outfit:
 		model_path = "res://assets/models/hiker_lod1.glb"
 	elif character_name.contains("Kito") or character_name.contains("Professor"):
 		model_path = "res://assets/models/road_worker_lod1.glb"
+	if not ResourceLoader.exists(model_path):
+		actor.set_script(load("res://scripts/humanoid_animation.gd"))
 	var imported_model := _instance_glb_asset(actor, model_path, "ImportedHumanCharacter")
 	if imported_model:
 		_play_imported_idle(imported_model)
@@ -1058,7 +1060,6 @@ func _add_humanoid(parent: Node3D, character_name: String, pos: Vector3, outfit:
 		return actor
 
 	# Procedural fallback remains available for editor sessions before the asset fetch step.
-	actor.set_script(load("res://scripts/humanoid_animation.gd"))
 	var body_mat := _material("outfit_" + character_name, outfit)
 	var skin_mat := _material("skin_" + character_name, skin)
 	var accent_mat := _material("accent_" + character_name, accent)
