@@ -1039,7 +1039,13 @@ func _build_player() -> void:
 		player_outfit = Color(0.37, 0.2, 0.58)
 	elif GameState.selected_character == "Amuzah Promax":
 		player_outfit = Color(0.12, 0.28, 0.22)
-	_add_mesh(visual, "ExplorerTorso", _capsule_mesh(0.42, 1.05), _material("player_outfit_" + GameState.selected_character, player_outfit), Vector3(0, 1.28, 0))
+	var outfit_material := _material("player_outfit_" + GameState.selected_character, player_outfit)
+	_add_mesh(visual, "ExplorerTorso", _capsule_mesh(0.40, 1.04), outfit_material, Vector3(0, 1.34, 0), Vector3(1.12, 1.0, 0.92))
+	if GameState.selected_character == "Amuzah Promax":
+		_add_mesh(visual, "ExplorerPelvis", _capsule_mesh(0.29, 0.48), _material("amuzah_trouser_waist", Color(0.10, 0.14, 0.15)), Vector3(0, 0.96, 0), Vector3(1.2, 0.8, 0.95))
+		_add_mesh(visual, "ExplorerNeck", _cylinder_mesh(0.13, 0.15, 0.19), _material("amuzah_neck_skin", Color(0.34, 0.18, 0.13)), Vector3(0, 1.91, 0))
+		for side in [-1.0, 1.0]:
+			_add_mesh(visual, "ShoulderShape", _sphere_mesh(), outfit_material, Vector3(side * 0.39, 1.65, 0), Vector3(0.22, 0.23, 0.22))
 	var player_skin := _material("player_skin", Color(0.34, 0.18, 0.13), 0.9)
 	if GameState.selected_character == "Amuzah Promax":
 		var detailed_head := _sphere_mesh()
@@ -1050,9 +1056,31 @@ func _build_player() -> void:
 	else:
 		_add_mesh(visual, "ExplorerHead", _sphere_mesh(), player_skin, Vector3(0, 2.25, 0), Vector3(0.38, 0.45, 0.36))
 		_add_mesh(visual, "ExplorerCap", _sphere_mesh(), _material("player_cap", Color(0.18, 0.23, 0.16)), Vector3(0, 2.5, 0), Vector3(0.42, 0.18, 0.4))
-	for side in [-1.0, 1.0]:
-		_add_mesh(visual, "ExplorerArm", _capsule_mesh(0.14, 0.78), _material("player_outfit_" + GameState.selected_character, player_outfit), Vector3(side * 0.55, 1.35, 0))
-		_add_mesh(visual, "ExplorerLeg", _capsule_mesh(0.17, 0.78), _material("player_trousers", Color(0.12, 0.17, 0.19)), Vector3(side * 0.23, 0.48, 0))
+	var trouser_material := _material("player_trousers", Color(0.12, 0.17, 0.19))
+	if GameState.selected_character == "Amuzah Promax":
+		var boot_material := _material("amuzah_dark_leather", Color(0.075, 0.095, 0.075), 0.9)
+		var sole_material := _material("amuzah_boot_soles", Color(0.24, 0.20, 0.12), 0.9)
+		for side in [-1.0, 1.0]:
+			var side_name := "Left" if side < 0.0 else "Right"
+			var arm_pivot := Node3D.new()
+			arm_pivot.name = "ArmPivot" + side_name
+			arm_pivot.position = Vector3(side * 0.48, 1.69, 0)
+			visual.add_child(arm_pivot)
+			_add_mesh(arm_pivot, "UpperArm", _capsule_mesh(0.13, 0.54), outfit_material, Vector3(0, -0.25, 0), Vector3(1.0, 1.0, 0.92))
+			_add_mesh(arm_pivot, "Forearm", _capsule_mesh(0.105, 0.43), outfit_material, Vector3(0, -0.67, -0.005))
+			_add_mesh(arm_pivot, "Hand", _sphere_mesh(), player_skin, Vector3(0, -0.91, -0.01), Vector3(0.105, 0.13, 0.095))
+			var leg_pivot := Node3D.new()
+			leg_pivot.name = "LegPivot" + side_name
+			leg_pivot.position = Vector3(side * 0.23, 0.89, 0)
+			visual.add_child(leg_pivot)
+			_add_mesh(leg_pivot, "UpperLeg", _capsule_mesh(0.155, 0.55), trouser_material, Vector3(0, -0.25, 0))
+			_add_mesh(leg_pivot, "LowerLeg", _capsule_mesh(0.12, 0.48), trouser_material, Vector3(0, -0.65, 0.005))
+			_add_mesh(leg_pivot, "ExplorerBoot", _box_mesh(Vector3(0.27, 0.16, 0.40)), boot_material, Vector3(0, -0.82, -0.055))
+			_add_mesh(leg_pivot, "BootSole", _box_mesh(Vector3(0.28, 0.045, 0.41)), sole_material, Vector3(0, -0.91, -0.055))
+	else:
+		for side in [-1.0, 1.0]:
+			_add_mesh(visual, "ExplorerArm", _capsule_mesh(0.14, 0.78), outfit_material, Vector3(side * 0.55, 1.35, 0))
+			_add_mesh(visual, "ExplorerLeg", _capsule_mesh(0.17, 0.78), trouser_material, Vector3(side * 0.23, 0.48, 0))
 	if GameState.selected_character == "Amuzah Promax":
 		var field_gear := _material("amuzah_field_gear", Color(0.10, 0.16, 0.13), 0.78)
 		var gold_trim := _material("amuzah_gold_trim", Color(0.78, 0.57, 0.20), 0.48, 0.18)
@@ -1076,9 +1104,7 @@ func _build_player() -> void:
 		_add_mesh(visual, "LeftUtilityPouch", _box_mesh(Vector3(0.16, 0.20, 0.14)), leather, Vector3(-0.39, 0.91, 0))
 		_add_mesh(visual, "RightUtilityPouch", _box_mesh(Vector3(0.16, 0.20, 0.14)), leather, Vector3(0.39, 0.91, 0))
 		_add_mesh(visual, "NeckScarf", _cylinder_mesh(0.16, 0.16, 0.12), canvas, Vector3(0, 1.91, 0))
-		for side in [-1.0, 1.0]:
-			_add_mesh(visual, "ExplorerBoot", _box_mesh(Vector3(0.28, 0.18, 0.43)), leather, Vector3(side * 0.23, 0.12, -0.06))
-			_add_mesh(visual, "BootSole", _box_mesh(Vector3(0.29, 0.055, 0.44)), gold_trim, Vector3(side * 0.23, 0.045, -0.06))
+
 	var name_tag := Label3D.new()
 	name_tag.name = "PlayerNameTag"
 	name_tag.text = GameState.selected_character.to_upper()
