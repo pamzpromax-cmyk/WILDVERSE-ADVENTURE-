@@ -117,6 +117,8 @@ func _run_combat_test() -> void:
 	# Punch: close-range protection must work without ammunition.
 	await create_timer(0.7).timeout
 	controller.call("cycle_weapon")
+	player.velocity = Vector3.ZERO
+	target.global_position = player.global_position + (-player.global_basis.z.normalized() * 0.9)
 	target.set_meta("combat_health", 100.0)
 	var punch_result := str(controller.call("attack"))
 	if not punch_result.begins_with("PUNCH CONNECTED"):
