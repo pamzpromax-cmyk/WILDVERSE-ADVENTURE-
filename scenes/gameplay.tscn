@@ -41,30 +41,35 @@ anchor_bottom = 1.0
 [node name="TopBar" type="HBoxContainer" parent="HUD"]
 anchors_preset = 10
 anchor_right = 1.0
-offset_left = 16.0
+offset_left = 12.0
 offset_top = 18.0
-offset_right = -16.0
+offset_right = -12.0
 offset_bottom = 72.0
 theme = ExtResource("1_theme")
 alignment = 1
 
 [node name="MissionButton" type="Button" parent="HUD/TopBar"]
-custom_minimum_size = Vector2(200, 48)
+custom_minimum_size = Vector2(180, 48)
 layout_mode = 2
 text = "MISSIONS"
 
 [node name="FieldGuideButton" type="Button" parent="HUD/TopBar"]
-custom_minimum_size = Vector2(170, 48)
+custom_minimum_size = Vector2(150, 48)
 layout_mode = 2
 text = "WILDLIFE"
 
 [node name="InventoryButton" type="Button" parent="HUD/TopBar"]
-custom_minimum_size = Vector2(160, 48)
+custom_minimum_size = Vector2(145, 48)
 layout_mode = 2
 text = "INVENTORY"
 
+[node name="RewardsButton" type="Button" parent="HUD/TopBar"]
+custom_minimum_size = Vector2(170, 48)
+layout_mode = 2
+text = "REWARDS"
+
 [node name="MenuButton" type="Button" parent="HUD/TopBar"]
-custom_minimum_size = Vector2(140, 48)
+custom_minimum_size = Vector2(130, 48)
 layout_mode = 2
 text = "MAIN MENU"
 
@@ -76,7 +81,7 @@ offset_top = 90.0
 offset_right = -18.0
 offset_bottom = 126.0
 theme_override_colors/font_color = Color(0.98, 0.86, 0.55, 1)
-text = "EXPLORER: RANGER     REGION: EMERALD CANOPY     DISCOVERIES: 0"
+text = "EXPLORER: RANGER     REGION: EMERALD CANOPY     DISCOVERIES: 0     CREDITS: 0 CR"
 horizontal_alignment = 1
 
 [node name="Message" type="Label" parent="HUD"]
