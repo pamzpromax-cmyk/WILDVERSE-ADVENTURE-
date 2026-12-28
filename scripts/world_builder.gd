@@ -19,6 +19,7 @@ var jeep: CharacterBody3D
 var player_camera: Camera3D
 var vehicle_camera: Camera3D
 var driving_vehicle := false
+var combat_controller: Node
 var saved_player_collision_layer := 1
 var saved_player_collision_mask := 1
 
@@ -748,6 +749,8 @@ func _build_opponents() -> void:
 		var bot := Node3D.new()
 		bot.name = "RogueSurveyor"
 		bot.add_to_group("dangerous_actors")
+		bot.add_to_group("combat_hostiles")
+		bot.set_meta("combat_health", 100.0)
 		bot.position = pos
 		bot.set_script(load("res://scripts/wildlife_controller.gd"))
 		add_child(bot)
@@ -762,7 +765,7 @@ func _build_opponents() -> void:
 			_add_mesh(bot, "RobotLeg", _cylinder_mesh(0.16, 0.2, 0.9), red, Vector3(side * 0.3, 0.45, 0))
 	_add_label("ROGUE SURVEYOR PATROL", Vector3(-26, 5, -15), Color(1.0, 0.55, 0.42))
 
-func _make_field_interactable(item_id: String, title: String, pos: Vector3, kind: String, payout: int, inventory_key := "") -> void:
+func _make_field_interactable(item_id: String, title: String, pos: Vector3, kind: String, payout: int, inventory_key := "", amount := 1) -> void:
 	if kind == "site" and GameState.discovered_sites.has(item_id):
 		return
 	if kind == "item" and GameState.collected_items.has(item_id):
@@ -775,6 +778,7 @@ func _make_field_interactable(item_id: String, title: String, pos: Vector3, kind
 	root.set_meta("kind", kind)
 	root.set_meta("payout", payout)
 	root.set_meta("inventory_key", inventory_key)
+	root.set_meta("amount", amount)
 	root.add_to_group("field_interactables")
 	add_child(root)
 	var marker := Node3D.new()
@@ -813,6 +817,8 @@ func _build_interactables() -> void:
 	_make_field_interactable("medkit_camp", "FIRST AID KIT", Vector3(8, _terrain_height(8, 48), 48), "item", 3, "Medkits")
 	_make_field_interactable("medkit_lab", "FIRST AID KIT", Vector3(-58, _terrain_height(-58, -43), -43), "item", 3, "Medkits")
 	_make_field_interactable("medkit_town", "FIRST AID KIT", Vector3(101, _terrain_height(101, 35), 35), "item", 3, "Medkits")
+	_make_field_interactable("arrow_bundle_camp", "ARROW BUNDLE", Vector3(1, _terrain_height(1, 53), 53), "item", 4, "Arrows", 8)
+	_make_field_interactable("stun_cells_camp", "STUN RIFLE CELL CRATE", Vector3(-2, _terrain_height(-2, 53), 53), "item", 4, "Stun Rifle Cells", 12)
 
 func _refresh_nearby_interactable() -> void:
 	if not is_instance_valid(player) or not is_instance_valid(message_label):
@@ -847,14 +853,48 @@ func _interact() -> void:
 		message_label.text = "DISCOVERY LOGGED: " + title + "  +" + str(payout) + " CR" if success else "THIS LOCATION IS ALREADY IN YOUR FIELD JOURNAL."
 	else:
 		var inventory_key := str(interaction_target.get_meta("inventory_key"))
-		success = GameState.collect_field_item(item_id, title, inventory_key, payout)
+		var item_amount := int(interaction_target.get_meta("amount", 1))
+		success = GameState.collect_field_item(item_id, title, inventory_key, payout, item_amount)
 		message_label.text = "RESEARCH ITEM COLLECTED: " + title + "  +" + str(payout) + " CR" if success else "YOU HAVE ALREADY COLLECTED THIS ITEM."
+		if success and inventory_key == "Arrows":
+			message_label.text = "ARROW BUNDLE COLLECTED: +" + str(item_amount) + " ARROWS."
+		elif success and inventory_key == "Stun Rifle Cells":
+			message_label.text = "STUN RIFLE CELLS COLLECTED: +" + str(item_amount) + "."
 	if success:
 		if kind == "item" and str(interaction_target.get_meta("inventory_key")) == "Medkits":
 			message_label.text = "FIRST AID KIT ADDED TO INVENTORY. USE IT TO RESTORE 35% HEALTH."
 		interaction_target.queue_free()
 		interaction_target = null
 	_update_wallet()
+
+func _cycle_weapon() -> void:
+	if not is_instance_valid(combat_controller):
+		message_label.text = "PROTECTION EQUIPMENT NOT AVAILABLE."
+		return
+	message_label.text = str(combat_controller.call("cycle_weapon"))
+
+func _attack() -> void:
+	if driving_vehicle:
+		message_label.text = "EXIT THE JEEP BEFORE USING PROTECTION EQUIPMENT."
+		return
+	if not is_instance_valid(combat_controller):
+		message_label.text = "PROTECTION EQUIPMENT NOT AVAILABLE."
+		return
+	message_label.text = str(combat_controller.call("attack"))
+
+func damage_hostile(target: Node3D, amount: float) -> void:
+	if not is_instance_valid(target) or not target.is_in_group("combat_hostiles"):
+		return
+	var remaining_health := maxf(0.0, float(target.get_meta("combat_health", 100.0)) - maxf(0.0, amount))
+	target.set_meta("combat_health", remaining_health)
+	if remaining_health <= 0.0:
+		target.remove_from_group("combat_hostiles")
+		target.remove_from_group("dangerous_actors")
+		GameState.award_credits(10)
+		message_label.text = "ROGUE SURVEYOR DISABLED — +10 CR."
+		target.queue_free()
+	else:
+		message_label.text = "ROGUE SURVEYOR HIT — ARMOUR: " + str(roundi(remaining_health)) + "%."
 
 func _use_medkit() -> void:
 	if GameState.player_health >= 100.0:
@@ -1015,6 +1055,68 @@ func _build_amuzah_face(visual: Node3D) -> void:
 	_add_mesh(visual, "MouthSeam", _sphere_mesh(), mouth_line, Vector3(0, 2.008, -0.399), Vector3(0.086, 0.006, 0.008))
 
 
+func _build_weapon_models(mount: Node3D) -> void:
+	var dark_metal := _material("field_weapon_dark_metal", Color(0.075, 0.09, 0.095), 0.38, 0.72)
+	var steel := _material("field_weapon_steel", Color(0.34, 0.39, 0.40), 0.28, 0.78)
+	var polymer := _material("field_weapon_polymer", Color(0.12, 0.16, 0.14), 0.82)
+	var bow_wood := _material("field_bow_wood", Color(0.22, 0.12, 0.065), 0.76)
+	var bow_wrap := _material("field_bow_wrap", Color(0.43, 0.29, 0.14), 0.86)
+	var bow_string := _material("field_bow_string", Color(0.72, 0.68, 0.57), 0.62)
+
+	var rifle := Node3D.new()
+	rifle.name = "StunRifleModel"
+	rifle.visible = false
+	mount.add_child(rifle)
+	_add_mesh(rifle, "RifleReceiver", _box_mesh(Vector3(0.16, 0.15, 0.40)), dark_metal, Vector3(0, 0, -0.16))
+	_add_mesh(rifle, "RifleBarrel", _cylinder_mesh(0.035, 0.035, 0.48), steel, Vector3(0, 0.015, -0.56), Vector3.ONE, Vector3(-PI * 0.5, 0, 0))
+	_add_mesh(rifle, "RifleMuzzle", _cylinder_mesh(0.052, 0.052, 0.08), dark_metal, Vector3(0, 0.015, -0.82), Vector3.ONE, Vector3(-PI * 0.5, 0, 0))
+	_add_mesh(rifle, "RifleStock", _box_mesh(Vector3(0.13, 0.13, 0.27)), polymer, Vector3(0, -0.02, 0.18))
+	_add_mesh(rifle, "RifleGrip", _box_mesh(Vector3(0.105, 0.22, 0.12)), polymer, Vector3(0, -0.17, -0.08), Vector3.ONE, Vector3(-0.16, 0, 0))
+	_add_mesh(rifle, "RifleSightRail", _box_mesh(Vector3(0.07, 0.035, 0.34)), steel, Vector3(0, 0.10, -0.20))
+	_add_mesh(rifle, "RifleSightFront", _box_mesh(Vector3(0.025, 0.075, 0.025)), steel, Vector3(0, 0.14, -0.52))
+	_add_mesh(rifle, "RifleSightRear", _box_mesh(Vector3(0.06, 0.07, 0.045)), steel, Vector3(0, 0.14, -0.02))
+	_add_mesh(rifle, "RifleEnergyCore", _sphere_mesh(), _material("field_weapon_energy", Color(0.12, 0.72, 0.94), 0.22, 0.4), Vector3(0, 0.02, -0.20), Vector3(0.055, 0.055, 0.10))
+
+	var sidearm := Node3D.new()
+	sidearm.name = "StunSidearmModel"
+	sidearm.visible = false
+	mount.add_child(sidearm)
+	_add_mesh(sidearm, "SidearmSlide", _box_mesh(Vector3(0.12, 0.12, 0.27)), steel, Vector3(0, 0.02, -0.10))
+	_add_mesh(sidearm, "SidearmFrame", _box_mesh(Vector3(0.105, 0.075, 0.23)), dark_metal, Vector3(0, -0.035, -0.10))
+	_add_mesh(sidearm, "SidearmBarrel", _cylinder_mesh(0.022, 0.022, 0.20), steel, Vector3(0, 0.025, -0.315), Vector3.ONE, Vector3(-PI * 0.5, 0, 0))
+	_add_mesh(sidearm, "SidearmGrip", _box_mesh(Vector3(0.10, 0.19, 0.12)), polymer, Vector3(0, -0.14, 0.015), Vector3.ONE, Vector3(-0.22, 0, 0))
+	_add_mesh(sidearm, "SidearmPowerCell", _box_mesh(Vector3(0.07, 0.055, 0.07)), _material("field_sidearm_cell", Color(0.1, 0.66, 0.86), 0.22, 0.4), Vector3(0, 0.09, -0.10))
+	_add_mesh(sidearm, "SidearmSight", _box_mesh(Vector3(0.035, 0.035, 0.035)), dark_metal, Vector3(0, 0.10, -0.12))
+
+	var bow := Node3D.new()
+	bow.name = "BowModel"
+	bow.visible = false
+	mount.add_child(bow)
+	var bow_points: Array[Vector3] = [
+		Vector3(0.0, -0.55, 0.0),
+		Vector3(-0.19, -0.42, 0.0),
+		Vector3(-0.30, -0.20, 0.0),
+		Vector3(-0.32, 0.0, 0.0),
+		Vector3(-0.30, 0.20, 0.0),
+		Vector3(-0.19, 0.42, 0.0),
+		Vector3(0.0, 0.55, 0.0)
+	]
+	for i in range(bow_points.size() - 1):
+		_add_weapon_rod(bow, "BowLimb", bow_points[i], bow_points[i + 1], 0.045, bow_wood)
+	_add_weapon_rod(bow, "BowString", Vector3(0, -0.55, -0.015), Vector3(0, 0.55, -0.015), 0.006, bow_string)
+	_add_mesh(bow, "BowGrip", _cylinder_mesh(0.055, 0.055, 0.20), bow_wrap, Vector3(-0.32, 0, 0.02), Vector3.ONE, Vector3(0, 0, PI * 0.5))
+	_add_mesh(bow, "BowGripTop", _cylinder_mesh(0.07, 0.07, 0.06), steel, Vector3(-0.32, 0.12, 0.02))
+	_add_mesh(bow, "BowGripBottom", _cylinder_mesh(0.07, 0.07, 0.06), steel, Vector3(-0.32, -0.12, 0.02))
+
+func _add_weapon_rod(parent: Node3D, node_name: String, start: Vector3, finish: Vector3, radius: float, mat: Material) -> void:
+	var direction := finish - start
+	var length := direction.length()
+	if length <= 0.001:
+		return
+	var rod := _add_mesh(parent, node_name, _cylinder_mesh(radius, radius, length), mat, (start + finish) * 0.5)
+	rod.look_at(parent.to_global(finish), Vector3.UP)
+	rod.rotate_object_local(Vector3.RIGHT, -PI * 0.5)
+
 func _build_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "AmuzahPromax" if GameState.selected_character == "Amuzah Promax" else "PlayerCharacter"
@@ -1099,11 +1201,36 @@ func _build_player() -> void:
 		_add_mesh(visual, "ChestEmblem", _cylinder_mesh(0.12, 0.12, 0.045), gold_trim, Vector3(-0.22, 1.58, -0.395), Vector3.ONE, Vector3(PI * 0.5, 0, 0))
 		_add_mesh(visual, "ExpeditionBackpack", _box_mesh(Vector3(0.52, 0.66, 0.28)), field_gear, Vector3(0, 1.48, 0.38))
 		_add_mesh(visual, "BackpackTopRoll", _cylinder_mesh(0.12, 0.12, 0.48), canvas, Vector3(0, 1.83, 0.43), Vector3.ONE, Vector3(0, 0, PI * 0.5))
+		_add_mesh(visual, "ArrowQuiver", _cylinder_mesh(0.13, 0.17, 0.58), leather, Vector3(0.34, 1.57, 0.56), Vector3.ONE, Vector3(0.12, 0, -0.16))
+		_add_mesh(visual, "QuiverRim", _cylinder_mesh(0.14, 0.14, 0.06), gold_trim, Vector3(0.34, 1.88, 0.56))
+		var quiver_arrow_wood := _material("quiver_arrow_wood", Color(0.32, 0.18, 0.09), 0.82)
+		for arrow_index in range(3):
+			var arrow_x := 0.27 + float(arrow_index) * 0.065
+			_add_mesh(visual, "SpareArrowShaft", _cylinder_mesh(0.012, 0.012, 0.48), quiver_arrow_wood, Vector3(arrow_x, 2.12, 0.56))
+			_add_mesh(visual, "SpareArrowFletching", _box_mesh(Vector3(0.055, 0.10, 0.018)), gold_trim, Vector3(arrow_x, 2.31, 0.56))
 		_add_mesh(visual, "UtilityBelt", _box_mesh(Vector3(0.74, 0.12, 0.46)), gold_trim, Vector3(0, 0.92, 0))
 		_add_mesh(visual, "BeltBuckle", _box_mesh(Vector3(0.13, 0.09, 0.035)), leather, Vector3(0, 0.93, -0.245))
 		_add_mesh(visual, "LeftUtilityPouch", _box_mesh(Vector3(0.16, 0.20, 0.14)), leather, Vector3(-0.39, 0.91, 0))
 		_add_mesh(visual, "RightUtilityPouch", _box_mesh(Vector3(0.16, 0.20, 0.14)), leather, Vector3(0.39, 0.91, 0))
 		_add_mesh(visual, "NeckScarf", _cylinder_mesh(0.16, 0.16, 0.12), canvas, Vector3(0, 1.91, 0))
+
+	# Equipment is attached to the right arm when a shoulder pivot exists, otherwise to the visual root.
+	var weapon_parent: Node3D = visual
+	var weapon_position := Vector3(0.42, 1.05, -0.18)
+	var right_arm := visual.get_node_or_null("ArmPivotRight") as Node3D
+	if is_instance_valid(right_arm):
+		weapon_parent = right_arm
+		weapon_position = Vector3(0.04, -0.78, -0.08)
+	var weapon_mount := Node3D.new()
+	weapon_mount.name = "WeaponMount"
+	weapon_mount.position = weapon_position
+	weapon_parent.add_child(weapon_mount)
+	_build_weapon_models(weapon_mount)
+	combat_controller = Node.new()
+	combat_controller.name = "CombatController"
+	combat_controller.set_script(load("res://scripts/combat_controller.gd"))
+	player.add_child(combat_controller)
+	combat_controller.call("configure", player, self)
 
 	var name_tag := Label3D.new()
 	name_tag.name = "PlayerNameTag"
@@ -1199,6 +1326,18 @@ func _build_hud() -> void:
 	_add_move_button(pad, "▼", Vector2(0, -1))
 	_add_move_button(pad, "▶", Vector2(1, 0))
 
+	var combat_row := HBoxContainer.new()
+	combat_row.anchor_left = 1.0
+	combat_row.anchor_right = 1.0
+	combat_row.anchor_top = 0.37
+	combat_row.anchor_bottom = 0.49
+	combat_row.offset_left = -250
+	combat_row.offset_right = -8
+	combat_row.add_theme_constant_override("separation", 6)
+	root.add_child(combat_row)
+	_add_hud_button(combat_row, "WEAPON", _cycle_weapon)
+	_add_hud_button(combat_row, "ATTACK", _attack)
+
 	var actions := VBoxContainer.new()
 	actions.anchor_left = 1.0
 	actions.anchor_right = 1.0
@@ -1215,6 +1354,8 @@ func _build_hud() -> void:
 	_add_hold_hud_button(actions, "SPRINT", _sprint_start, _sprint_end)
 	_add_hud_button(actions, "PAUSE", _toggle_pause)
 	_build_pause_overlay(root)
+	if is_instance_valid(combat_controller):
+		message_label.text = str(combat_controller.call("get_status_text"))
 
 func _add_hud_button(parent: Control, caption: String, callback: Callable) -> void:
 	var button := Button.new()

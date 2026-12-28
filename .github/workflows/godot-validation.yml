@@ -35,3 +35,11 @@ jobs:
           set -o pipefail
           godot --headless --path . res://scenes/world_3d.tscn --quit-after 180 2>&1 | tee /tmp/world.log
           if grep -E "SCRIPT ERROR:|Failed to load script" /tmp/world.log; then exit 1; fi
+
+      - name: Test combat actions and ammunition
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path . --script res://tests/combat_smoke_test.gd 2>&1 | tee /tmp/combat.log
+          if grep -E "SCRIPT ERROR:|Failed to load script|COMBAT TEST FAILED" /tmp/combat.log; then exit 1; fi
+          grep -F "COMBAT TEST PASSED:" /tmp/combat.log

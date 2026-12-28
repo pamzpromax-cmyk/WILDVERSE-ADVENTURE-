@@ -57,11 +57,12 @@ func discover_site(site_id: String, site_name: String, payout: int = 15) -> bool
 	save_game()
 	return true
 
-func collect_field_item(item_id: String, item_name: String, inventory_key: String, payout: int = 5) -> bool:
+func collect_field_item(item_id: String, item_name: String, inventory_key: String, payout: int = 5, amount: int = 1) -> bool:
 	if collected_items.has(item_id):
 		return false
 	collected_items[item_id] = item_name
-	inventory[inventory_key] = int(inventory.get(inventory_key, 0)) + 1
+	if not inventory_key.is_empty() and amount > 0:
+		inventory[inventory_key] = int(inventory.get(inventory_key, 0)) + amount
 	award_credits(payout)
 	save_game()
 	return true
