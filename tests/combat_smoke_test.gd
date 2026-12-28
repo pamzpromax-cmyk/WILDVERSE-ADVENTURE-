@@ -120,6 +120,7 @@ func _run_combat_test() -> void:
 	player.velocity = Vector3.ZERO
 	target.global_position = player.global_position + (-player.global_basis.z.normalized() * 0.9)
 	target.set_meta("combat_health", 100.0)
+	print("PUNCH DEBUG player=", player.global_position, " direction=", -player.global_basis.z, " target=", target.global_position, " in_group=", target.is_in_group("combat_hostiles"), " selected=", controller.call("_find_hostile", 2.0, 1.0, 1.15))
 	var punch_result := str(controller.call("attack"))
 	if not punch_result.begins_with("PUNCH CONNECTED"):
 		_fail("punch did not connect at close range: " + punch_result)
