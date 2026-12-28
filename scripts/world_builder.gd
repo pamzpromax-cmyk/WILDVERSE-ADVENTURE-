@@ -68,8 +68,14 @@ func _process(delta: float) -> void:
 		if is_instance_valid(marker):
 			marker.rotation.y += delta * 0.7
 	_update_hazards(delta)
-	if driving_vehicle and current_transport_mode == "horse" and is_instance_valid(current_transport) and is_instance_valid(player):
-		player.global_position = current_transport.global_position + Vector3.UP * 1.42
+	if driving_vehicle and is_instance_valid(current_transport) and is_instance_valid(player):
+		match current_transport_mode:
+			"horse":
+				player.global_position = current_transport.global_position + Vector3.UP * 1.42
+			"boat":
+				player.global_position = current_transport.global_position + Vector3.UP * 0.88
+			"plane":
+				player.global_position = current_transport.global_position + Vector3.UP * 0.42
 		player.global_rotation.y = current_transport.global_rotation.y
 	interaction_scan_timer -= delta
 	if interaction_scan_timer <= 0.0:
@@ -1206,7 +1212,7 @@ func _toggle_vehicle() -> void:
 	saved_player_collision_mask = player.collision_mask
 	player.collision_layer = 0
 	player.collision_mask = 0
-	player.visible = current_transport_mode == "horse"
+	player.visible = current_transport_mode in ["horse", "boat", "plane"]
 	player.set_physics_process(false)
 	player_camera.current = false
 	if vehicle_camera:
