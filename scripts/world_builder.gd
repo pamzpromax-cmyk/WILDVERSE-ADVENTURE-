@@ -1077,6 +1077,17 @@ func _build_weapon_models(mount: Node3D) -> void:
 	_add_mesh(rifle, "RifleSightRear", _box_mesh(Vector3(0.06, 0.07, 0.045)), steel, Vector3(0, 0.14, -0.02))
 	_add_mesh(rifle, "RifleEnergyCore", _sphere_mesh(), _material("field_weapon_energy", Color(0.12, 0.72, 0.94), 0.22, 0.4), Vector3(0, 0.02, -0.20), Vector3(0.055, 0.055, 0.10))
 
+	var sidearm := Node3D.new()
+	sidearm.name = "StunSidearmModel"
+	sidearm.visible = false
+	mount.add_child(sidearm)
+	_add_mesh(sidearm, "SidearmSlide", _box_mesh(Vector3(0.12, 0.12, 0.27)), steel, Vector3(0, 0.02, -0.10))
+	_add_mesh(sidearm, "SidearmFrame", _box_mesh(Vector3(0.105, 0.075, 0.23)), dark_metal, Vector3(0, -0.035, -0.10))
+	_add_mesh(sidearm, "SidearmBarrel", _cylinder_mesh(0.022, 0.022, 0.20), steel, Vector3(0, 0.025, -0.315), Vector3.ONE, Vector3(-PI * 0.5, 0, 0))
+	_add_mesh(sidearm, "SidearmGrip", _box_mesh(Vector3(0.10, 0.19, 0.12)), polymer, Vector3(0, -0.14, 0.015), Vector3.ONE, Vector3(-0.22, 0, 0))
+	_add_mesh(sidearm, "SidearmPowerCell", _box_mesh(Vector3(0.07, 0.055, 0.07)), _material("field_sidearm_cell", Color(0.1, 0.66, 0.86), 0.22, 0.4), Vector3(0, 0.09, -0.10))
+	_add_mesh(sidearm, "SidearmSight", _box_mesh(Vector3(0.035, 0.035, 0.035)), dark_metal, Vector3(0, 0.10, -0.12))
+
 	var bow := Node3D.new()
 	bow.name = "BowModel"
 	bow.visible = false
