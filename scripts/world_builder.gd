@@ -467,6 +467,7 @@ func _new_animal(name: String, pos: Vector3) -> Node3D:
 	animal.position = pos
 	var visual := Node3D.new()
 	visual.name = "VisualRoot"
+	visual.set_script(load("res://scripts/animal_animation.gd"))
 	animal.add_child(visual)
 	animal.set_script(load("res://scripts/wildlife_controller.gd"))
 	add_child(animal)
@@ -607,7 +608,7 @@ func _add_humanoid(parent: Node3D, character_name: String, pos: Vector3, outfit:
 	var actor := Node3D.new()
 	actor.name = character_name
 	actor.position = pos
-	actor.set_script(load("res://scripts/npc_idle.gd"))
+	actor.set_script(load("res://scripts/humanoid_animation.gd"))
 	parent.add_child(actor)
 	var body_mat := _material("outfit_" + character_name, outfit)
 	var skin_mat := _material("skin_" + character_name, skin)
@@ -655,6 +656,7 @@ func _build_player() -> void:
 	player.add_child(collision)
 	var visual := Node3D.new()
 	visual.name = "PlayerVisual"
+	visual.set_script(load("res://scripts/humanoid_animation.gd"))
 	player.add_child(visual)
 	var player_outfit := Color(0.88, 0.42, 0.12)
 	if GameState.selected_character == "Tracker":
