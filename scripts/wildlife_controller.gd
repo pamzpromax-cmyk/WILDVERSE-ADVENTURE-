@@ -10,6 +10,11 @@ var wait_time := 0.0
 func _ready() -> void:
 	home_position = global_position
 	visual_root = get_node_or_null("VisualRoot") as Node3D
+	if visual_root == null:
+		visual_root = get_node_or_null("RealisticModel") as Node3D
+	if name == "RiverHippo":
+		wander_radius = 2.0
+		move_speed = 0.32
 	_choose_destination()
 
 func _process(delta: float) -> void:
