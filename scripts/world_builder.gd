@@ -945,9 +945,20 @@ func _add_humanoid(parent: Node3D, character_name: String, pos: Vector3, outfit:
 	return actor
 
 func _build_opponents() -> void:
-	for pos in [Vector3(-38, _terrain_height(-38, -20), -20), Vector3(-28, _terrain_height(-28, -34), -34), Vector3(20, _terrain_height(20, -42), -42)]:
+	for pos in [
+		Vector3(-38, _terrain_height(-38, -20), -20),
+		Vector3(-28, _terrain_height(-28, -34), -34),
+		Vector3(20, _terrain_height(20, -42), -42),
+		Vector3(-178, _terrain_height(-178, 174), 174),
+		Vector3(184, _terrain_height(184, -130), -130),
+		Vector3(158, _terrain_height(158, 160), 160),
+		Vector3(4, _terrain_height(4, -202), -202),
+		Vector3(-202, _terrain_height(-202, -32), -32),
+		Vector3(209, _terrain_height(209, 44), 44)
+	]:
 		var bot := Node3D.new()
 		bot.name = "RogueSurveyor"
+		bot.set_meta("combat_archetype", "Surveyor")
 		bot.add_to_group("dangerous_actors")
 		bot.add_to_group("combat_hostiles")
 		bot.set_meta("combat_health", 100.0)
@@ -1020,7 +1031,7 @@ func _build_interactables() -> void:
 	_make_field_interactable("arrow_bundle_camp", "ARROW BUNDLE", Vector3(1, _terrain_height(1, 53), 53), "item", 4, "Arrows", 8)
 	_make_field_interactable("stun_cells_camp", "STUN RIFLE CELL CRATE", Vector3(-2, _terrain_height(-2, 53), 53), "item", 4, "Stun Rifle Cells", 12)
 	_make_field_interactable("frontier_supply_trader", "TOWN TRADER — OPEN MARKET", Vector3(112, _terrain_height(112, 53), 53), "trade", 0)
-	_make_field_interactable("mira_picnic_social", "MIRA — CONVERSATION & PICNIC", Vector3(121, _terrain_height(121, 64), 64), "social", 0)
+	_make_field_interactable("mira_picnic_social", "MIRA — CONVERSATION & PICNIC", Vector3(120, _terrain_height(120, 46), 46), "social", 0)
 	_make_field_interactable("sunrise_ranch", "SUNRISE RANCH & STABLES", Vector3(-166, _terrain_height(-166, 118), 118), "site", 25)
 	_make_field_interactable("red_rock_outpost", "RED ROCK OUTPOST", Vector3(182, _terrain_height(182, -132), -132), "site", 25)
 	_make_field_interactable("mangrove_harbour", "MANGROVE DELTA HARBOUR", Vector3(168, _terrain_height(168, 158), 158), "site", 25)
