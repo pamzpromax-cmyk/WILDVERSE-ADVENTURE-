@@ -40,7 +40,7 @@ func _set_reward(node_name: String, reward_id: String, required: int) -> void:
 func _refresh_badges() -> void:
 	var badge_list := $Page/Content.get_node_or_null("BadgeList") as Label
 	if badge_list:
-		badge_list.text = "EXPLORER BADGES\\n" + "\\n".join(GameState.get_badge_lines())
+		badge_list.text = "EXPLORER BADGES\n" + "\n".join(GameState.get_badge_lines())
 
 func _go_back() -> void:
 	get_tree().change_scene_to_file(GameState.return_scene_path)
