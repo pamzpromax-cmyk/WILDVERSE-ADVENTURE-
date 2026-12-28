@@ -565,6 +565,15 @@ func _replace_visual_with_glb(parent: Node3D, asset_path: String, instance_name:
 	_hide_mesh_descendants(parent)
 	return _instance_glb_asset(parent, asset_path, instance_name, local_position, local_scale, yaw)
 
+func _hide_model_meshes_except(root: Node, keep: Node) -> void:
+	for child in root.get_children():
+		if child == keep or keep.is_ancestor_of(child):
+			continue
+		if child is MeshInstance3D:
+			(child as MeshInstance3D).visible = false
+		if child is Node:
+			_hide_model_meshes_except(child, keep)
+
 func _play_imported_idle(root: Node) -> void:
 	var animation_player := root.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if animation_player == null:
@@ -909,11 +918,7 @@ func _build_horse(pos: Vector3) -> void:
 		_add_mesh(leg_pivot, "Hoof", _box_mesh(Vector3(0.21, 0.15, 0.26)), _material("horse_hoof", Color(0.075, 0.06, 0.05)), Vector3(0, -0.98, -0.07))
 	var imported_horse := _instance_glb_asset(visual, "res://assets/models/trail_horse.glb", "ImportedHorseModel", Vector3.ZERO, Vector3.ONE * 1.25, PI)
 	if imported_horse:
-		for child in visual.get_children():
-			if child is MeshInstance3D:
-				(child as MeshInstance3D).visible = false
-			elif child is Node3D and not str(child.name).begins_with("ImportedHorseModel") and str(child.name).begins_with("LegPivot"):
-				(child as Node3D).visible = false
+		_hide_model_meshes_except(visual, imported_horse)
 		# Rebuild tack on the imported horse at its native meter scale.
 		_add_mesh(visual, "ImportedSaddleBlanket", _box_mesh(Vector3(0.92, 0.10, 1.0)), saddle_trim, Vector3(0, 1.20, 0.02))
 		_add_mesh(visual, "ImportedSaddleSeat", _sphere_mesh(), saddle, Vector3(0, 1.31, 0.02), Vector3(0.40, 0.16, 0.52))
