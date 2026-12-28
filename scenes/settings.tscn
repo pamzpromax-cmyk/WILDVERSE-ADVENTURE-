@@ -1,0 +1,78 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Theme" path="res://ui/wildverse_theme.tres" id="1_theme"]
+
+[node name="Settings" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_theme")
+script = ExtResource("2_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.035, 0.12, 0.09, 1)
+
+[node name="Page" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 64.0
+offset_top = 48.0
+offset_right = -64.0
+offset_bottom = -48.0
+
+[node name="Content" type="VBoxContainer" parent="Page"]
+layout_mode = 2
+theme = ExtResource("1_theme")
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="Page/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.82, 0.48, 1)
+theme_override_font_sizes/font_size = 42
+text = "SETTINGS"
+horizontal_alignment = 1
+
+[node name="QualityLabel" type="Label" parent="Page/Content"]
+layout_mode = 2
+text = "GRAPHICS QUALITY"
+horizontal_alignment = 1
+
+[node name="QualityOptions" type="OptionButton" parent="Page/Content"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+item_count = 3
+selected = 1
+popup/item_0/text = "LOW - BEST PERFORMANCE"
+popup/item_1/text = "MEDIUM - BALANCED"
+popup/item_2/text = "HIGH - BEST VISUALS"
+
+[node name="AudioLabel" type="Label" parent="Page/Content"]
+layout_mode = 2
+text = "AUDIO"
+horizontal_alignment = 1
+
+[node name="AudioOptions" type="OptionButton" parent="Page/Content"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+item_count = 2
+selected = 1
+popup/item_0/text = "MUTED"
+popup/item_1/text = "ON"
+
+[node name="Note" type="Label" parent="Page/Content"]
+layout_mode = 2
+text = "These controls are layout placeholders; graphics and audio options will be connected during the settings implementation."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="BackButton" type="Button" parent="Page/Content"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+text = "BACK TO MAIN MENU"
