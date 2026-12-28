@@ -519,6 +519,7 @@ func _build_jeep(pos: Vector3) -> void:
 	for x in [-1.8, 1.8]:
 		for z in [-2.0, 2.0]:
 			_add_mesh(jeep, "Tyre", _cylinder_mesh(0.75, 0.75, 0.42), rubber, Vector3(x, 0.72, z), Vector3.ONE, Vector3(0, 0, PI * 0.5))
+	jeep.call("refresh_components")
 	var vehicle_camera := Camera3D.new()
 	vehicle_camera.name = "VehicleCamera"
 	vehicle_camera.position = Vector3(0, 4.1, 9.2)
