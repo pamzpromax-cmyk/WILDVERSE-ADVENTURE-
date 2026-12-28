@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Theme" path="res://ui/wildverse_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/settings.gd" id="2_script"]
 
 [node name="Settings" type="Control"]
 layout_mode = 3
@@ -68,7 +69,7 @@ popup/item_1/text = "ON"
 
 [node name="Note" type="Label" parent="Page/Content"]
 layout_mode = 2
-text = "These controls are layout placeholders; graphics and audio options will be connected during the settings implementation."
+text = "Graphics and audio settings are visual placeholders for now."
 horizontal_alignment = 1
 autowrap_mode = 2
 
