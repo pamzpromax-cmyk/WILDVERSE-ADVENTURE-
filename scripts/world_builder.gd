@@ -396,7 +396,7 @@ func _build_ice_region() -> void:
 
 func _build_vehicles() -> void:
 	_build_jeep(Vector3(56, _terrain_height(56, 36), 36))
-	_build_plane(Vector3(-18, _terrain_height(-18, -64) + 0.4, -64))
+	_build_plane(Vector3(-18, _terrain_height(-18, -64) + 12.0, -64))
 	_build_boat(Vector3(38, -1.0, 26))
 
 func _build_jeep(pos: Vector3) -> void:
@@ -419,6 +419,9 @@ func _build_plane(pos: Vector3) -> void:
 	var plane := Node3D.new()
 	plane.name = "SkyFriendGyroPlane"
 	plane.position = pos
+	plane.set_script(load("res://scripts/vehicle_motion.gd"))
+	plane.set("flight_mode", true)
+	plane.set("drift_radius", 7.0)
 	add_child(plane)
 	var body := _material("plane_body", Color(0.85, 0.73, 0.24), 0.38, 0.18)
 	var glass := _material("plane_glass", Color(0.12, 0.4, 0.5), 0.15)
@@ -438,6 +441,8 @@ func _build_boat(pos: Vector3) -> void:
 	var boat := Node3D.new()
 	boat.name = "RiverRescueBoat"
 	boat.position = pos
+	boat.set_script(load("res://scripts/vehicle_motion.gd"))
+	boat.set("bob_amplitude", 0.08)
 	add_child(boat)
 	_add_mesh(boat, "BoatHull", _box_mesh(Vector3(4.5, 0.9, 8)), _material("boat_red", Color(0.7, 0.16, 0.09)), Vector3(0, 0.3, 0))
 	_add_mesh(boat, "BoatSeat", _box_mesh(Vector3(2.3, 0.8, 2.0)), _material("boat_seat", Color(0.18, 0.2, 0.18)), Vector3(0, 1.0, -0.5))
@@ -602,6 +607,7 @@ func _add_humanoid(parent: Node3D, character_name: String, pos: Vector3, outfit:
 	var actor := Node3D.new()
 	actor.name = character_name
 	actor.position = pos
+	actor.set_script(load("res://scripts/npc_idle.gd"))
 	parent.add_child(actor)
 	var body_mat := _material("outfit_" + character_name, outfit)
 	var skin_mat := _material("skin_" + character_name, skin)
