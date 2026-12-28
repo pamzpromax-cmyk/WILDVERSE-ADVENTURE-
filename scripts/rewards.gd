@@ -24,8 +24,8 @@ func _refresh() -> void:
 	_set_reward("ExplorerReward", "field_expert", 5)
 
 func _set_reward(node_name: String, reward_id: String, required: int) -> void:
-	var card: Control = $Page/Content.get_node(node_name)
-	var button: Button = card.get_node("Row/ClaimButton")
+	var card := $Page/Content.get_node(node_name) as Control
+	var button := card.get_node("Row/ClaimButton") as Button
 	var claimed := GameState.claimed_rewards.has(reward_id)
 	var unlocked := GameState.discoveries >= required
 	button.disabled = claimed or not unlocked
