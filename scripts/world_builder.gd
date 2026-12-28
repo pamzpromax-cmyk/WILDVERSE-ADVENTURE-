@@ -115,7 +115,9 @@ func _apply_saved_settings() -> void:
 	get_viewport().scaling_3d_scale = quality_scales[clampi(GameState.graphics_quality, 0, 2)]
 	var master_bus := AudioServer.get_bus_index("Master")
 	if master_bus >= 0:
-		AudioServer.set_bus_mute(master_bus, not GameState.audio_enabled)
+		AudioServer.set_bus_mute(master_bus, not GameState.audio_enabled or GameState.master_volume <= 0.001)
+		if GameState.master_volume > 0.001:
+			AudioServer.set_bus_volume_db(master_bus, linear_to_db(GameState.master_volume))
 
 func _material(key: String, color: Color, roughness := 0.88, metallic := 0.0) -> StandardMaterial3D:
 	if materials.has(key):
@@ -1751,7 +1753,7 @@ func _add_hud_button(parent: Control, caption: String, callback: Callable) -> vo
 func _add_hold_hud_button(parent: Control, caption: String, pressed_callback: Callable, released_callback: Callable) -> void:
 	var button := Button.new()
 	button.text = caption
-	button.custom_minimum_size = Vector2(118, 46)
+	button.custom_minimum_size = Vector2(118, 46) * clampf(GameState.touch_control_scale, 0.8, 1.4)
 	button.focus_mode = Control.FOCUS_NONE
 	parent.add_child(button)
 	button.button_down.connect(pressed_callback)
