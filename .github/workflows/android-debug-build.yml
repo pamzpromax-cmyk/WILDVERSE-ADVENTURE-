@@ -69,7 +69,28 @@ jobs:
             cp -a /root/.config/godot "$HOME/.config/"
           fi
           test -d "$HOME/.local/share/godot/export_templates/4.8.stable"
+
+          # Godot 4.8 requires Android build-tools 36.1.0 and SDK platform 36.
+          # The base CI image can lag behind the engine release, so install the
+          # exact engine-matched packages before attempting the APK export.
+          SDKMANAGER="$(find "$ANDROID_HOME" -type f -name sdkmanager -print -quit)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Android SDK command-line manager (sdkmanager) is missing from $ANDROID_HOME" >&2
+            exit 1
+          fi
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses
+          set -o pipefail
+          "$SDKMANAGER" --install \
+            "platform-tools" \
+            "build-tools;36.1.0" \
+            "platforms;android-36" \
+            "cmdline-tools;latest" \
+            "ndk;29.0.14206865" \
+            "cmake;3.22.1"
           test -d "$ANDROID_HOME/platform-tools"
+          test -d "$ANDROID_HOME/build-tools/36.1.0"
+          test -d "$ANDROID_HOME/platforms/android-36"
           java -version
           godot --version
 
