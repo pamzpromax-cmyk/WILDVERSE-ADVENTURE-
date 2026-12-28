@@ -1727,7 +1727,10 @@ func _add_weapon_rod(parent: Node3D, node_name: String, start: Vector3, finish: 
 	if length <= 0.001:
 		return
 	var rod := _add_mesh(parent, node_name, _cylinder_mesh(radius, radius, length), mat, (start + finish) * 0.5)
-	rod.look_at(parent.to_global(finish), Vector3.UP)
+	var look_up := Vector3.UP
+	if absf(direction.normalized().dot(look_up)) > 0.98:
+		look_up = Vector3.FORWARD
+	rod.look_at(parent.to_global(finish), look_up)
 	rod.rotate_object_local(Vector3.RIGHT, -PI * 0.5)
 
 func _build_player() -> void:

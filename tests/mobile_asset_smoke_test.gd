@@ -68,6 +68,16 @@ func _run_asset_test() -> void:
 	await process_frame
 	await process_frame
 
+	var null_mesh_paths: Array[String] = []
+	var world_mesh_nodes := world.find_children("*", "MeshInstance3D", true, false)
+	for mesh_node in world_mesh_nodes:
+		var mesh_instance := mesh_node as MeshInstance3D
+		if mesh_instance != null and mesh_instance.mesh == null:
+			null_mesh_paths.append(str(world.get_path_to(mesh_instance)))
+	print("MOBILE ASSET DIAGNOSTIC: MeshInstance3D nodes=%d, null_mesh_nodes=%d" % [world_mesh_nodes.size(), null_mesh_paths.size()])
+	for null_mesh_path in null_mesh_paths.slice(0, 80):
+		print("MOBILE ASSET DIAGNOSTIC: null mesh at " + null_mesh_path)
+
 	var expected_nodes := [
 		"TrailJeep/ImportedPickupTruck",
 		"RiverRescueBoat/ImportedSpeedboat",

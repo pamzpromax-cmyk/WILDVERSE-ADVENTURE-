@@ -46,26 +46,26 @@ jobs:
         run: |
           set -o pipefail
           godot --headless --editor --path . --quit 2>&1 | tee /tmp/import.log
-          if grep -E "SCRIPT ERROR:|Failed to load script" /tmp/import.log; then exit 1; fi
+          if grep -E "SCRIPT ERROR:|Failed to load script|^ERROR:" /tmp/import.log; then exit 1; fi
       - name: Launch main menu smoke test
         shell: bash
         run: |
           set -o pipefail
           godot --headless --path . --quit-after 120 2>&1 | tee /tmp/menu.log
-          if grep -E "SCRIPT ERROR:|Failed to load script" /tmp/menu.log; then exit 1; fi
+          if grep -E "SCRIPT ERROR:|Failed to load script|^ERROR:" /tmp/menu.log; then exit 1; fi
       - name: Launch 3D world smoke test
         shell: bash
         run: |
           set -o pipefail
           godot --headless --path . res://scenes/world_3d.tscn --quit-after 180 2>&1 | tee /tmp/world.log
-          if grep -E "SCRIPT ERROR:|Failed to load script" /tmp/world.log; then exit 1; fi
+          if grep -E "SCRIPT ERROR:|Failed to load script|^ERROR:" /tmp/world.log; then exit 1; fi
 
       - name: Test real 3D asset imports and world replacements
         shell: bash
         run: |
           set -o pipefail
           godot --headless --path . --script res://tests/mobile_asset_smoke_test.gd 2>&1 | tee /tmp/mobile-assets.log
-          if grep -E "SCRIPT ERROR:|Failed to load script|MOBILE ASSET TEST FAILED" /tmp/mobile-assets.log; then exit 1; fi
+          if grep -E "SCRIPT ERROR:|Failed to load script|^ERROR:|MOBILE ASSET TEST FAILED" /tmp/mobile-assets.log; then exit 1; fi
           grep -F "MOBILE ASSET TEST PASSED:" /tmp/mobile-assets.log
 
       - name: Test combat actions and ammunition
@@ -73,7 +73,7 @@ jobs:
         run: |
           set -o pipefail
           godot --headless --path . --script res://tests/combat_smoke_test.gd 2>&1 | tee /tmp/combat.log
-          if grep -E "SCRIPT ERROR:|Failed to load script|COMBAT TEST FAILED" /tmp/combat.log; then exit 1; fi
+          if grep -E "SCRIPT ERROR:|Failed to load script|^ERROR:|COMBAT TEST FAILED" /tmp/combat.log; then exit 1; fi
           grep -F "COMBAT TEST PASSED:" /tmp/combat.log
 
       - name: Test frontier transport store badges and contracts
@@ -81,7 +81,7 @@ jobs:
         run: |
           set -o pipefail
           godot --headless --path . --script res://tests/frontier_expansion_smoke_test.gd 2>&1 | tee /tmp/frontier.log
-          if grep -E "SCRIPT ERROR:|Failed to load script|FRONTIER TEST FAILED" /tmp/frontier.log; then exit 1; fi
+          if grep -E "SCRIPT ERROR:|Failed to load script|^ERROR:|FRONTIER TEST FAILED" /tmp/frontier.log; then exit 1; fi
           grep -F "FRONTIER TEST PASSED:" /tmp/frontier.log
 
       - name: Test daily rewards and player profile screens
@@ -89,7 +89,7 @@ jobs:
         run: |
           set -o pipefail
           godot --headless --path . --script res://tests/daily_reward_smoke_test.gd 2>&1 | tee /tmp/daily-reward.log
-          if grep -E "SCRIPT ERROR:|Failed to load script|DAILY REWARD TEST FAILED" /tmp/daily-reward.log; then exit 1; fi
+          if grep -E "SCRIPT ERROR:|Failed to load script|^ERROR:|DAILY REWARD TEST FAILED" /tmp/daily-reward.log; then exit 1; fi
           grep -F "DAILY REWARD TEST PASSED:" /tmp/daily-reward.log
 
       - name: Test staged regional campaigns and page back arrows
@@ -97,5 +97,5 @@ jobs:
         run: |
           set -o pipefail
           godot --headless --path . --script res://tests/region_campaign_smoke_test.gd 2>&1 | tee /tmp/region-campaign.log
-          if grep -E "SCRIPT ERROR:|Failed to load script|REGION CAMPAIGN TEST FAILED" /tmp/region-campaign.log; then exit 1; fi
+          if grep -E "SCRIPT ERROR:|Failed to load script|^ERROR:|REGION CAMPAIGN TEST FAILED" /tmp/region-campaign.log; then exit 1; fi
           grep -F "REGION CAMPAIGN TEST PASSED:" /tmp/region-campaign.log
