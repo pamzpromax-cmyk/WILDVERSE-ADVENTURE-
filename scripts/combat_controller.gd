@@ -44,7 +44,7 @@ func attack() -> String:
 		return "PROTECTION SYSTEM NOT READY."
 	if attack_cooldown > 0.0:
 		return "READYING — TRY AGAIN."
-	if player.get("driving_vehicle") == true:
+	if not player.is_physics_processing():
 		return "EXIT THE VEHICLE BEFORE USING PROTECTION EQUIPMENT."
 
 	match weapon_index:
