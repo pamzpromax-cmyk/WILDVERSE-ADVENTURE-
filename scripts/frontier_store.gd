@@ -31,7 +31,8 @@ const PREMIUM_ITEMS := [
 
 func _ready() -> void:
 	UINavigation.add_back_arrow(self)
-	$Page/Content/BackButton.pressed.connect(_go_back)	_build_credit_items()
+	$Page/Content/BackButton.pressed.connect(_go_back)
+	_build_credit_items()
 	_build_premium_items()
 	_refresh_wallet()
 
