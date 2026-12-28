@@ -6,6 +6,8 @@ func _ready() -> void:
 	$Page/Content/NaturalistReward/Row/ClaimButton.pressed.connect(func(): _claim("wildlife_observer", 3, 50))
 	$Page/Content/ExplorerReward/Row/ClaimButton.pressed.connect(func(): _claim("field_expert", 5, 100))
 	$Page/Content/BackButton.pressed.connect(_go_back)
+	$Page/Content/DailyButton.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/daily_rewards.tscn"))
+	$Page/Content/ProfileButton.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/profile.tscn"))
 	_refresh()
 
 func _claim(reward_id: String, required_discoveries: int, payout: int) -> void:
