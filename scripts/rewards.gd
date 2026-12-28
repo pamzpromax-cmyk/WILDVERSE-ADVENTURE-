@@ -1,9 +1,9 @@
 extends Control
 
 func _ready() -> void:
-	$Page/Content/StarterReward/ClaimButton.pressed.connect(func(): _claim("first_discovery", 1, 25))
-	$Page/Content/NaturalistReward/ClaimButton.pressed.connect(func(): _claim("wildlife_observer", 3, 50))
-	$Page/Content/ExplorerReward/ClaimButton.pressed.connect(func(): _claim("field_expert", 5, 100))
+	$Page/Content/StarterReward/Row/ClaimButton.pressed.connect(func(): _claim("first_discovery", 1, 25))
+	$Page/Content/NaturalistReward/Row/ClaimButton.pressed.connect(func(): _claim("wildlife_observer", 3, 50))
+	$Page/Content/ExplorerReward/Row/ClaimButton.pressed.connect(func(): _claim("field_expert", 5, 100))
 	$Page/Content/BackButton.pressed.connect(_go_back)
 	_refresh()
 
@@ -25,7 +25,7 @@ func _refresh() -> void:
 
 func _set_reward(node_name: String, reward_id: String, required: int) -> void:
 	var card: Control = $Page/Content.get_node(node_name)
-	var button: Button = card.get_node("ClaimButton")
+	var button: Button = card.get_node("Row/ClaimButton")
 	var claimed := GameState.claimed_rewards.has(reward_id)
 	var unlocked := GameState.discoveries >= required
 	button.disabled = claimed or not unlocked
