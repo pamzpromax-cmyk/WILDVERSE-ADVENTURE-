@@ -12,6 +12,8 @@ var sun_light: DirectionalLight3D
 var interaction_target: Node3D
 var interaction_scan_timer := 0.0
 var stamina_label: Label
+var health_label: Label
+var hazard_damage_timer := 0.0
 var pause_overlay: Control
 
 func _ready() -> void:
@@ -54,12 +56,39 @@ func _process(delta: float) -> void:
 	for marker in get_tree().get_nodes_in_group("field_markers"):
 		if is_instance_valid(marker):
 			marker.rotation.y += delta * 0.7
+	_update_hazards(delta)
 	interaction_scan_timer -= delta
 	if interaction_scan_timer <= 0.0:
 		interaction_scan_timer = 0.25
 		_refresh_nearby_interactable()
 		if stamina_label and is_instance_valid(player):
 			stamina_label.text = "STAMINA: " + str(roundi(player.call("get_stamina"))) + "%"
+
+func _update_hazards(delta: float) -> void:
+	if not is_instance_valid(player) or get_tree().paused:
+		return
+	hazard_damage_timer = maxf(0.0, hazard_damage_timer - delta)
+	var nearest_distance := 9999.0
+	var nearest_name := ""
+	for hazard in get_tree().get_nodes_in_group("dangerous_actors"):
+		if not is_instance_valid(hazard):
+			continue
+		var distance := player.global_position.distance_to(hazard.global_position)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest_name = str(hazard.name)
+	if nearest_distance < 3.4 and hazard_damage_timer <= 0.0:
+		GameState.damage_player(12.0)
+		hazard_damage_timer = 1.25
+		message_label.text = "DANGER! " + nearest_name + " IS TOO CLOSE — MOVE AWAY!"
+		if GameState.player_health <= 0.0:
+			player.global_position = Vector3(0, _terrain_height(0, 56) + 0.3, 56)
+			player.velocity = Vector3.ZERO
+			GameState.player_health = 60.0
+			GameState.save_game()
+			message_label.text = "YOU WERE RESCUED AND RETURNED TO EXPLORER CAMP. HEALTH RESTORED TO 60%."
+	if health_label:
+		health_label.text = "HEALTH: " + str(roundi(GameState.player_health)) + "%"
 
 func _apply_saved_settings() -> void:
 	var quality_scales := [0.75, 1.0, 1.15]
@@ -528,6 +557,8 @@ func _new_animal(name: String, pos: Vector3) -> Node3D:
 	var animal := Node3D.new()
 	animal.name = name
 	animal.position = pos
+	if name == "SavannahLion" or name == "RiverCrocodile":
+		animal.add_to_group("dangerous_actors")
 	var visual := Node3D.new()
 	visual.name = "VisualRoot"
 	visual.set_script(load("res://scripts/animal_animation.gd"))
@@ -690,6 +721,7 @@ func _build_opponents() -> void:
 	for pos in [Vector3(-38, _terrain_height(-38, -20), -20), Vector3(-28, _terrain_height(-28, -34), -34), Vector3(20, _terrain_height(20, -42), -42)]:
 		var bot := Node3D.new()
 		bot.name = "RogueSurveyor"
+		bot.add_to_group("dangerous_actors")
 		bot.position = pos
 		bot.set_script(load("res://scripts/wildlife_controller.gd"))
 		add_child(bot)
@@ -752,6 +784,9 @@ func _build_interactables() -> void:
 	_make_field_interactable("rare_feather", "RARE BIRD FEATHER", Vector3(20, _terrain_height(20, 14), 14), "item", 5, "Rare feathers")
 	_make_field_interactable("medicinal_flower", "MEDICINAL FLOWER", Vector3(-40, _terrain_height(-40, 70), 70), "item", 5, "Medicinal flowers")
 	_make_field_interactable("lab_sample", "LAB RESEARCH SAMPLE", Vector3(-58, _terrain_height(-58, -52), -52), "item", 8, "Research samples")
+	_make_field_interactable("medkit_camp", "FIRST AID KIT", Vector3(8, _terrain_height(8, 48), 48), "item", 3, "Medkits")
+	_make_field_interactable("medkit_lab", "FIRST AID KIT", Vector3(-58, _terrain_height(-58, -43), -43), "item", 3, "Medkits")
+	_make_field_interactable("medkit_town", "FIRST AID KIT", Vector3(101, _terrain_height(101, 35), 35), "item", 3, "Medkits")
 
 func _refresh_nearby_interactable() -> void:
 	if not is_instance_valid(player) or not is_instance_valid(message_label):
@@ -789,9 +824,23 @@ func _interact() -> void:
 		success = GameState.collect_field_item(item_id, title, inventory_key, payout)
 		message_label.text = "RESEARCH ITEM COLLECTED: " + title + "  +" + str(payout) + " CR" if success else "YOU HAVE ALREADY COLLECTED THIS ITEM."
 	if success:
+		if kind == "item" and str(interaction_target.get_meta("inventory_key")) == "Medkits":
+			message_label.text = "FIRST AID KIT ADDED TO INVENTORY. USE IT TO RESTORE 35% HEALTH."
 		interaction_target.queue_free()
 		interaction_target = null
 	_update_wallet()
+
+func _use_medkit() -> void:
+	if GameState.player_health >= 100.0:
+		message_label.text = "YOUR HEALTH IS ALREADY FULL."
+		return
+	if not GameState.consume_inventory("Medkits"):
+		message_label.text = "NO FIRST AID KIT AVAILABLE. SEARCH THE WORLD FOR BLUE MEDKIT MARKERS."
+		return
+	GameState.heal_player(35.0)
+	if health_label:
+		health_label.text = "HEALTH: " + str(roundi(GameState.player_health)) + "%"
+	message_label.text = "FIRST AID USED. HEALTH RESTORED."
 
 func _jump() -> void:
 	if is_instance_valid(player):
@@ -919,6 +968,11 @@ func _build_hud() -> void:
 	wallet_label.add_theme_color_override("font_color", Color(1, 0.88, 0.5))
 	wallet_label.add_theme_font_size_override("font_size", 22)
 	top.add_child(wallet_label)
+	health_label = Label.new()
+	health_label.text = "HEALTH: " + str(roundi(GameState.player_health)) + "%"
+	health_label.add_theme_color_override("font_color", Color(1.0, 0.62, 0.56))
+	health_label.add_theme_font_size_override("font_size", 18)
+	top.add_child(health_label)
 	stamina_label = Label.new()
 	stamina_label.text = "STAMINA: 100%"
 	stamina_label.add_theme_color_override("font_color", Color(0.68, 0.92, 0.82))
@@ -968,6 +1022,7 @@ func _build_hud() -> void:
 	root.add_child(actions)
 	_add_hud_button(actions, "INTERACT", _interact)
 	_add_hud_button(actions, "JUMP", _jump)
+	_add_hud_button(actions, "USE MEDKIT", _use_medkit)
 	_add_hold_hud_button(actions, "SPRINT", _sprint_start, _sprint_end)
 	_add_hud_button(actions, "PAUSE", _toggle_pause)
 	_build_pause_overlay(root)
@@ -1008,6 +1063,8 @@ func _update_wallet() -> void:
 		wallet_label.text = "CREDITS: " + str(GameState.credits) + " CR"
 	if stamina_label and is_instance_valid(player):
 		stamina_label.text = "STAMINA: " + str(roundi(player.call("get_stamina"))) + "%"
+	if health_label:
+		health_label.text = "HEALTH: " + str(roundi(GameState.player_health)) + "%"
 
 func _discover() -> void:
 	_interact()
