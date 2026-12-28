@@ -2,7 +2,7 @@
 
 ## Godot Engine
 
-Wildverse Adventure is built with Godot Engine 4.3.
+Wildverse Adventure is built with Godot Engine 4.8.
 
 Godot Engine is distributed under the MIT License. The Godot Engine licence permits use, modification and commercial redistribution, provided the copyright and permission notices are included with redistributed copies or substantial portions of the engine.
 

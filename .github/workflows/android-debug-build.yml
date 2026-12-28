@@ -20,7 +20,7 @@ jobs:
   android-debug-apk:
     runs-on: ubuntu-latest
     container:
-      image: barichello/godot-ci:4.3
+      image: barichello/godot-ci:4.8
     env:
       ANDROID_HOME: /usr/lib/android-sdk
       ANDROID_SDK_ROOT: /usr/lib/android-sdk
@@ -49,18 +49,18 @@ jobs:
           chmod +x scripts/fetch_mobile_assets.sh
           scripts/fetch_mobile_assets.sh
 
-      - name: Prepare Godot 4.3 templates and Android toolchain
+      - name: Prepare Godot 4.8 templates and Android toolchain
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p "$HOME/.local/share/godot/export_templates" "$HOME/.config"
-          if [ -d /root/.local/share/godot/export_templates/4.3.stable ]; then
-            cp -a /root/.local/share/godot/export_templates/4.3.stable "$HOME/.local/share/godot/export_templates/"
+          if [ -d /root/.local/share/godot/export_templates/4.8.stable ]; then
+            cp -a /root/.local/share/godot/export_templates/4.8.stable "$HOME/.local/share/godot/export_templates/"
           fi
           if [ -d /root/.config/godot ]; then
             cp -a /root/.config/godot "$HOME/.config/"
           fi
-          test -d "$HOME/.local/share/godot/export_templates/4.3.stable"
+          test -d "$HOME/.local/share/godot/export_templates/4.8.stable"
           test -d "$ANDROID_HOME/platform-tools"
           java -version
           godot --version

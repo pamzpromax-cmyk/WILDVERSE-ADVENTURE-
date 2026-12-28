@@ -2,7 +2,7 @@
 
 **Created by Amuzah Promax**
 
-An original open-world 3D wildlife and frontier adventure built with Godot 4.3 and designed for mobile controls.
+An original open-world 3D wildlife and frontier adventure built with Godot 4.8 and designed for mobile controls.
 
 ## Current gameplay systems
 
@@ -50,11 +50,11 @@ The GLB models are downloaded by the build pipeline rather than stored as binary
 
 1. Install glTF Transform: `npm install --global @gltf-transform/cli`.
 2. Run `bash scripts/fetch_mobile_assets.sh` from the repository root.
-3. Open `project.godot` in Godot 4.3 and allow resource import to finish.
+3. Open `project.godot` in Godot 4.8 and allow resource import to finish.
 4. Press F5 to start from the main menu.
 
-For desktop Android export with Godot 4.3, install OpenJDK 17 and the Android SDK/export dependencies described in the [Godot 4.3 Android export guide](https://docs.godotengine.org/en/4.3/tutorials/export/exporting_for_android.html). The checked-in CI workflow creates a debug-signed arm64 APK, not a production Play Store release.
+For desktop Android export with Godot 4.8, install OpenJDK 17 and the Android SDK/export dependencies described in the [Godot 4.8 Android export guide](https://docs.godotengine.org/en/4.8/tutorials/export/exporting_for_android.html). The checked-in CI workflow creates a debug-signed arm64 APK, not a production Play Store release.
 
 ## Validation
 
-GitHub Actions is configured to run three sequential, independent Godot 4.3 validation passes. Each pass fetches and imports the pinned assets, parses scripts, starts the main menu and 3D world, and runs the asset, combat, frontier/transport, daily-reward/profile and regional-campaign smoke tests. Headless CI cannot replace visual, touch-control and performance testing on a physical Android device.
+GitHub Actions is configured to run three sequential, independent Godot 4.8 validation passes. Each pass fetches and imports the pinned assets, parses scripts, starts the main menu and 3D world, and runs the asset, combat, frontier/transport, daily-reward/profile and regional-campaign smoke tests. Headless CI cannot replace visual, touch-control and performance testing on a physical Android device.
