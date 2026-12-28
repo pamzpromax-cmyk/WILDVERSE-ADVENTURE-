@@ -106,6 +106,12 @@ custom_minimum_size = Vector2(250, 54)
 layout_mode = 2
 text = "LOCKED - 5 DISCOVERIES"
 
+[node name="BadgeList" type="Label" parent="Page/Content"]
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+text = "EXPLORER BADGES"
+autowrap_mode = 2
+
 [node name="Message" type="Label" parent="Page/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.98, 0.86, 0.55, 1)

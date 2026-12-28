@@ -1,6 +1,7 @@
 extends Control
 
 func _ready() -> void:
+	_refresh_badges()
 	$Page/Content/StarterReward/Row/ClaimButton.pressed.connect(func(): _claim("first_discovery", 1, 25))
 	$Page/Content/NaturalistReward/Row/ClaimButton.pressed.connect(func(): _claim("wildlife_observer", 3, 50))
 	$Page/Content/ExplorerReward/Row/ClaimButton.pressed.connect(func(): _claim("field_expert", 5, 100))
@@ -35,6 +36,11 @@ func _set_reward(node_name: String, reward_id: String, required: int) -> void:
 		button.text = "CLAIM REWARD"
 	else:
 		button.text = "LOCKED - " + str(required) + " DISCOVERIES"
+
+func _refresh_badges() -> void:
+	var badge_list := $Page/Content.get_node_or_null("BadgeList") as Label
+	if badge_list:
+		badge_list.text = "EXPLORER BADGES\n" + "\n".join(GameState.get_badge_lines())
 
 func _go_back() -> void:
 	get_tree().change_scene_to_file(GameState.return_scene_path)

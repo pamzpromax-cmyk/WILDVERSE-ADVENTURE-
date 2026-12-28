@@ -1,6 +1,6 @@
 extends Node
 
-const WEAPONS := ["PUNCH", "BOW", "STUN RIFLE", "STUN SIDEARM"]
+const WEAPONS := ["PUNCH", "BOW", "STUN RIFLE", "STUN SIDEARM", "FIELD KNIFE"]
 const STARTING_ARROWS := 16
 const STARTING_CELLS := 24
 
@@ -39,6 +39,8 @@ func get_status_text() -> String:
 		return "EQUIPPED: STUN RIFLE  |  CELLS: " + str(int(GameState.inventory.get("Stun Rifle Cells", 0)))
 	if weapon_index == 3:
 		return "EQUIPPED: STUN SIDEARM  |  CELLS: " + str(int(GameState.inventory.get("Stun Rifle Cells", 0)))
+	if weapon_index == 4:
+		return "EQUIPPED: FIELD KNIFE  |  CLOSE-RANGE DEFENCE"
 	return "EQUIPPED: PUNCH  |  CLOSE-RANGE DEFENCE"
 
 func attack() -> String:
@@ -58,6 +60,8 @@ func attack() -> String:
 			return _fire_stun_rifle()
 		3:
 			return _fire_stun_sidearm()
+		4:
+			return _knife_slash()
 	return "UNKNOWN EQUIPMENT."
 
 func _request_attack_pose(pose_name: String) -> void:
@@ -100,6 +104,15 @@ func _punch() -> String:
 		return "PUNCH — NO ROGUE SURVEYOR IN RANGE."
 	world_root.call("damage_hostile", target, 22.0)
 	return "PUNCH CONNECTED."
+
+func _knife_slash() -> String:
+	attack_cooldown = 0.62
+	_request_attack_pose("knife")
+	var target := _find_hostile(2.4, 1.05, 1.18)
+	if not is_instance_valid(target):
+		return "KNIFE READY — NO HOSTILE IN CLOSE RANGE."
+	world_root.call("damage_hostile", target, 36.0)
+	return "FIELD KNIFE STRIKE CONNECTED."
 
 func _fire_arrow() -> String:
 	if not GameState.consume_inventory("Arrows", 1):
@@ -164,9 +177,12 @@ func _update_weapon_visibility() -> void:
 	var bow := weapon_mount.get_node_or_null("BowModel") as Node3D
 	var rifle := weapon_mount.get_node_or_null("StunRifleModel") as Node3D
 	var sidearm := weapon_mount.get_node_or_null("StunSidearmModel") as Node3D
+	var knife := weapon_mount.get_node_or_null("FieldKnifeModel") as Node3D
 	if is_instance_valid(bow):
 		bow.visible = weapon_index == 1
 	if is_instance_valid(rifle):
 		rifle.visible = weapon_index == 2
 	if is_instance_valid(sidearm):
 		sidearm.visible = weapon_index == 3
+	if is_instance_valid(knife):
+		knife.visible = weapon_index == 4

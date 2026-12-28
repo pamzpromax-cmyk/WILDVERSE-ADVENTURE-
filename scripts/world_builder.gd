@@ -1,7 +1,7 @@
 extends Node3D
 
-const WORLD_SIZE := 280.0
-const GRID_STEPS := 64
+const WORLD_SIZE := 480.0
+const GRID_STEPS := 96
 var rng := RandomNumberGenerator.new()
 var materials: Dictionary = {}
 var player: CharacterBody3D
@@ -16,6 +16,8 @@ var health_label: Label
 var hazard_damage_timer := 0.0
 var pause_overlay: Control
 var jeep: CharacterBody3D
+var current_transport: CharacterBody3D
+var current_transport_mode := ""
 var player_camera: Camera3D
 var vehicle_camera: Camera3D
 var driving_vehicle := false
@@ -36,6 +38,8 @@ func _ready() -> void:
 	_build_rocks()
 	_build_beehives()
 	_build_city()
+	_build_frontier_hub()
+	_build_frontier_regions()
 	_build_professor_lab()
 	_build_ice_region()
 	_build_vehicles()
@@ -64,6 +68,15 @@ func _process(delta: float) -> void:
 		if is_instance_valid(marker):
 			marker.rotation.y += delta * 0.7
 	_update_hazards(delta)
+	if driving_vehicle and is_instance_valid(current_transport) and is_instance_valid(player):
+		match current_transport_mode:
+			"horse":
+				player.global_position = current_transport.global_position + Vector3.UP * 1.17
+			"boat":
+				player.global_position = current_transport.global_position + Vector3.UP * 0.25
+			"plane":
+				player.global_position = current_transport.global_position + Vector3.UP * 0.35
+		player.global_rotation.y = current_transport.global_rotation.y
 	interaction_scan_timer -= delta
 	if interaction_scan_timer <= 0.0:
 		interaction_scan_timer = 0.25
@@ -455,6 +468,96 @@ func _build_city() -> void:
 			_add_mesh(self, "Window", _box_mesh(Vector3(1.5, 1.7, 0.12)), glass, Vector3(x + 2.7, y + 2.4 + floor_index * 3.0, z - 4.58))
 	_add_label("WILDVERSE TOWN", Vector3(96, 12, -2), Color(1, 0.87, 0.55))
 
+func _build_frontier_hub() -> void:
+	var stucco := _material("town_house_stucco", Color(0.68, 0.55, 0.39), 0.94)
+	var plaster := _material("town_house_plaster", Color(0.77, 0.72, 0.60), 0.91)
+	var timber := _material("town_timber", Color(0.22, 0.12, 0.065), 0.9)
+	var roof := _material("town_roof_tiles", Color(0.32, 0.13, 0.08), 0.86)
+	var glass := _material("town_window_glass", Color(0.10, 0.26, 0.29), 0.2, 0.1)
+	var stone := _material("town_stone", Color(0.35, 0.34, 0.29), 0.96)
+	for house_index in range(6):
+		var x := 61.0 + float(house_index % 3) * 21.0
+		var z := 56.0 + floorf(float(house_index) / 3.0) * 22.0
+		var y := _terrain_height(x, z)
+		var wall := stucco if house_index % 2 == 0 else plaster
+		_add_mesh(self, "TownHouse_" + str(house_index), _box_mesh(Vector3(8.0, 4.8, 7.0)), wall, Vector3(x, y + 2.4, z))
+		_add_mesh(self, "HouseFrontGable", _box_mesh(Vector3(8.9, 0.24, 3.9)), roof, Vector3(x, y + 5.0, z - 0.9), Vector3.ONE, Vector3(0, 0, 0.45))
+		_add_mesh(self, "HouseRearGable", _box_mesh(Vector3(8.9, 0.24, 3.9)), roof, Vector3(x, y + 5.0, z + 0.9), Vector3.ONE, Vector3(0, 0, -0.45))
+		_add_mesh(self, "HouseDoor", _box_mesh(Vector3(1.25, 2.7, 0.16)), timber, Vector3(x, y + 1.35, z - 3.58))
+		for side in [-1.0, 1.0]:
+			_add_mesh(self, "HouseWindowFrame", _box_mesh(Vector3(1.75, 1.55, 0.16)), timber, Vector3(x + side * 2.25, y + 2.8, z - 3.62))
+			_add_mesh(self, "HouseWindowGlass", _box_mesh(Vector3(1.42, 1.24, 0.05)), glass, Vector3(x + side * 2.25, y + 2.8, z - 3.73))
+			_add_mesh(self, "HouseShutter", _box_mesh(Vector3(0.22, 1.6, 0.12)), roof, Vector3(x + side * 3.2, y + 2.8, z - 3.68))
+			_add_mesh(self, "PorchPost", _box_mesh(Vector3(0.16, 2.35, 0.16)), timber, Vector3(x + side * 2.1, y + 1.18, z - 4.35))
+		_add_mesh(self, "HousePorch", _box_mesh(Vector3(5.8, 0.2, 1.9)), stone, Vector3(x, y + 0.25, z - 4.25))
+		_add_mesh(self, "HousePorchRoof", _box_mesh(Vector3(6.2, 0.2, 2.2)), roof, Vector3(x, y + 2.55, z - 4.25))
+		_add_mesh(self, "HouseChimney", _box_mesh(Vector3(0.55, 1.7, 0.55)), stone, Vector3(x + 2.8, y + 5.5, z + 1.9))
+
+	# A frontier saloon and common room give the town a recognisable social centre.
+	var saloon_pos := Vector3(116, _terrain_height(116, 53), 53)
+	var saloon_wall := _material("saloon_wall", Color(0.36, 0.20, 0.11), 0.88)
+	var saloon_roof := _material("saloon_roof", Color(0.12, 0.09, 0.065), 0.9)
+	_add_mesh(self, "FrontierSaloon", _box_mesh(Vector3(15, 6.4, 11)), saloon_wall, saloon_pos + Vector3(0, 3.2, 0))
+	_add_mesh(self, "SaloonRoof", _box_mesh(Vector3(16, 0.45, 12)), saloon_roof, saloon_pos + Vector3(0, 6.55, 0))
+	_add_mesh(self, "SaloonPorch", _box_mesh(Vector3(17, 0.2, 2.7)), stone, saloon_pos + Vector3(0, 0.25, -6.0))
+	_add_mesh(self, "SaloonDoubleDoors", _box_mesh(Vector3(2.7, 3.2, 0.18)), timber, saloon_pos + Vector3(0, 1.6, -5.62))
+	for side in [-1.0, 1.0]:
+		_add_mesh(self, "SaloonFrontWindow", _box_mesh(Vector3(2.2, 2.0, 0.16)), glass, saloon_pos + Vector3(side * 4.6, 3.1, -5.62))
+		_add_mesh(self, "SaloonPorchColumn", _cylinder_mesh(0.12, 0.14, 3.2), timber, saloon_pos + Vector3(side * 6.3, 1.7, -6.3))
+	_add_mesh(self, "SaloonSignBoard", _box_mesh(Vector3(7.2, 1.0, 0.25)), timber, saloon_pos + Vector3(0, 5.15, -5.8))
+	_add_label("THE FRONTIER SALOON", saloon_pos + Vector3(0, 5.2, -6.0), Color(1.0, 0.84, 0.51))
+	_add_mesh(self, "SaloonBarCounter", _box_mesh(Vector3(8.0, 1.35, 1.2)), timber, saloon_pos + Vector3(0, 1.0, 2.3))
+	for stool_index in range(4):
+		var stool_x := -3.0 + float(stool_index) * 2.0
+		_add_mesh(self, "SaloonStoolSeat", _cylinder_mesh(0.3, 0.3, 0.18), timber, saloon_pos + Vector3(stool_x, 0.85, 1.0))
+		_add_mesh(self, "SaloonStoolLeg", _cylinder_mesh(0.08, 0.08, 0.75), timber, saloon_pos + Vector3(stool_x, 0.42, 1.0))
+	for table_x in [-4.3, 4.3]:
+		_add_mesh(self, "SaloonTableTop", _cylinder_mesh(0.72, 0.72, 0.16), timber, saloon_pos + Vector3(table_x, 0.85, -1.6))
+		for side in [-1.0, 1.0]:
+			_add_mesh(self, "SaloonTableLeg", _cylinder_mesh(0.07, 0.07, 0.8), timber, saloon_pos + Vector3(table_x + side * 0.4, 0.43, -1.6))
+	_add_label("MARKET • TRADING • SOCIAL CLUB", saloon_pos + Vector3(0, 7.6, 0), Color(1.0, 0.87, 0.58))
+	var mira_npc := _add_humanoid(self, "Mira", saloon_pos + Vector3(2.5, 0, -8.0), Color(0.31, 0.22, 0.36), Color(0.52, 0.30, 0.21), Color(0.76, 0.54, 0.29))
+	mira_npc.set_meta("character_age", 24)
+	mira_npc.set_meta("social_role", "adult_companion")
+	_add_humanoid(self, "Town Trader", saloon_pos + Vector3(-3.2, 0, -8.0), Color(0.15, 0.29, 0.24), Color(0.47, 0.28, 0.19), Color(0.84, 0.75, 0.54))
+	_add_label("MIRA • FRIENDSHIP & PICNIC DATES", saloon_pos + Vector3(2.5, 3.8, -8.0), Color(1.0, 0.76, 0.85))
+
+func _build_frontier_regions() -> void:
+	var timber := _material("frontier_timber", Color(0.28, 0.17, 0.09), 0.9)
+	var plaster := _material("frontier_plaster", Color(0.61, 0.54, 0.40), 0.94)
+	var roof := _material("frontier_roof", Color(0.23, 0.13, 0.08), 0.88)
+	var metal := _material("frontier_metal", Color(0.22, 0.25, 0.23), 0.55, 0.28)
+
+	# Southern ranch: stable, paddock, water trough and hay loft.
+	var ranch := Vector3(-166, _terrain_height(-166, 118), 118)
+	_add_mesh(self, "RanchHouse", _box_mesh(Vector3(13, 5.5, 10)), plaster, ranch + Vector3(0, 2.75, 0))
+	_add_mesh(self, "RanchRoof", _box_mesh(Vector3(14, 0.35, 11)), roof, ranch + Vector3(0, 5.65, 0))
+	_add_mesh(self, "RanchStable", _box_mesh(Vector3(18, 4.2, 9)), timber, ranch + Vector3(17, 2.1, 3))
+	_add_mesh(self, "StableRoof", _box_mesh(Vector3(19, 0.35, 10)), roof, ranch + Vector3(17, 4.35, 3))
+	_add_mesh(self, "RanchWaterTrough", _box_mesh(Vector3(3.6, 0.7, 1.1)), metal, ranch + Vector3(-5, 0.4, 8))
+	for fence_index in range(8):
+		_add_mesh(self, "RanchFencePost", _box_mesh(Vector3(0.18, 1.2, 0.18)), timber, ranch + Vector3(-4 + float(fence_index) * 1.2, 0.6, 11))
+	_add_label("SUNRISE RANCH & STABLES", ranch + Vector3(0, 7.0, -6), Color(1.0, 0.86, 0.6))
+
+	# Red Rock frontier station with watch tower and a small bunkhouse.
+	var canyon := Vector3(182, _terrain_height(182, -132), -132)
+	_add_mesh(self, "CanyonBunkhouse", _box_mesh(Vector3(15, 5.0, 10)), timber, canyon + Vector3(0, 2.5, 0))
+	_add_mesh(self, "CanyonBunkhouseRoof", _box_mesh(Vector3(16, 0.32, 11)), roof, canyon + Vector3(0, 5.1, 0))
+	_add_mesh(self, "CanyonWatchTower", _box_mesh(Vector3(3.0, 12, 3.0)), timber, canyon + Vector3(11, 6, 7))
+	_add_mesh(self, "CanyonWatchDeck", _box_mesh(Vector3(5.0, 0.3, 5.0)), metal, canyon + Vector3(11, 10, 7))
+	_add_mesh(self, "CanyonWatchRoof", _box_mesh(Vector3(5.5, 0.28, 5.5)), roof, canyon + Vector3(11, 12.2, 7))
+	_add_label("RED ROCK OUTPOST", canyon + Vector3(0, 7.0, -6), Color(1.0, 0.72, 0.5))
+
+	# Mangrove delta harbour with a timber jetty and fishery hut.
+	var delta := Vector3(168, _terrain_height(168, 158), 158)
+	_add_mesh(self, "DeltaFisheryHut", _box_mesh(Vector3(10, 4.5, 8)), plaster, delta + Vector3(0, 2.25, 0))
+	_add_mesh(self, "DeltaFisheryRoof", _box_mesh(Vector3(11, 0.3, 9)), roof, delta + Vector3(0, 4.65, 0))
+	_add_mesh(self, "DeltaJetty", _box_mesh(Vector3(5, 0.35, 18)), timber, delta + Vector3(0, 0.1, 10))
+	for rail_side in [-1.0, 1.0]:
+		for post_index in range(5):
+			_add_mesh(self, "JettyPost", _cylinder_mesh(0.12, 0.14, 1.1), timber, delta + Vector3(rail_side * 2.35, 0.2, 2 + float(post_index) * 4))
+	_add_label("MANGROVE DELTA HARBOUR", delta + Vector3(0, 6.2, -5), Color(0.75, 0.9, 0.82))
+
 func _build_professor_lab() -> void:
 	var base := Vector3(-70, _terrain_height(-70, -52), -52)
 	var lab_mat := _material("lab_concrete", Color(0.72, 0.76, 0.77))
@@ -495,12 +598,15 @@ func _build_ice_region() -> void:
 
 func _build_vehicles() -> void:
 	_build_jeep(Vector3(5.0, _terrain_height(5.0, 56.0), 56.0))
-	_build_plane(Vector3(-18, _terrain_height(-18, -64) + 12.0, -64))
+	_build_horse(Vector3(-8.0, _terrain_height(-8.0, 56.0), 56.0))
+	_build_plane(Vector3(-18, _terrain_height(-18, -64), -64))
 	_build_boat(Vector3(38, -1.0, 26))
 
 func _build_jeep(pos: Vector3) -> void:
 	jeep = CharacterBody3D.new()
 	jeep.name = "TrailJeep"
+	jeep.add_to_group("rideable_transport")
+	jeep.set_meta("transport_mode", "jeep")
 	jeep.position = pos
 	jeep.set_script(load("res://scripts/vehicle_controller.gd"))
 	var body_collision := CollisionShape3D.new()
@@ -535,12 +641,24 @@ func _build_jeep(pos: Vector3) -> void:
 	_add_label("FIELD JEEP", pos + Vector3(0, 4.0, 0), Color(1, 0.9, 0.7))
 
 func _build_plane(pos: Vector3) -> void:
-	var plane := Node3D.new()
+	var runway := _add_mesh(self, "FrontierAirstrip", _box_mesh(Vector3(25, 0.18, 58)), _material("airstrip_concrete", Color(0.24, 0.25, 0.24), 0.94), pos + Vector3(0, 0.08, 4))
+	_add_mesh(self, "AirstripCentreLine", _box_mesh(Vector3(0.28, 0.025, 42)), _material("airstrip_paint", Color(0.86, 0.84, 0.68), 0.82), pos + Vector3(0, 0.19, 4))
+	var plane := CharacterBody3D.new()
 	plane.name = "SkyFriendGyroPlane"
+	plane.add_to_group("rideable_transport")
+	plane.set_meta("transport_mode", "plane")
 	plane.position = pos
-	plane.set_script(load("res://scripts/vehicle_motion.gd"))
-	plane.set("flight_mode", true)
-	plane.set("drift_radius", 7.0)
+	plane.set_script(load("res://scripts/transport_controller.gd"))
+	plane.set("transport_mode", "plane")
+	plane.set("max_forward_speed", 22.0)
+	plane.set("acceleration", 4.4)
+	plane.set("steering_rate", 0.95)
+	var plane_collision := CollisionShape3D.new()
+	var plane_shape := BoxShape3D.new()
+	plane_shape.size = Vector3(5.8, 1.5, 7.2)
+	plane_collision.shape = plane_shape
+	plane_collision.position.y = 0.75
+	plane.add_child(plane_collision)
 	add_child(plane)
 	var body := _material("plane_body", Color(0.85, 0.73, 0.24), 0.38, 0.18)
 	var glass := _material("plane_glass", Color(0.12, 0.4, 0.5), 0.15)
@@ -557,15 +675,108 @@ func _build_plane(pos: Vector3) -> void:
 	_add_mesh(rotor, "PropellerBladeB", _box_mesh(Vector3(3.5, 0.22, 0.25)), _material("propeller", Color(0.08, 0.09, 0.1)), Vector3.ZERO)
 
 func _build_boat(pos: Vector3) -> void:
-	var boat := Node3D.new()
+	var boat := CharacterBody3D.new()
 	boat.name = "RiverRescueBoat"
+	boat.add_to_group("rideable_transport")
+	boat.set_meta("transport_mode", "boat")
 	boat.position = pos
-	boat.set_script(load("res://scripts/vehicle_motion.gd"))
-	boat.set("bob_amplitude", 0.08)
+	boat.set_script(load("res://scripts/transport_controller.gd"))
+	boat.set("transport_mode", "boat")
+	boat.set("surface_height", -1.0)
+	boat.set("max_forward_speed", 12.5)
+	boat.set("max_reverse_speed", 3.0)
+	boat.set("steering_rate", 1.2)
+	var hull_collision := CollisionShape3D.new()
+	var hull_shape := BoxShape3D.new()
+	hull_shape.size = Vector3(3.0, 1.2, 6.8)
+	hull_collision.shape = hull_shape
+	hull_collision.position.y = 0.15
+	boat.add_child(hull_collision)
 	add_child(boat)
-	_add_mesh(boat, "BoatHull", _box_mesh(Vector3(4.5, 0.9, 8)), _material("boat_red", Color(0.7, 0.16, 0.09)), Vector3(0, 0.3, 0))
-	_add_mesh(boat, "BoatSeat", _box_mesh(Vector3(2.3, 0.8, 2.0)), _material("boat_seat", Color(0.18, 0.2, 0.18)), Vector3(0, 1.0, -0.5))
-	_add_mesh(boat, "BoatScreen", _box_mesh(Vector3(2.0, 1.2, 0.15)), _material("boat_glass", Color(0.13, 0.39, 0.48), 0.18), Vector3(0, 1.1, 1.1))
+	var hull_mat := _material("boat_red", Color(0.62, 0.12, 0.075), 0.38, 0.16)
+	var deck_mat := _material("boat_deck", Color(0.66, 0.65, 0.54), 0.78)
+	var dark_trim := _material("boat_trim", Color(0.075, 0.09, 0.095), 0.54, 0.35)
+	var glass := _material("boat_glass", Color(0.11, 0.35, 0.42), 0.16, 0.12)
+	_add_mesh(boat, "BoatHull", _capsule_mesh(0.62, 7.2), hull_mat, Vector3(0, 0.22, 0), Vector3(1.7, 0.72, 0.55), Vector3(PI * 0.5, 0, 0))
+	_add_mesh(boat, "BoatDeck", _box_mesh(Vector3(2.5, 0.12, 5.8)), deck_mat, Vector3(0, 0.82, 0))
+	_add_mesh(boat, "BoatBowNose", _sphere_mesh(), hull_mat, Vector3(0, 0.56, -3.15), Vector3(0.65, 0.38, 0.95))
+	_add_mesh(boat, "BoatSeat", _box_mesh(Vector3(2.0, 0.34, 0.72)), dark_trim, Vector3(0, 1.08, 0.25))
+	_add_mesh(boat, "BoatConsole", _box_mesh(Vector3(1.05, 0.72, 0.72)), dark_trim, Vector3(0, 1.2, -0.7))
+	_add_mesh(boat, "BoatScreen", _box_mesh(Vector3(1.55, 0.72, 0.10)), glass, Vector3(0, 1.63, -1.05))
+	_add_mesh(boat, "BoatRubRailLeft", _cylinder_mesh(0.075, 0.075, 6.6), dark_trim, Vector3(-1.32, 0.9, 0), Vector3.ONE, Vector3(PI * 0.5, 0, 0))
+	_add_mesh(boat, "BoatRubRailRight", _cylinder_mesh(0.075, 0.075, 6.6), dark_trim, Vector3(1.32, 0.9, 0), Vector3.ONE, Vector3(PI * 0.5, 0, 0))
+	_add_mesh(boat, "OutboardMotor", _box_mesh(Vector3(0.72, 1.3, 0.56)), dark_trim, Vector3(0, 0.45, 3.2))
+	_add_mesh(boat, "PropellerHub", _cylinder_mesh(0.13, 0.13, 0.3), dark_trim, Vector3(0, -0.12, 3.45), Vector3.ONE, Vector3(PI * 0.5, 0, 0))
+	_add_label("RIVER RESCUE BOAT", pos + Vector3(0, 2.7, 0), Color(0.9, 0.95, 1.0))
+
+func _build_horse(pos: Vector3) -> void:
+	var horse := CharacterBody3D.new()
+	horse.name = "TrailHorse"
+	horse.add_to_group("rideable_transport")
+	horse.set_meta("transport_mode", "horse")
+	horse.position = pos
+	horse.set_script(load("res://scripts/transport_controller.gd"))
+	horse.set("transport_mode", "horse")
+	horse.set("max_forward_speed", 8.5)
+	horse.set("max_reverse_speed", 1.8)
+	horse.set("acceleration", 5.8)
+	horse.set("steering_rate", 1.5)
+	var horse_collision := CollisionShape3D.new()
+	var horse_shape := CapsuleShape3D.new()
+	horse_shape.radius = 0.58
+	horse_shape.height = 2.35
+	horse_collision.shape = horse_shape
+	horse_collision.position.y = 1.18
+	horse.add_child(horse_collision)
+	add_child(horse)
+	var visual := Node3D.new()
+	visual.name = "HorseVisual"
+	visual.set_script(load("res://scripts/horse_animation.gd"))
+	horse.add_child(visual)
+	var coat := _material("horse_coat", Color(0.34, 0.15, 0.075), 0.88)
+	var dark_coat := _material("horse_lower_legs", Color(0.12, 0.075, 0.045), 0.92)
+	var mane := _material("horse_mane", Color(0.055, 0.038, 0.026), 0.95)
+	var saddle := _material("horse_saddle", Color(0.19, 0.105, 0.055), 0.68)
+	var saddle_trim := _material("horse_saddle_trim", Color(0.66, 0.48, 0.22), 0.48, 0.14)
+	var leather := _material("horse_bridle", Color(0.09, 0.055, 0.035), 0.8)
+	_add_mesh(visual, "HorseBarrel", _sphere_mesh(), coat, Vector3(0, 1.42, 0.05), Vector3(0.67, 0.66, 1.08))
+	_add_mesh(visual, "HorseChest", _sphere_mesh(), coat, Vector3(0, 1.48, -0.66), Vector3(0.57, 0.72, 0.62))
+	var neck := _add_mesh(visual, "HorseNeck", _capsule_mesh(0.3, 1.25), coat, Vector3(0, 1.98, -0.86), Vector3(1.0, 1.0, 0.9), Vector3(-0.48, 0, 0))
+	_add_mesh(visual, "HorseHeadBase", _sphere_mesh(), coat, Vector3(0, 2.47, -1.43), Vector3(0.32, 0.42, 0.43))
+	var head := Node3D.new()
+	head.name = "HorseHead"
+	head.position = Vector3(0, 2.45, -1.45)
+	visual.add_child(head)
+	_add_mesh(head, "Muzzle", _sphere_mesh(), _material("horse_muzzle", Color(0.24, 0.13, 0.09)), Vector3(0, -0.12, -0.31), Vector3(0.24, 0.20, 0.34))
+	for side in [-1.0, 1.0]:
+		_add_mesh(head, "HorseEye", _sphere_mesh(), _material("horse_eye", Color(0.035, 0.022, 0.018)), Vector3(side * 0.27, 0.06, -0.14), Vector3(0.045, 0.055, 0.045))
+		_add_mesh(head, "HorseEar", _capsule_mesh(0.075, 0.34), coat, Vector3(side * 0.15, 0.38, 0.0), Vector3(0.8, 1.0, 0.8), Vector3(-0.18, 0, side * -0.12))
+	_add_mesh(visual, "HorseMane", _capsule_mesh(0.105, 0.95), mane, Vector3(0, 2.3, -1.05), Vector3.ONE, Vector3(-0.52, 0, 0))
+	var tail := Node3D.new()
+	tail.name = "HorseTail"
+	tail.position = Vector3(0, 1.55, 1.03)
+	visual.add_child(tail)
+	_add_mesh(tail, "TailHair", _capsule_mesh(0.10, 0.8), mane, Vector3(0, -0.35, 0.22), Vector3(1.0, 1.1, 0.85), Vector3(0.62, 0, 0))
+	# Western saddle, stirrups and bridle are separate parts for later replacement by a rigged GLB.
+	_add_mesh(visual, "SaddleBlanket", _box_mesh(Vector3(1.1, 0.12, 1.18)), saddle_trim, Vector3(0, 2.03, 0.06))
+	_add_mesh(visual, "SaddleSeat", _sphere_mesh(), saddle, Vector3(0, 2.13, 0.06), Vector3(0.46, 0.20, 0.58))
+	_add_mesh(visual, "SaddleHorn", _cylinder_mesh(0.09, 0.12, 0.22), saddle, Vector3(0, 2.32, -0.24))
+	for side in [-1.0, 1.0]:
+		_add_mesh(visual, "StirrupStrap", _cylinder_mesh(0.025, 0.025, 0.48), leather, Vector3(side * 0.47, 1.82, 0.11))
+		_add_mesh(visual, "Stirrup", _box_mesh(Vector3(0.19, 0.24, 0.09)), saddle_trim, Vector3(side * 0.48, 1.54, 0.11))
+		_add_mesh(head, "BridleCheekStrap", _cylinder_mesh(0.025, 0.025, 0.72), leather, Vector3(side * 0.24, 0.08, -0.10))
+	_add_mesh(head, "NoseBand", _cylinder_mesh(0.028, 0.028, 0.48), leather, Vector3(0, -0.22, -0.28), Vector3.ONE, Vector3(0, 0, PI * 0.5))
+	# Four leg pivots keep the horse's motion readable until the rigged model is imported.
+	var leg_positions := [Vector3(-0.42, 1.1, -0.62), Vector3(0.42, 1.1, -0.62), Vector3(-0.43, 1.1, 0.72), Vector3(0.43, 1.1, 0.72)]
+	for index in range(leg_positions.size()):
+		var leg_pivot := Node3D.new()
+		leg_pivot.name = "LegPivot" + str(index)
+		leg_pivot.position = leg_positions[index]
+		visual.add_child(leg_pivot)
+		_add_mesh(leg_pivot, "UpperLeg", _capsule_mesh(0.14, 0.66), coat, Vector3(0, -0.24, 0))
+		_add_mesh(leg_pivot, "LowerLeg", _capsule_mesh(0.095, 0.58), dark_coat, Vector3(0, -0.68, -0.01))
+		_add_mesh(leg_pivot, "Hoof", _box_mesh(Vector3(0.21, 0.15, 0.26)), _material("horse_hoof", Color(0.075, 0.06, 0.05)), Vector3(0, -0.98, -0.07))
+	_add_label("TRAIL HORSE", pos + Vector3(0, 3.1, 0), Color(0.96, 0.84, 0.61))
 
 func _build_animals() -> void:
 	_add_elephant(Vector3(-18, _terrain_height(-18, 12), 12))
@@ -745,9 +956,20 @@ func _add_humanoid(parent: Node3D, character_name: String, pos: Vector3, outfit:
 	return actor
 
 func _build_opponents() -> void:
-	for pos in [Vector3(-38, _terrain_height(-38, -20), -20), Vector3(-28, _terrain_height(-28, -34), -34), Vector3(20, _terrain_height(20, -42), -42)]:
+	for pos in [
+		Vector3(-38, _terrain_height(-38, -20), -20),
+		Vector3(-28, _terrain_height(-28, -34), -34),
+		Vector3(20, _terrain_height(20, -42), -42),
+		Vector3(-178, _terrain_height(-178, 174), 174),
+		Vector3(184, _terrain_height(184, -130), -130),
+		Vector3(158, _terrain_height(158, 160), 160),
+		Vector3(4, _terrain_height(4, -202), -202),
+		Vector3(-202, _terrain_height(-202, -32), -32),
+		Vector3(209, _terrain_height(209, 44), 44)
+	]:
 		var bot := Node3D.new()
 		bot.name = "RogueSurveyor"
+		bot.set_meta("combat_archetype", "Surveyor")
 		bot.add_to_group("dangerous_actors")
 		bot.add_to_group("combat_hostiles")
 		bot.set_meta("combat_health", 100.0)
@@ -819,6 +1041,21 @@ func _build_interactables() -> void:
 	_make_field_interactable("medkit_town", "FIRST AID KIT", Vector3(101, _terrain_height(101, 35), 35), "item", 3, "Medkits")
 	_make_field_interactable("arrow_bundle_camp", "ARROW BUNDLE", Vector3(1, _terrain_height(1, 53), 53), "item", 4, "Arrows", 8)
 	_make_field_interactable("stun_cells_camp", "STUN RIFLE CELL CRATE", Vector3(-2, _terrain_height(-2, 53), 53), "item", 4, "Stun Rifle Cells", 12)
+	_make_field_interactable("frontier_supply_trader", "TOWN TRADER — OPEN MARKET", Vector3(112, _terrain_height(112, 53), 53), "trade", 0)
+	_make_field_interactable("mira_picnic_social", "MIRA — CONVERSATION & PICNIC", Vector3(120, _terrain_height(120, 46), 46), "social", 0)
+	_make_field_interactable("sunrise_ranch", "SUNRISE RANCH & STABLES", Vector3(-166, _terrain_height(-166, 118), 118), "site", 25)
+	_make_field_interactable("red_rock_outpost", "RED ROCK OUTPOST", Vector3(182, _terrain_height(182, -132), -132), "site", 25)
+	_make_field_interactable("mangrove_harbour", "MANGROVE DELTA HARBOUR", Vector3(168, _terrain_height(168, 158), 158), "site", 25)
+	_make_field_interactable("cloudridge_observatory", "CLOUDRIDGE OBSERVATORY", Vector3(4, _terrain_height(4, -204), -204), "site", 30)
+	_make_field_interactable("old_mining_camp", "OLD MINING CAMP", Vector3(-205, _terrain_height(-205, -35), -35), "site", 25)
+	_make_field_interactable("windmill_highlands", "WINDMILL HIGHLANDS", Vector3(-178, _terrain_height(-178, 174), 174), "site", 25)
+	_make_field_interactable("red_rock_canyon", "RED ROCK CANYON", Vector3(205, _terrain_height(205, -100), -100), "site", 30)
+	_make_field_interactable("lost_temple", "THE LOST TEMPLE", Vector3(16, _terrain_height(16, -177), -177), "site", 30)
+	_make_field_interactable("cave_entrance", "ECHO CAVE ENTRANCE", Vector3(-132, _terrain_height(-132, -154), -154), "site", 25)
+	_make_field_interactable("canopy_bridge", "CANOPY BRIDGE", Vector3(-200, _terrain_height(-200, 28), 28), "site", 25)
+	_make_field_interactable("wildlife_rehab", "WILDLIFE REHABILITATION CENTRE", Vector3(116, _terrain_height(116, -202), -202), "site", 30)
+	_make_field_interactable("eastern_coast_dock", "EASTERN COAST DOCK", Vector3(214, _terrain_height(214, 46), 46), "site", 25)
+	_make_field_interactable("delta_research_station", "DELTA RESEARCH STATION", Vector3(156, _terrain_height(156, 178), 178), "site", 25)
 
 func _refresh_nearby_interactable() -> void:
 	if not is_instance_valid(player) or not is_instance_valid(message_label):
@@ -848,6 +1085,27 @@ func _interact() -> void:
 	var kind := str(interaction_target.get_meta("kind"))
 	var payout := int(interaction_target.get_meta("payout"))
 	var success := false
+	if kind == "trade":
+		GameState.return_scene_path = "res://scenes/world_3d.tscn"
+		get_tree().change_scene_to_file("res://scenes/frontier_store.tscn")
+		return
+	if kind == "social":
+		var npc_id := "mira"
+		var relationship_points := 1
+		if GameState.consume_inventory("Picnic baskets"):
+			relationship_points = 3
+			message_label.text = "YOU SHARED A PICNIC WITH MIRA. FRIENDSHIP GROWS."
+		else:
+			message_label.text = "YOU HAD A FRIENDLY CONVERSATION WITH MIRA. BRING A PICNIC BASKET NEXT TIME."
+		var previous_relationship := GameState.get_relationship_progress(npc_id)
+		var total_relationship := GameState.add_relationship_progress(npc_id, relationship_points)
+		if previous_relationship < 5 and total_relationship >= 5:
+			message_label.text = "MIRA ACCEPTED A PICNIC DATE. YOU SPENT A PEACEFUL AFTERNOON TOGETHER."
+		elif total_relationship >= 5:
+			message_label.text = "YOU SPENT MORE TIME WITH MIRA IN TOWN."
+		message_label.text += "  RELATIONSHIP: " + str(mini(total_relationship, 10)) + "/10."
+		_update_wallet()
+		return
 	if kind == "site":
 		success = GameState.discover_site(item_id, title, payout)
 		message_label.text = "DISCOVERY LOGGED: " + title + "  +" + str(payout) + " CR" if success else "THIS LOCATION IS ALREADY IN YOUR FIELD JOURNAL."
@@ -875,7 +1133,7 @@ func _cycle_weapon() -> void:
 
 func _attack() -> void:
 	if driving_vehicle:
-		message_label.text = "EXIT THE JEEP BEFORE USING PROTECTION EQUIPMENT."
+		message_label.text = "EXIT YOUR TRANSPORT BEFORE USING PROTECTION EQUIPMENT."
 		return
 	if not is_instance_valid(combat_controller):
 		message_label.text = "PROTECTION EQUIPMENT NOT AVAILABLE."
@@ -891,7 +1149,8 @@ func damage_hostile(target: Node3D, amount: float) -> void:
 		target.remove_from_group("combat_hostiles")
 		target.remove_from_group("dangerous_actors")
 		GameState.award_credits(10)
-		message_label.text = "ROGUE SURVEYOR DISABLED — +10 CR."
+		GameState.record_hostile_disabled()
+		message_label.text = "ROGUE SURVEYOR DISABLED — +10 CR. BADGE PROGRESS UPDATED."
 		target.queue_free()
 	else:
 		message_label.text = "ROGUE SURVEYOR HIT — ARMOUR: " + str(roundi(remaining_health)) + "%."
@@ -909,59 +1168,130 @@ func _use_medkit() -> void:
 	message_label.text = "FIRST AID USED. HEALTH RESTORED."
 
 func _toggle_vehicle() -> void:
-	if not is_instance_valid(jeep) or not is_instance_valid(player):
+	if not is_instance_valid(player):
 		return
 	if driving_vehicle:
-		jeep.call("set_drive_input", 0.0, 0.0)
-		jeep.call("set_occupied", false)
-		driving_vehicle = false
-		player.global_position = jeep.global_position + jeep.global_basis.x * 3.2 + Vector3(0, 0.2, 0)
-		player.rotation.y = jeep.rotation.y
-		player.velocity = Vector3.ZERO
-		player.visible = true
-		player.set_physics_process(true)
-		player.collision_layer = saved_player_collision_layer
-		player.collision_mask = saved_player_collision_mask
-		if vehicle_camera:
-			vehicle_camera.current = false
-		player_camera.current = true
-		message_label.text = "YOU LEFT THE FIELD JEEP."
+		_exit_transport()
 		return
-	if player.global_position.distance_to(jeep.global_position) > 8.0:
-		message_label.text = "MOVE CLOSER TO THE FIELD JEEP TO DRIVE IT."
+	var nearest: CharacterBody3D
+	var nearest_distance := 11.0
+	for candidate in get_tree().get_nodes_in_group("rideable_transport"):
+		if not is_instance_valid(candidate) or not candidate is CharacterBody3D:
+			continue
+		var distance := player.global_position.distance_to(candidate.global_position)
+		if distance < nearest_distance:
+			nearest = candidate as CharacterBody3D
+			nearest_distance = distance
+	if not is_instance_valid(nearest):
+		message_label.text = "MOVE CLOSER TO A HORSE, JEEP, BOAT OR PLANE TO BOARD."
 		return
-	jeep.global_position = player.global_position
-	jeep.rotation.y = player.rotation.y
-	jeep.velocity = Vector3.ZERO
-	jeep.call("set_occupied", true)
+	current_transport = nearest
+	current_transport_mode = str(current_transport.get_meta("transport_mode", "jeep"))
+	if current_transport_mode == "horse" or current_transport_mode == "jeep":
+		current_transport.global_position = player.global_position
+		current_transport.rotation.y = player.rotation.y
+	current_transport.velocity = Vector3.ZERO
+	current_transport.call("set_occupied", true)
+	if vehicle_camera:
+		vehicle_camera.set("follow_target", current_transport)
+		match current_transport_mode:
+			"horse":
+				vehicle_camera.set("follow_offset", Vector3(0, 3.2, 6.8))
+				vehicle_camera.set("look_height", 1.65)
+				vehicle_camera.set("follow_speed", 7.0)
+			"boat":
+				vehicle_camera.set("follow_offset", Vector3(0, 5.0, 10.0))
+				vehicle_camera.set("look_height", 1.2)
+				vehicle_camera.set("follow_speed", 5.0)
+			"plane":
+				vehicle_camera.set("follow_offset", Vector3(0, 7.5, 18.0))
+				vehicle_camera.set("look_height", 2.0)
+				vehicle_camera.set("follow_speed", 3.5)
+			_:
+				vehicle_camera.set("follow_offset", Vector3(0, 4.1, 9.2))
+				vehicle_camera.set("look_height", 1.8)
+				vehicle_camera.set("follow_speed", 6.0)
 	saved_player_collision_layer = player.collision_layer
 	saved_player_collision_mask = player.collision_mask
 	player.collision_layer = 0
 	player.collision_mask = 0
-	player.visible = false
+	player.visible = current_transport_mode in ["horse", "boat", "plane"]
 	player.set_physics_process(false)
 	player_camera.current = false
 	if vehicle_camera:
 		vehicle_camera.current = true
 	driving_vehicle = true
-	message_label.text = "DRIVING FIELD JEEP — USE THE D-PAD TO STEER AND MOVE."
+	if current_transport_mode in ["horse", "boat", "plane"]:
+		GameState.record_transport_use(current_transport_mode)
+	var transport_title := "HORSEBACK" if current_transport_mode == "horse" else ("BOATING" if current_transport_mode == "boat" else ("FLYING" if current_transport_mode == "plane" else "DRIVING FIELD JEEP"))
+	message_label.text = transport_title + " — USE THE D-PAD TO MOVE. USE SPRINT TO GALLOP ON HORSEBACK."
+
+func _exit_transport() -> void:
+	if not is_instance_valid(current_transport) or not is_instance_valid(player):
+		driving_vehicle = false
+		return
+	if current_transport_mode == "plane":
+		if not current_transport.is_on_floor() or absf(float(current_transport.get("current_speed"))) > 1.2:
+			message_label.text = "LAND THE PLANE ON THE RUNWAY AND STOP BEFORE EXITING THE COCKPIT."
+			return
+	current_transport.call("set_drive_input", 0.0, 0.0)
+	current_transport.call("set_occupied", false)
+	var exit_distance := 2.5
+	if current_transport_mode == "boat":
+		exit_distance = 8.5
+	var exit_position := current_transport.global_position + current_transport.global_basis.x * exit_distance
+	exit_position.y = _terrain_height(exit_position.x, exit_position.z) + 0.35
+	player.global_position = exit_position
+	player.rotation.y = current_transport.rotation.y
+	player.velocity = Vector3.ZERO
+	player.visible = true
+	player.set_physics_process(true)
+	player.collision_layer = saved_player_collision_layer
+	player.collision_mask = saved_player_collision_mask
+	if vehicle_camera:
+		vehicle_camera.current = false
+	player_camera.current = true
+	var previous_mode := current_transport_mode
+	current_transport = null
+	current_transport_mode = ""
+	driving_vehicle = false
+	message_label.text = "YOU LEFT THE " + previous_mode.to_upper() + "."
 
 func _set_move_input(direction: Vector2) -> void:
-	if driving_vehicle and is_instance_valid(jeep):
-		jeep.call("set_drive_input", direction.y, direction.x)
+	if driving_vehicle and is_instance_valid(current_transport):
+		current_transport.call("set_drive_input", direction.y, direction.x)
 	elif is_instance_valid(player):
 		player.call("set_move_input", direction)
 
+func _set_vertical_input(direction: float) -> void:
+	if driving_vehicle and is_instance_valid(current_transport) and current_transport_mode == "plane":
+		current_transport.call("set_vertical_input", direction)
+
+func _climb_start() -> void:
+	_set_vertical_input(1.0)
+
+func _descend_start() -> void:
+	_set_vertical_input(-1.0)
+
+func _vertical_end() -> void:
+	_set_vertical_input(0.0)
+
 func _jump() -> void:
-	if is_instance_valid(player):
+	if driving_vehicle and current_transport_mode == "horse" and is_instance_valid(current_transport):
+		current_transport.call("request_jump")
+	elif not driving_vehicle and is_instance_valid(player):
 		player.call("request_jump")
 
 func _sprint_start() -> void:
-	if driving_vehicle or not is_instance_valid(player):
-		return
-	player.call("set_sprint", true)
+	if driving_vehicle and is_instance_valid(current_transport):
+		if current_transport.has_method("set_sprint"):
+			current_transport.call("set_sprint", true)
+	elif is_instance_valid(player):
+		player.call("set_sprint", true)
 
 func _sprint_end() -> void:
+	if driving_vehicle and is_instance_valid(current_transport) and current_transport.has_method("set_sprint"):
+		current_transport.call("set_sprint", false)
 	if is_instance_valid(player):
 		player.call("set_sprint", false)
 
@@ -1087,6 +1417,17 @@ func _build_weapon_models(mount: Node3D) -> void:
 	_add_mesh(sidearm, "SidearmGrip", _box_mesh(Vector3(0.10, 0.19, 0.12)), polymer, Vector3(0, -0.14, 0.015), Vector3.ONE, Vector3(-0.22, 0, 0))
 	_add_mesh(sidearm, "SidearmPowerCell", _box_mesh(Vector3(0.07, 0.055, 0.07)), _material("field_sidearm_cell", Color(0.1, 0.66, 0.86), 0.22, 0.4), Vector3(0, 0.09, -0.10))
 	_add_mesh(sidearm, "SidearmSight", _box_mesh(Vector3(0.035, 0.035, 0.035)), dark_metal, Vector3(0, 0.10, -0.12))
+
+	var knife := Node3D.new()
+	knife.name = "FieldKnifeModel"
+	knife.visible = false
+	mount.add_child(knife)
+	var knife_handle := _material("field_knife_handle", Color(0.12, 0.13, 0.11), 0.72)
+	var knife_blade := _material("field_knife_blade", Color(0.56, 0.62, 0.64), 0.24, 0.82)
+	_add_mesh(knife, "KnifeGrip", _box_mesh(Vector3(0.075, 0.09, 0.22)), knife_handle, Vector3(0, -0.01, 0.08))
+	_add_mesh(knife, "KnifeGuard", _box_mesh(Vector3(0.16, 0.045, 0.07)), dark_metal, Vector3(0, 0.025, -0.04))
+	_add_mesh(knife, "KnifeBlade", _box_mesh(Vector3(0.07, 0.035, 0.34)), knife_blade, Vector3(0, 0.025, -0.24))
+	_add_mesh(knife, "KnifeTip", _sphere_mesh(), knife_blade, Vector3(0, 0.025, -0.42), Vector3(0.035, 0.022, 0.07))
 
 	var bow := Node3D.new()
 	bow.name = "BowModel"
@@ -1326,6 +1667,18 @@ func _build_hud() -> void:
 	_add_move_button(pad, "▼", Vector2(0, -1))
 	_add_move_button(pad, "▶", Vector2(1, 0))
 
+	var flight_row := HBoxContainer.new()
+	flight_row.anchor_left = 1.0
+	flight_row.anchor_right = 1.0
+	flight_row.anchor_top = 0.25
+	flight_row.anchor_bottom = 0.35
+	flight_row.offset_left = -250
+	flight_row.offset_right = -8
+	flight_row.add_theme_constant_override("separation", 6)
+	root.add_child(flight_row)
+	_add_hold_hud_button(flight_row, "CLIMB", _climb_start, _vertical_end)
+	_add_hold_hud_button(flight_row, "DESCEND", _descend_start, _vertical_end)
+
 	var combat_row := HBoxContainer.new()
 	combat_row.anchor_left = 1.0
 	combat_row.anchor_right = 1.0
@@ -1347,6 +1700,7 @@ func _build_hud() -> void:
 	actions.offset_right = -8
 	actions.add_theme_constant_override("separation", 7)
 	root.add_child(actions)
+	_add_hud_button(actions, "STORE", _open_frontier_store)
 	_add_hud_button(actions, "INTERACT", _interact)
 	_add_hud_button(actions, "VEHICLE", _toggle_vehicle)
 	_add_hud_button(actions, "JUMP", _jump)
@@ -1407,6 +1761,10 @@ func _open_wildlife() -> void:
 
 func _open_inventory() -> void:
 	get_tree().change_scene_to_file("res://scenes/inventory.tscn")
+
+func _open_frontier_store() -> void:
+	GameState.return_scene_path = "res://scenes/world_3d.tscn"
+	get_tree().change_scene_to_file("res://scenes/frontier_store.tscn")
 
 func _open_rewards() -> void:
 	GameState.return_scene_path = "res://scenes/world_3d.tscn"

@@ -49,7 +49,7 @@ horizontal_alignment = 1
 
 [node name="Description" type="Label" parent="Page/Content"]
 layout_mode = 2
-text = "Record discoveries to unlock mission rewards. Each mission pays credits once."
+text = "Explore distant regions, record new landmarks and complete repeatable frontier contracts. This expedition is designed to keep growing."
 horizontal_alignment = 1
 autowrap_mode = 2
 
@@ -97,6 +97,16 @@ text = "03  RIVER RESCUE\nRecord at least 5 discoveries. Reward: 100 CR."
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "5 DISCOVERIES REQUIRED"
+
+[node name="CampaignScroll" type="ScrollContainer" parent="Page/Content"]
+custom_minimum_size = Vector2(0, 240)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="CampaignList" type="VBoxContainer" parent="Page/Content/CampaignScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
 
 [node name="Message" type="Label" parent="Page/Content"]
 layout_mode = 2

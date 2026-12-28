@@ -89,10 +89,27 @@ func _run_combat_test() -> void:
 		_fail("firearm cells were not consumed by both guns")
 		return
 
-	# Punch: close-range protection must work without ammunition.
-	await create_timer(0.35).timeout
+	# Knife: short-range defence must work without consuming ammunition.
+	await create_timer(0.4).timeout
 	controller.call("cycle_weapon")
 	target.global_position = player.global_position + Vector3(0.0, 0.0, -1.4)
+	target.set_meta("combat_health", 100.0)
+	var arrows_before_knife := int(inventory.get("Arrows", 10))
+	var cells_before_knife := int(inventory.get("Stun Rifle Cells", 10))
+	var knife_result := str(controller.call("attack"))
+	if not knife_result.begins_with("FIELD KNIFE STRIKE"):
+		_fail("field knife did not connect: " + knife_result)
+		return
+	if float(target.get_meta("combat_health", 100.0)) >= 100.0:
+		_fail("knife damage was not applied")
+		return
+	if int(inventory.get("Arrows", 10)) != arrows_before_knife or int(inventory.get("Stun Rifle Cells", 10)) != cells_before_knife:
+		_fail("knife incorrectly consumed ammunition")
+		return
+
+	# Punch: close-range protection must work without ammunition.
+	await create_timer(0.7).timeout
+	controller.call("cycle_weapon")
 	target.set_meta("combat_health", 100.0)
 	var punch_result := str(controller.call("attack"))
 	if not punch_result.begins_with("PUNCH CONNECTED"):
@@ -102,5 +119,5 @@ func _run_combat_test() -> void:
 		_fail("punch damage was not applied")
 		return
 
-	print("COMBAT TEST PASSED: bow projectile, stun rifle, stun sidearm, punch and ammunition.")
+	print("COMBAT TEST PASSED: bow, stun rifle, stun sidearm, knife, punch and ammunition.")
 	quit(0)
