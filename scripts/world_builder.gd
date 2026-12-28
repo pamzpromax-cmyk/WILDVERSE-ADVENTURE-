@@ -686,7 +686,6 @@ func _build_hud() -> void:
 	wallet_label.add_theme_color_override("font_color", Color(1, 0.88, 0.5))
 	wallet_label.add_theme_font_size_override("font_size", 22)
 	top.add_child(wallet_label)
-	top.add_spacer(false)
 	_add_hud_button(top, "MISSIONS", _open_missions)
 	_add_hud_button(top, "WILDLIFE", _open_wildlife)
 	_add_hud_button(top, "INVENTORY", _open_inventory)
