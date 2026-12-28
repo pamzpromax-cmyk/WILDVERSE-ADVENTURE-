@@ -15,6 +15,7 @@ func _ready() -> void:
 func _select_region(region: String, description: String) -> void:
 	selected_region = region
 	GameState.selected_region = region
+	GameState.save_game()
 	_update_region(region, description)
 
 func _update_region(region: String, description: String) -> void:
@@ -22,6 +23,7 @@ func _update_region(region: String, description: String) -> void:
 
 func _start_expedition() -> void:
 	GameState.selected_region = selected_region
+	GameState.save_game()
 	get_tree().change_scene_to_file("res://scenes/gameplay.tscn")
 
 func _back() -> void:
