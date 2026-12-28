@@ -20,7 +20,15 @@ func _select_region(region: String, description: String) -> void:
 	_update_region(region, description)
 
 func _update_region(region: String, description: String) -> void:
-	$Page/Content/RegionInfo.text = "DESTINATION: " + region.to_upper() + "\n" + description
+	var transport := "HORSE"
+	match region:
+		"Riverlands":
+			transport = "RESCUE BOAT"
+		"Highland Frontier":
+			transport = "AIRCRAFT"
+		"Savannah Basin":
+			transport = "FIELD JEEP"
+	$Page/Content/RegionInfo.text = "DESTINATION: " + region.to_upper() + "\n" + description + "\nREQUIRED CAMPAIGN TRANSPORT: " + transport + "\nTHREE DIFFICULT CAMPAIGN STAGES — COMPLETE THEM IN ORDER."
 
 func _start_expedition() -> void:
 	GameState.selected_region = selected_region
