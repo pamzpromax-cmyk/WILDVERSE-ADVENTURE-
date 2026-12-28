@@ -10,7 +10,8 @@ func _ready() -> void:
 	$Page/Content/Cards/ChooseScout.pressed.connect(func(): _choose("Scout"))
 	$Page/Content/Cards/ChooseAmuzah.pressed.connect(func(): _choose("Amuzah Promax"))
 	$Page/Content/StartButton.pressed.connect(_start)
-	$Page/Content/BackButton.pressed.connect(_back)	_update_status()
+	$Page/Content/BackButton.pressed.connect(_back)
+	_update_status()
 
 func _choose(character: String) -> void:
 	chosen_character = character
