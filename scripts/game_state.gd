@@ -13,6 +13,7 @@ var inventory: Dictionary = {}
 var discovered_sites: Dictionary = {}
 var collected_items: Dictionary = {}
 var player_stamina := 100.0
+var player_health := 100.0
 var graphics_quality := 1
 var audio_enabled := true
 var return_scene_path := "res://scenes/main_menu.tscn"
@@ -65,6 +66,26 @@ func collect_field_item(item_id: String, item_name: String, inventory_key: Strin
 	save_game()
 	return true
 
+func damage_player(amount: float) -> void:
+	player_health = maxf(0.0, player_health - maxf(0.0, amount))
+	save_game()
+
+func heal_player(amount: float) -> void:
+	player_health = minf(100.0, player_health + maxf(0.0, amount))
+	save_game()
+
+func consume_inventory(item_key: String, amount: int = 1) -> bool:
+	var available := int(inventory.get(item_key, 0))
+	if amount <= 0 or available < amount:
+		return false
+	available -= amount
+	if available == 0:
+		inventory.erase(item_key)
+	else:
+		inventory[item_key] = available
+	save_game()
+	return true
+
 func save_game() -> void:
 	var config := ConfigFile.new()
 	config.set_value("player", "selected_character", selected_character)
@@ -78,6 +99,7 @@ func save_game() -> void:
 	config.set_value("progress", "collected_items", collected_items)
 	config.set_value("inventory", "items", inventory)
 	config.set_value("player", "stamina", player_stamina)
+	config.set_value("player", "health", player_health)
 	config.set_value("settings", "graphics_quality", graphics_quality)
 	config.set_value("settings", "audio_enabled", audio_enabled)
 	var error := config.save(SAVE_PATH)
@@ -99,6 +121,7 @@ func load_game() -> void:
 	var saved_items: Variant = config.get_value("progress", "collected_items", {})
 	var saved_inventory: Variant = config.get_value("inventory", "items", {})
 	player_stamina = clampf(float(config.get_value("player", "stamina", player_stamina)), 0.0, 100.0)
+	player_health = clampf(float(config.get_value("player", "health", player_health)), 1.0, 100.0)
 	graphics_quality = clampi(int(config.get_value("settings", "graphics_quality", graphics_quality)), 0, 2)
 	audio_enabled = bool(config.get_value("settings", "audio_enabled", audio_enabled))
 	if saved_missions is Dictionary:
