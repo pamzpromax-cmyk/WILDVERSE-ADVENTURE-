@@ -43,3 +43,11 @@ jobs:
           godot --headless --path . --script res://tests/combat_smoke_test.gd 2>&1 | tee /tmp/combat.log
           if grep -E "SCRIPT ERROR:|Failed to load script|COMBAT TEST FAILED" /tmp/combat.log; then exit 1; fi
           grep -F "COMBAT TEST PASSED:" /tmp/combat.log
+
+      - name: Test frontier transport store badges and contracts
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path . --script res://tests/frontier_expansion_smoke_test.gd 2>&1 | tee /tmp/frontier.log
+          if grep -E "SCRIPT ERROR:|Failed to load script|FRONTIER TEST FAILED" /tmp/frontier.log; then exit 1; fi
+          grep -F "FRONTIER TEST PASSED:" /tmp/frontier.log
