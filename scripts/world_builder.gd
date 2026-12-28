@@ -934,7 +934,7 @@ func _build_player() -> void:
 	if GameState.selected_character == "Amuzah Promax":
 		var field_gear := _material("amuzah_field_gear", Color(0.10, 0.16, 0.13), 0.78)
 		var gold_trim := _material("amuzah_gold_trim", Color(0.78, 0.57, 0.20), 0.48, 0.18)
-		_add_mesh(visual, "SignatureExpeditionVest", _box_mesh(Vector3(0.62, 0.82, 0.16)), player_outfit == Color.BLACK ? field_gear : _material("amuzah_vest", Color(0.16, 0.32, 0.25)), Vector3(0, 1.42, -0.30))
+		_add_mesh(visual, "SignatureExpeditionVest", _box_mesh(Vector3(0.62, 0.82, 0.16)), _material("amuzah_vest", Color(0.16, 0.32, 0.25), 0.72), Vector3(0, 1.42, -0.30))
 		_add_mesh(visual, "FieldRadio", _box_mesh(Vector3(0.16, 0.28, 0.12)), field_gear, Vector3(0.38, 1.55, -0.24))
 		_add_mesh(visual, "ChestEmblem", _cylinder_mesh(0.12, 0.12, 0.045), gold_trim, Vector3(-0.22, 1.58, -0.395), Vector3.ONE, Vector3(PI * 0.5, 0, 0))
 		_add_mesh(visual, "ExpeditionBackpack", _box_mesh(Vector3(0.52, 0.66, 0.28)), field_gear, Vector3(0, 1.48, 0.38))
