@@ -12,7 +12,7 @@ Progression now records transport use, trades, hostile machine disables, friends
 
 ## Imported 3D assets and current visual status
 
-The game uses a reproducible mobile asset pipeline in `scripts/fetch_mobile_assets.sh`. Before Godot import/export, it fetches 26 pinned GLB models and converts compressed/quantized Tevy models into standard GLB compatible with Godot 4.3. The models are bundled in the APK and loaded locally at runtime; the installed game does not fetch these assets over the network.
+The game uses a reproducible mobile asset pipeline in `scripts/fetch_mobile_assets.sh`. Before Godot import/export, it fetches 26 pinned GLB models and converts compressed/quantized Tevy models into standard GLB compatible with Godot 4.8. The models are bundled in the APK and loaded locally at runtime; the installed game does not fetch these assets over the network.
 
 The current runtime set contains:
 - **Horse:** Mint realistic White Horse static GLB (19,156 triangles). The file in the build does not contain a skeleton or locomotion clips; the existing horse controller provides scripted motion feedback. A rigged animated horse remains a future art upgrade.
@@ -24,7 +24,7 @@ The current runtime set contains:
 
 The Tevy and Mint source pages identify the models as CC0 1.0. Runtime filenames, source URLs and uses are recorded in `assets/3D_ASSET_SOURCES.md` and `assets/ASSET_REGISTER.csv`.
 
-### Godot 4.3 compatibility and asset validation
+### Godot 4.8 compatibility and asset validation
 
 Tevy LOD files use Meshopt compression and KHR quantization. The asset-fetch script uses glTF Transform to decode and dequantize those files before Godot imports them. It checks each downloaded file's GLB binary header and stops the build if a file is missing or invalid.
 
@@ -51,7 +51,7 @@ Godot Engine is distributed under the permissive MIT licence. Commercial use, mo
 - https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/static_typing.html
 - https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/warning_system.html
 
-GDScript is the native language made for Godot. The current project uses Godot 4.3, so each script must use APIs available in 4.3 rather than copying properties from newer documentation. Static type annotations, explicit return types, the editor parser and warning checks are used to reduce accidental type/API errors. Scene startup tests alone are insufficient for new systems; behaviour tests are also required.
+GDScript is the native language made for Godot. The current project uses Godot 4.8, so each script must use APIs available in 4.8 rather than copying properties from newer documentation. Static type annotations, explicit return types, the editor parser and warning checks are used to reduce accidental type/API errors. Scene startup tests alone are insufficient for new systems; behaviour tests are also required.
 
 Scripts in this project are newly written for Wildverse Adventure. The engine licence does not impose a restriction that would prevent writing the game's custom GDScript. The main technical risk is API/version correctness and runtime interaction, not a special script-writing prohibition.
 
@@ -81,7 +81,7 @@ The town adds a non-explicit relationship system with Mira, an adult fictional c
 
 ## Required validation
 
-- Godot 4.3 resource import and parser check.
+- Godot 4.8 resource import and parser check.
 - Main menu and 3D world startup.
 - Combat smoke test including the knife and ammo consumption.
 - Frontier smoke test for the four rideable transports, store loading, credits purchase, badge unlocks, relationship progress and repeatable contracts.

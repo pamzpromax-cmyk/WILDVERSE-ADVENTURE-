@@ -22,9 +22,8 @@ download_model() {
     exit 1
   fi
 
-  # Godot 4.3 cannot import EXT_meshopt_compression or KHR_mesh_quantization.
-  # Decode the meshopt streams, then convert quantized attributes back to
-  # standard float attributes while preserving meshes, transforms and textures.
+  # Normalize compressed meshopt streams and quantized attributes before Godot import.
+  # This keeps the bundled GLBs deterministic across editor and export environments.
   local unpacked="$destination.unpacked.glb"
   local standard="$destination.godot.glb"
   gltf-transform copy "$destination" "$unpacked"

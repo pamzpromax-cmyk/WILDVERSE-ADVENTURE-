@@ -1,6 +1,6 @@
 # Wildverse Adventure — mobile 3D asset sources
 
-The build pipeline downloads these models into `assets/models/` before Godot imports the project. Tevy LOD models use Meshopt compression and KHR quantization, so the pipeline uses glTF Transform to decode and dequantize them into standard GLB for Godot 4.3. Once bundled into the APK, the game uses local GLBs and does not need a network connection to render these assets.
+The build pipeline downloads these models into `assets/models/` before Godot imports the project. Tevy LOD models use Meshopt compression and KHR quantization, so the pipeline uses glTF Transform to decode and dequantize them into standard GLB for Godot 4.8. Once bundled into the APK, the game uses local GLBs and does not need a network connection to render these assets.
 
 All Tevy and Mint models below are published under **CC0 1.0 Universal**. The additional Mint wildlife models are static meshes, so they use the existing animal controllers for roaming rather than bone-animated gaits. The imported LODs are chosen to reduce mobile polygon cost. Source pages publish model-level triangle counts and file formats; actual APK size and device performance still require Android device testing.
 
