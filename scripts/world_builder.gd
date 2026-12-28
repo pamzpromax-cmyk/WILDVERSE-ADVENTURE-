@@ -1355,21 +1355,32 @@ func _build_pause_overlay(root: Control) -> void:
 	)
 
 
-func _open_profile_from_pause() -> void:
-	GameState.return_scene_path = "res://scenes/world_3d.tscn"
-	GameState.secondary_return_scene_path = ""
+func _prepare_world_return() -> bool:
+	if driving_vehicle:
+		_exit_transport()
+	if driving_vehicle:
+		if is_instance_valid(message_label):
+			message_label.text = "LAND AND EXIT YOUR VEHICLE BEFORE OPENING THIS SCREEN."
+		return false
 	if is_instance_valid(player):
 		GameState.player_stamina = player.call("get_stamina")
+		GameState.saved_world_position = player.global_position
+		GameState.saved_world_rotation_y = player.rotation.y
+		GameState.restore_world_position = true
+	GameState.return_scene_path = "res://scenes/world_3d.tscn"
+	GameState.secondary_return_scene_path = ""
 	GameState.save_game()
+	return true
+
+func _open_profile_from_pause() -> void:
+	if not _prepare_world_return():
+		return
 	_resume_game()
 	get_tree().change_scene_to_file("res://scenes/profile.tscn")
 
 func _open_settings_from_pause() -> void:
-	GameState.return_scene_path = "res://scenes/world_3d.tscn"
-	GameState.secondary_return_scene_path = ""
-	if is_instance_valid(player):
-		GameState.player_stamina = player.call("get_stamina")
-	GameState.save_game()
+	if not _prepare_world_return():
+		return
 	_resume_game()
 	get_tree().change_scene_to_file("res://scenes/settings.tscn")
 
@@ -1493,6 +1504,10 @@ func _build_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "AmuzahPromax" if GameState.selected_character == "Amuzah Promax" else "PlayerCharacter"
 	player.position = Vector3(0, _terrain_height(0, 56) + 0.3, 56)
+	if GameState.restore_world_position:
+		player.position = GameState.saved_world_position
+		player.rotation.y = GameState.saved_world_rotation_y
+		GameState.restore_world_position = false
 	player.set_script(load("res://scripts/player_controller.gd"))
 	add_child(player)
 	var collision := CollisionShape3D.new()
