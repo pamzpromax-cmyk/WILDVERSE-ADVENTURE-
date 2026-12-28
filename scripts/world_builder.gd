@@ -68,6 +68,9 @@ func _process(delta: float) -> void:
 		if is_instance_valid(marker):
 			marker.rotation.y += delta * 0.7
 	_update_hazards(delta)
+	if driving_vehicle and current_transport_mode == "horse" and is_instance_valid(current_transport) and is_instance_valid(player):
+		player.global_position = current_transport.global_position + Vector3.UP * 1.42
+		player.global_rotation.y = current_transport.global_rotation.y
 	interaction_scan_timer -= delta
 	if interaction_scan_timer <= 0.0:
 		interaction_scan_timer = 0.25
@@ -646,7 +649,7 @@ func _build_plane(pos: Vector3) -> void:
 	var plane_shape := BoxShape3D.new()
 	plane_shape.size = Vector3(5.8, 1.5, 7.2)
 	plane_collision.shape = plane_shape
-	plane_collision.position.y = 1.0
+	plane_collision.position.y = 0.75
 	plane.add_child(plane_collision)
 	add_child(plane)
 	var body := _material("plane_body", Color(0.85, 0.73, 0.24), 0.38, 0.18)
@@ -1117,7 +1120,7 @@ func _cycle_weapon() -> void:
 
 func _attack() -> void:
 	if driving_vehicle:
-		message_label.text = "EXIT THE JEEP BEFORE USING PROTECTION EQUIPMENT."
+		message_label.text = "EXIT YOUR TRANSPORT BEFORE USING PROTECTION EQUIPMENT."
 		return
 	if not is_instance_valid(combat_controller):
 		message_label.text = "PROTECTION EQUIPMENT NOT AVAILABLE."
@@ -1133,7 +1136,8 @@ func damage_hostile(target: Node3D, amount: float) -> void:
 		target.remove_from_group("combat_hostiles")
 		target.remove_from_group("dangerous_actors")
 		GameState.award_credits(10)
-		message_label.text = "ROGUE SURVEYOR DISABLED — +10 CR."
+		GameState.record_hostile_disabled()
+		message_label.text = "ROGUE SURVEYOR DISABLED — +10 CR. BADGE PROGRESS UPDATED."
 		target.queue_free()
 	else:
 		message_label.text = "ROGUE SURVEYOR HIT — ARMOUR: " + str(roundi(remaining_health)) + "%."
@@ -1198,7 +1202,7 @@ func _toggle_vehicle() -> void:
 	saved_player_collision_mask = player.collision_mask
 	player.collision_layer = 0
 	player.collision_mask = 0
-	player.visible = false
+	player.visible = current_transport_mode == "horse"
 	player.set_physics_process(false)
 	player_camera.current = false
 	if vehicle_camera:
@@ -1215,7 +1219,7 @@ func _exit_transport() -> void:
 		return
 	if current_transport_mode == "plane":
 		if not current_transport.is_on_floor() or absf(float(current_transport.get("current_speed"))) > 1.2:
-			message_label.text = "LAND THE PLANE AND STOP BEFORE EXITING THE COCKPIT."
+			message_label.text = "LAND THE PLANE ON THE RUNWAY AND STOP BEFORE EXITING THE COCKPIT."
 			return
 	current_transport.call("set_drive_input", 0.0, 0.0)
 	current_transport.call("set_occupied", false)
@@ -1645,6 +1649,18 @@ func _build_hud() -> void:
 	_add_move_button(pad, "▼", Vector2(0, -1))
 	_add_move_button(pad, "▶", Vector2(1, 0))
 
+	var flight_row := HBoxContainer.new()
+	flight_row.anchor_left = 1.0
+	flight_row.anchor_right = 1.0
+	flight_row.anchor_top = 0.25
+	flight_row.anchor_bottom = 0.35
+	flight_row.offset_left = -250
+	flight_row.offset_right = -8
+	flight_row.add_theme_constant_override("separation", 6)
+	root.add_child(flight_row)
+	_add_hold_hud_button(flight_row, "CLIMB", _climb_start, _vertical_end)
+	_add_hold_hud_button(flight_row, "DESCEND", _descend_start, _vertical_end)
+
 	var combat_row := HBoxContainer.new()
 	combat_row.anchor_left = 1.0
 	combat_row.anchor_right = 1.0
@@ -1666,6 +1682,7 @@ func _build_hud() -> void:
 	actions.offset_right = -8
 	actions.add_theme_constant_override("separation", 7)
 	root.add_child(actions)
+	_add_hud_button(actions, "STORE", _open_frontier_store)
 	_add_hud_button(actions, "INTERACT", _interact)
 	_add_hud_button(actions, "VEHICLE", _toggle_vehicle)
 	_add_hud_button(actions, "JUMP", _jump)
@@ -1726,6 +1743,10 @@ func _open_wildlife() -> void:
 
 func _open_inventory() -> void:
 	get_tree().change_scene_to_file("res://scenes/inventory.tscn")
+
+func _open_frontier_store() -> void:
+	GameState.return_scene_path = "res://scenes/world_3d.tscn"
+	get_tree().change_scene_to_file("res://scenes/frontier_store.tscn")
 
 func _open_rewards() -> void:
 	GameState.return_scene_path = "res://scenes/world_3d.tscn"
