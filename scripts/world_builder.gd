@@ -56,6 +56,47 @@ func _material(key: String, color: Color, roughness := 0.88, metallic := 0.0) ->
 	materials[key] = mat
 	return mat
 
+func _terrain_material() -> ShaderMaterial:
+	var shader := Shader.new()
+	shader.code = """
+shader_type spatial;
+varying vec3 world_position;
+
+float hash_value(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float noise_value(vec2 p) {
+	vec2 cell = floor(p);
+	vec2 local_pos = fract(p);
+	local_pos = local_pos * local_pos * (3.0 - 2.0 * local_pos);
+	float a = hash_value(cell);
+	float b = hash_value(cell + vec2(1.0, 0.0));
+	float c = hash_value(cell + vec2(0.0, 1.0));
+	float d = hash_value(cell + vec2(1.0, 1.0));
+	return mix(mix(a, b, local_pos.x), mix(c, d, local_pos.x), local_pos.y);
+}
+
+void vertex() {
+	world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+void fragment() {
+	float broad = noise_value(world_position.xz * 0.055);
+	float detail = noise_value(world_position.xz * 0.31);
+	float pattern = broad * 0.72 + detail * 0.28;
+	vec3 dry_soil = vec3(0.26, 0.22, 0.13);
+	vec3 grass_dark = vec3(0.17, 0.25, 0.10);
+	vec3 grass_light = vec3(0.36, 0.40, 0.18);
+	vec3 grass_tone = mix(grass_dark, grass_light, detail);
+	ALBEDO = mix(dry_soil, grass_tone, smoothstep(0.22, 0.68, pattern));
+	ROUGHNESS = 0.96;
+}
+"""
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	return material
+
 func _sphere_mesh() -> SphereMesh:
 	var mesh := SphereMesh.new()
 	mesh.radius = 1.0
@@ -151,7 +192,7 @@ func _build_terrain() -> void:
 	var terrain := MeshInstance3D.new()
 	terrain.name = "RollingLandscape"
 	terrain.mesh = terrain_mesh
-	terrain.material_override = _material("earth", Color(0.31, 0.34, 0.20))
+	terrain.material_override = _terrain_material()
 	add_child(terrain)
 	terrain.create_trimesh_collision()
 
