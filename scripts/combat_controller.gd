@@ -60,12 +60,17 @@ func attack() -> String:
 			return _fire_stun_sidearm()
 	return "UNKNOWN EQUIPMENT."
 
+func _request_attack_pose(pose_name: String) -> void:
+	var visual := player.get_node_or_null("PlayerVisual")
+	if is_instance_valid(visual) and visual.has_method("request_attack"):
+		visual.call("request_attack", pose_name)
+
 func _punch() -> String:
 	attack_cooldown = 0.48
 	var target := _find_hostile(2.0, 1.0, 1.15)
 	var visual := player.get_node_or_null("PlayerVisual")
-	if is_instance_valid(visual) and visual.has_method("request_punch"):
-		visual.call("request_punch")
+	if is_instance_valid(visual) and visual.has_method("request_attack"):
+		visual.call("request_attack", "punch")
 	if not is_instance_valid(target):
 		return "PUNCH — NO ROGUE SURVEYOR IN RANGE."
 	world_root.call("damage_hostile", target, 22.0)
@@ -75,6 +80,7 @@ func _fire_arrow() -> String:
 	if not GameState.consume_inventory("Arrows", 1):
 		return "QUIVER EMPTY — FIND AN ARROW BUNDLE."
 	attack_cooldown = 0.78
+	_request_attack_pose("bow")
 	var direction := -player.global_basis.z.normalized()
 	var arrow := Node3D.new()
 	arrow.name = "FieldArrowProjectile"
@@ -88,7 +94,7 @@ func _fire_stun_rifle() -> String:
 	if not GameState.consume_inventory("Stun Rifle Cells", 1):
 		return "STUN RIFLE EMPTY — FIND A CELL CRATE."
 	attack_cooldown = 0.32
-	var direction := -player.global_basis.z.normalized()
+	_request_attack_pose("rifle")
 	var target := _find_hostile(42.0, 1.35, 1.4)
 	if is_instance_valid(target):
 		world_root.call("damage_hostile", target, 42.0)
@@ -99,6 +105,7 @@ func _fire_stun_sidearm() -> String:
 	if not GameState.consume_inventory("Stun Rifle Cells", 1):
 		return "STUN SIDEARM EMPTY — FIND A CELL CRATE."
 	attack_cooldown = 0.22
+	_request_attack_pose("sidearm")
 	var target := _find_hostile(26.0, 0.9, 1.35)
 	if is_instance_valid(target):
 		world_root.call("damage_hostile", target, 26.0)
