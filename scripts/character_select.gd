@@ -14,6 +14,7 @@ func _ready() -> void:
 func _choose(character: String) -> void:
 	chosen_character = character
 	GameState.selected_character = character
+	GameState.save_game()
 	_update_status()
 
 func _update_status() -> void:
@@ -21,6 +22,7 @@ func _update_status() -> void:
 
 func _start() -> void:
 	GameState.selected_character = chosen_character
+	GameState.save_game()
 	get_tree().change_scene_to_file("res://scenes/world_select.tscn")
 
 func _back() -> void:
