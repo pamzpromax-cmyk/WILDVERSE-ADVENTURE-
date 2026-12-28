@@ -28,19 +28,21 @@ Source and licence: https://literock-studios.itch.io/warhorse-lite
 
 This ZIP has not been imported into the project in this branch. When it is imported, keep the creator's licence notice/provenance in the asset register, extract only the permitted runtime GLB and required resource files, add a rider attachment to the saddle socket, and test the rig/animations in Godot 4.3. The current horse model remains a functional placeholder until that work is completed.
 
-### Transport and vehicle asset candidates checked
+### Verified vehicle and building candidates (not yet imported)
 
-The following CC0 candidates are appropriate for later mobile GLB import after download, file-size/LOD inspection and in-engine testing:
+The source pages below identify CC0 1.0 glTF/GLB models and publish their LOD triangle counts. They are technically promising candidates, not models already in the repository. Their source pages and LOD data were rechecked on 28 December 2026.
 
-- Tevy rowing boat: https://tevy.dev/models/rowboat/ — CC0 model with multiple LOD levels.
-- Tevy speedboat: https://tevy.dev/models/speedboat/ — CC0 model with LOD levels.
-- Tevy light helicopter: https://tevy.dev/models/helicopter/ — CC0 model with reduced LODs.
-- Tevy crew-cab pickup: https://tevy.dev/models/crew-cab-pickup/ — CC0 model with lower LODs.
-- Tevy family estate and performance car catalogues are also candidates, subject to choosing the mobile LOD rather than the high-detail source mesh.
+- **Boats:** [Tevy Rowing Boat](https://tevy.dev/models/rowboat/) (5,344 / 2,064 / 722 triangles, LOD0/1/2) and [Tevy Speedboat](https://tevy.dev/models/speedboat/) (15,785 / 7,941 / 3,261).
+- **Aircraft:** [Tevy Light Aircraft](https://tevy.dev/models/light-aircraft/) (40,064 / 15,942 / 4,450), a four-seat high-wing aircraft with moving control surfaces and propeller; and [Tevy Light Helicopter](https://tevy.dev/models/light-helicopter/) (71,420 / 21,926 / 3,912). The light aircraft is a possible replacement for the current procedural gyroplane, subject to a handling and seat-layout review.
+- **Vehicles:** [Crew-Cab Pickup](https://tevy.dev/models/pickup-truck/) (43,964 / 11,702 / 3,903), [Classic Coupe](https://tevy.dev/models/classic-coupe/) (56,130 / 15,051 / 5,153), [Muscle Car](https://tevy.dev/models/muscle-car/) (54,908 / 14,135 / 4,939), [Family Estate Car](https://tevy.dev/models/estate-car/) (44,776 / 10,330 / 3,560), [SUV](https://tevy.dev/models/suv/) (44,605 / 10,902 / 3,581), and [Supercar](https://tevy.dev/models/supercar/) (159,952 / 44,632 / 5,432).
+- **Houses:** [Adobe House](https://tevy.dev/models/adobe-house/) (16,215 / 6,543 / 1,985) and [Two-Storey Wooden House](https://tevy.dev/models/village-house/) (10,098 / 5,500 / 1,600).
 
-No Tevy GLB files are included in this branch yet. These are researched candidates, not claims of completed import. Each purchased/free asset must be checked from its own source licence and tracked in assets/ASSET_REGISTER.csv.
+All listed Tevy models are marked CC0 1.0 on their source pages. The horse candidate is different: [Warhorse Lite](https://literock-studios.itch.io/warhorse-lite) is free for commercial use with no royalties, but the asset itself may not be re-uploaded or resold. The horse package is a 23 MB ZIP with a rigged 9,938-triangle model, 2K PBR textures, four clips, a saddle socket and stirrup bones.
 
-Godot can automatically generate and use mesh LOD for imported 3D scenes, including glTF, but generated LODs should be inspected—especially on skinned meshes. For Android, select reduced LODs, check texture memory, collision complexity and draw calls, and compare both close-up and normal gameplay-distance views.
+No model binary from these sources has been imported into this branch. The previous asset register contained a duplicate header and incorrect helicopter/pickup slugs; those records are corrected in this update. Keep each candidate marked as not imported and not Android-tested until its binary is actually added, opened in Godot 4.3, inspected and played on a target phone.
+
+For low-memory Android targets, start integration tests with LOD1 for near-range vehicles/buildings and LOD2 for distant instances. For the horse and any skinned model, test animation deformation and rider/socket alignment before accepting LODs. Build simple collision shapes separately from the detailed visible mesh. Confirm texture memory, draw calls, frame-time and device thermals before populating the full world. These published LOD counts are not proof of in-game performance.
+
 
 ## West Gunfighter reference
 
