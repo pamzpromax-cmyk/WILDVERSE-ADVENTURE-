@@ -8,6 +8,7 @@ var player: CharacterBody3D
 var message_label: Label
 var wallet_label: Label
 var propellers: Array[Node3D] = []
+var sun_light: DirectionalLight3D
 
 func _ready() -> void:
 	rng.randomize()
@@ -35,6 +36,15 @@ func _process(delta: float) -> void:
 	for propeller in propellers:
 		if is_instance_valid(propeller):
 			propeller.rotate_z(18.0 * delta)
+	if sun_light:
+		sun_light.rotate_x(delta * 0.00018)
+	var wind_time := Time.get_ticks_msec() * 0.001
+	for leaf in get_tree().get_nodes_in_group("wind_canopy"):
+		if is_instance_valid(leaf):
+			leaf.rotation.z = sin(wind_time * 0.8 + leaf.global_position.x * 0.04) * 0.025
+	for wing in get_tree().get_nodes_in_group("bird_wings"):
+		if is_instance_valid(wing):
+			wing.rotation.z = sin(wind_time * 9.0 + wing.global_position.x) * 0.55
 
 func _material(key: String, color: Color, roughness := 0.88, metallic := 0.0) -> StandardMaterial3D:
 	if materials.has(key):
@@ -87,6 +97,8 @@ func _add_mesh(parent: Node3D, node_name: String, mesh: Mesh, mat: Material, pos
 	return instance
 
 func _terrain_height(x: float, z: float) -> float:
+	if abs(x - 38.0) < 9.0:
+		return -1.65 + sin(z * 0.07) * 0.12
 	return sin(x * 0.026) * 1.25 + cos(z * 0.031) * 1.1 + sin((x + z) * 0.018) * 0.7
 
 func _build_sky() -> void:
@@ -107,12 +119,12 @@ func _build_sky() -> void:
 	world_env.environment = environment
 	add_child(world_env)
 
-	var sun := DirectionalLight3D.new()
-	sun.name = "MovingSun"
-	sun.rotation_degrees = Vector3(-48, -28, 0)
-	sun.light_energy = 1.35
-	sun.shadow_enabled = true
-	add_child(sun)
+	sun_light = DirectionalLight3D.new()
+	sun_light.name = "MovingSun"
+	sun_light.rotation_degrees = Vector3(-48, -28, 0)
+	sun_light.light_energy = 1.35
+	sun_light.shadow_enabled = true
+	add_child(sun_light)
 
 func _build_terrain() -> void:
 	var surface := SurfaceTool.new()
@@ -169,7 +181,7 @@ void fragment() {
 	river.name = "FlowingRiver"
 	river.mesh = river_mesh
 	river.material_override = water_mat
-	river.position = Vector3(38, 0.42, -8)
+	river.position = Vector3(38, -1.24, -8)
 	add_child(river)
 
 	var falls_mesh := QuadMesh.new()
@@ -195,9 +207,9 @@ func _build_paths_and_bridge() -> void:
 
 	var deck_mat := _material("bridge_wood", Color(0.35, 0.22, 0.12))
 	for i in range(12):
-		_add_mesh(self, "BridgePlank", _box_mesh(Vector3(3.2, 0.18, 1.0)), deck_mat, Vector3(38, 1.0, -15 + i * 1.4))
+		_add_mesh(self, "BridgePlank", _box_mesh(Vector3(1.0, 0.18, 3.2)), deck_mat, Vector3(30.3 + i * 1.4, 0.0, -8))
 	for side in [-1.0, 1.0]:
-		_add_mesh(self, "BridgeRail", _box_mesh(Vector3(0.18, 1.0, 17)), deck_mat, Vector3(38 + side * 1.65, 1.55, -7.5))
+		_add_mesh(self, "BridgeRail", _box_mesh(Vector3(17, 1.0, 0.18)), deck_mat, Vector3(38, 0.55, -8 + side * 1.65))
 
 func _add_path(a: Vector3, b: Vector3, width: float, mat: Material) -> void:
 	var start := Vector3(a.x, _terrain_height(a.x, a.z) + 0.08, a.z)
@@ -250,9 +262,12 @@ func _add_tree(pos: Vector3, size: float) -> void:
 		_material("leaves_mid", Color(0.13, 0.34, 0.13)),
 		_material("leaves_light", Color(0.22, 0.42, 0.17))
 	]
-	_add_mesh(tree, "CanopyMain", _sphere_mesh(), leaf_colors[1], Vector3(0, 5.7 * size, 0), Vector3(2.3, 2.2, 2.0) * size)
-	_add_mesh(tree, "CanopyLeft", _sphere_mesh(), leaf_colors[0], Vector3(-1.0 * size, 5.0 * size, 0.2), Vector3(1.35, 1.45, 1.35) * size)
-	_add_mesh(tree, "CanopyRight", _sphere_mesh(), leaf_colors[2], Vector3(0.95 * size, 5.05 * size, -0.15), Vector3(1.4, 1.5, 1.4) * size)
+	var canopy_main := _add_mesh(tree, "CanopyMain", _sphere_mesh(), leaf_colors[1], Vector3(0, 5.7 * size, 0), Vector3(2.3, 2.2, 2.0) * size)
+	var canopy_left := _add_mesh(tree, "CanopyLeft", _sphere_mesh(), leaf_colors[0], Vector3(-1.0 * size, 5.0 * size, 0.2), Vector3(1.35, 1.45, 1.35) * size)
+	var canopy_right := _add_mesh(tree, "CanopyRight", _sphere_mesh(), leaf_colors[2], Vector3(0.95 * size, 5.05 * size, -0.15), Vector3(1.4, 1.5, 1.4) * size)
+	canopy_main.add_to_group("wind_canopy")
+	canopy_left.add_to_group("wind_canopy")
+	canopy_right.add_to_group("wind_canopy")
 
 func _build_grass() -> void:
 	var blade := QuadMesh.new()
@@ -402,6 +417,7 @@ func _build_plane(pos: Vector3) -> void:
 	rotor.position = Vector3(0, 1.2, 3.8)
 	rotor.set_script(load("res://scripts/propeller_spin.gd"))
 	plane.add_child(rotor)
+	propellers.append(rotor)
 	_add_mesh(rotor, "PropellerBladeA", _box_mesh(Vector3(0.22, 3.5, 0.25)), _material("propeller", Color(0.08, 0.09, 0.1)), Vector3.ZERO)
 	_add_mesh(rotor, "PropellerBladeB", _box_mesh(Vector3(3.5, 0.22, 0.25)), _material("propeller", Color(0.08, 0.09, 0.1)), Vector3.ZERO)
 
@@ -421,6 +437,11 @@ func _build_animals() -> void:
 	_add_lion(Vector3(122, _terrain_height(122, -76), -76))
 	_add_bird(Vector3(-42, _terrain_height(-42, 18) + 4.0, 18))
 	_add_bird(Vector3(25, _terrain_height(25, -20) + 6.0, -20))
+	_add_buffalo(Vector3(100, _terrain_height(100, -88), -88))
+	_add_hippo(Vector3(48, -1.0, 42))
+	_add_crocodile(Vector3(45, -1.0, -24))
+	_add_monkey(Vector3(-55, _terrain_height(-55, 52), 52))
+	_add_arctic_fox(Vector3(-35, _terrain_height(-35, -120), -120))
 
 func _new_animal(name: String, pos: Vector3) -> Node3D:
 	var animal := Node3D.new()
@@ -487,6 +508,62 @@ func _add_lion(pos: Vector3) -> void:
 		for z in [-1.0, 1.0]:
 			_add_mesh(visual, "Leg", _cylinder_mesh(0.15, 0.2, 1.0), tan, Vector3(x, 0.5, z))
 
+
+func _add_buffalo(pos: Vector3) -> void:
+	var visual := _new_animal("AfricanBuffalo", pos)
+	var coat := _material("buffalo_coat", Color(0.19, 0.16, 0.12))
+	var horn := _material("buffalo_horn", Color(0.67, 0.61, 0.48))
+	_add_mesh(visual, "Body", _sphere_mesh(), coat, Vector3(0, 1.35, 0), Vector3(1.25, 1.0, 1.7))
+	_add_mesh(visual, "Head", _sphere_mesh(), coat, Vector3(0, 2.05, 1.35), Vector3(0.65, 0.72, 0.72))
+	for side in [-1.0, 1.0]:
+		_add_mesh(visual, "Horn", _cylinder_mesh(0.05, 0.2, 0.9), horn, Vector3(side * 0.62, 2.55, 1.2), Vector3.ONE, Vector3(0, 0, side * -0.65))
+		_add_mesh(visual, "Leg", _cylinder_mesh(0.15, 0.2, 1.1), coat, Vector3(side * 0.78, 0.55, 1.0))
+		_add_mesh(visual, "Leg", _cylinder_mesh(0.15, 0.2, 1.1), coat, Vector3(side * 0.78, 0.55, -1.0))
+
+func _add_hippo(pos: Vector3) -> void:
+	var visual := _new_animal("RiverHippo", pos)
+	var hide := _material("hippo_hide", Color(0.39, 0.34, 0.36))
+	_add_mesh(visual, "Body", _sphere_mesh(), hide, Vector3(0, 1.0, 0), Vector3(1.35, 0.9, 1.7))
+	_add_mesh(visual, "Head", _sphere_mesh(), hide, Vector3(0, 1.25, 1.35), Vector3(0.95, 0.75, 0.85))
+	_add_mesh(visual, "Snout", _sphere_mesh(), hide, Vector3(0, 0.95, 2.0), Vector3(0.72, 0.45, 0.5))
+	for side in [-1.0, 1.0]:
+		for z in [-1.0, 1.0]:
+			_add_mesh(visual, "Leg", _cylinder_mesh(0.25, 0.3, 0.72), hide, Vector3(side * 0.85, 0.36, z))
+
+func _add_crocodile(pos: Vector3) -> void:
+	var visual := _new_animal("RiverCrocodile", pos)
+	var scales := _material("crocodile_scales", Color(0.18, 0.27, 0.16))
+	_add_mesh(visual, "Body", _sphere_mesh(), scales, Vector3(0, 0.55, 0), Vector3(0.68, 0.48, 2.1))
+	_add_mesh(visual, "Head", _sphere_mesh(), scales, Vector3(0, 0.55, 1.9), Vector3(0.58, 0.38, 0.88))
+	_add_mesh(visual, "Tail", _cylinder_mesh(0.04, 0.36, 2.2), scales, Vector3(0, 0.48, -2.0), Vector3.ONE, Vector3(PI * 0.5, 0, 0))
+	for side in [-1.0, 1.0]:
+		for z in [-1.1, 1.1]:
+			_add_mesh(visual, "Leg", _cylinder_mesh(0.1, 0.15, 0.48), scales, Vector3(side * 0.58, 0.28, z), Vector3.ONE, Vector3(0, 0, side * 0.45))
+
+func _add_monkey(pos: Vector3) -> void:
+	var visual := _new_animal("ForestMonkey", pos)
+	var fur := _material("monkey_fur", Color(0.36, 0.22, 0.13))
+	var face := _material("monkey_face", Color(0.57, 0.37, 0.25))
+	_add_mesh(visual, "Body", _sphere_mesh(), fur, Vector3(0, 1.15, 0), Vector3(0.65, 0.82, 0.55))
+	_add_mesh(visual, "Head", _sphere_mesh(), fur, Vector3(0, 2.0, 0.15), Vector3(0.54, 0.55, 0.5))
+	_add_mesh(visual, "Face", _sphere_mesh(), face, Vector3(0, 1.95, 0.58), Vector3(0.36, 0.34, 0.12))
+	_add_mesh(visual, "Tail", _cylinder_mesh(0.08, 0.1, 1.7), fur, Vector3(0, 1.0, -0.8), Vector3.ONE, Vector3(0.55, 0, 0))
+	for side in [-1.0, 1.0]:
+		_add_mesh(visual, "Arm", _capsule_mesh(0.12, 0.75), fur, Vector3(side * 0.62, 1.15, 0.05), Vector3.ONE, Vector3(0, 0, side * 0.45))
+		_add_mesh(visual, "Leg", _capsule_mesh(0.14, 0.75), fur, Vector3(side * 0.3, 0.45, 0))
+
+func _add_arctic_fox(pos: Vector3) -> void:
+	var visual := _new_animal("ArcticFox", pos)
+	var fur := _material("arctic_fox_fur", Color(0.91, 0.94, 0.96))
+	var dark := _material("arctic_fox_ear", Color(0.35, 0.39, 0.42))
+	_add_mesh(visual, "Body", _sphere_mesh(), fur, Vector3(0, 0.75, 0), Vector3(0.62, 0.48, 1.05))
+	_add_mesh(visual, "Head", _sphere_mesh(), fur, Vector3(0, 1.18, 0.85), Vector3(0.45, 0.42, 0.5))
+	_add_mesh(visual, "Nose", _sphere_mesh(), dark, Vector3(0, 1.08, 1.3), Vector3(0.1, 0.1, 0.12))
+	for side in [-1.0, 1.0]:
+		_add_mesh(visual, "Ear", _cylinder_mesh(0.02, 0.16, 0.42), dark, Vector3(side * 0.28, 1.65, 0.78))
+		_add_mesh(visual, "Leg", _cylinder_mesh(0.1, 0.13, 0.58), fur, Vector3(side * 0.38, 0.32, 0.55))
+		_add_mesh(visual, "Leg", _cylinder_mesh(0.1, 0.13, 0.58), fur, Vector3(side * 0.38, 0.32, -0.55))
+
 func _add_bird(pos: Vector3) -> void:
 	var bird := Node3D.new()
 	bird.name = "ForestBird"
@@ -494,8 +571,10 @@ func _add_bird(pos: Vector3) -> void:
 	add_child(bird)
 	var plumage := _material("bird_plumage", Color(0.17, 0.36, 0.29))
 	_add_mesh(bird, "Body", _sphere_mesh(), plumage, Vector3.ZERO, Vector3(0.38, 0.3, 0.62))
-	_add_mesh(bird, "WingLeft", _sphere_mesh(), _material("bird_wing", Color(0.11, 0.22, 0.18)), Vector3(-0.42, 0.05, 0), Vector3(0.55, 0.09, 0.32))
-	_add_mesh(bird, "WingRight", _sphere_mesh(), _material("bird_wing", Color(0.11, 0.22, 0.18)), Vector3(0.42, 0.05, 0), Vector3(0.55, 0.09, 0.32))
+	var wing_left := _add_mesh(bird, "WingLeft", _sphere_mesh(), _material("bird_wing", Color(0.11, 0.22, 0.18)), Vector3(-0.42, 0.05, 0), Vector3(0.55, 0.09, 0.32))
+	var wing_right := _add_mesh(bird, "WingRight", _sphere_mesh(), _material("bird_wing", Color(0.11, 0.22, 0.18)), Vector3(0.42, 0.05, 0), Vector3(0.55, 0.09, 0.32))
+	wing_left.add_to_group("bird_wings")
+	wing_right.add_to_group("bird_wings")
 	_add_mesh(bird, "Beak", _cylinder_mesh(0.02, 0.12, 0.3), _material("beak", Color(0.9, 0.58, 0.1)), Vector3(0, -0.02, 0.6), Vector3.ONE, Vector3(PI * 0.5, 0, 0))
 
 func _build_friendly_characters() -> void:
@@ -557,11 +636,16 @@ func _build_player() -> void:
 	var visual := Node3D.new()
 	visual.name = "PlayerVisual"
 	player.add_child(visual)
-	_add_mesh(visual, "ExplorerTorso", _capsule_mesh(0.42, 1.05), _material("player_outfit", Color(0.88, 0.42, 0.12)), Vector3(0, 1.28, 0))
+	var player_outfit := Color(0.88, 0.42, 0.12)
+	if GameState.selected_character == "Tracker":
+		player_outfit = Color(0.08, 0.42, 0.45)
+	elif GameState.selected_character == "Scout":
+		player_outfit = Color(0.37, 0.2, 0.58)
+	_add_mesh(visual, "ExplorerTorso", _capsule_mesh(0.42, 1.05), _material("player_outfit_" + GameState.selected_character, player_outfit), Vector3(0, 1.28, 0))
 	_add_mesh(visual, "ExplorerHead", _sphere_mesh(), _material("player_skin", Color(0.48, 0.29, 0.2)), Vector3(0, 2.25, 0), Vector3(0.38, 0.45, 0.36))
 	_add_mesh(visual, "ExplorerCap", _sphere_mesh(), _material("player_cap", Color(0.18, 0.23, 0.16)), Vector3(0, 2.5, 0), Vector3(0.42, 0.18, 0.4))
 	for side in [-1.0, 1.0]:
-		_add_mesh(visual, "ExplorerArm", _capsule_mesh(0.14, 0.78), _material("player_outfit", Color(0.88, 0.42, 0.12)), Vector3(side * 0.55, 1.35, 0))
+		_add_mesh(visual, "ExplorerArm", _capsule_mesh(0.14, 0.78), _material("player_outfit_" + GameState.selected_character, player_outfit), Vector3(side * 0.55, 1.35, 0))
 		_add_mesh(visual, "ExplorerLeg", _capsule_mesh(0.17, 0.78), _material("player_trousers", Color(0.12, 0.17, 0.19)), Vector3(side * 0.23, 0.48, 0))
 	var camera := Camera3D.new()
 	camera.name = "FollowCamera"
@@ -630,10 +714,10 @@ func _build_hud() -> void:
 	pad.add_theme_constant_override("v_separation", 5)
 	root.add_child(pad)
 	_add_blank_control(pad)
-	_add_move_button(pad, "▲", Vector2(0, -1))
+	_add_move_button(pad, "▲", Vector2(0, 1))
 	_add_blank_control(pad)
 	_add_move_button(pad, "◀", Vector2(-1, 0))
-	_add_move_button(pad, "▼", Vector2(0, 1))
+	_add_move_button(pad, "▼", Vector2(0, -1))
 	_add_move_button(pad, "▶", Vector2(1, 0))
 
 	var actions := VBoxContainer.new()
