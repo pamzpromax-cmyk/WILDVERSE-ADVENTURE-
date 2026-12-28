@@ -7,6 +7,7 @@ func _ready() -> void:
 	$Page/Content/Cards/ChooseRanger.pressed.connect(func(): _choose("Ranger"))
 	$Page/Content/Cards/ChooseTracker.pressed.connect(func(): _choose("Tracker"))
 	$Page/Content/Cards/ChooseScout.pressed.connect(func(): _choose("Scout"))
+	$Page/Content/Cards/ChooseAmuzah.pressed.connect(func(): _choose("Amuzah Promax"))
 	$Page/Content/StartButton.pressed.connect(_start)
 	$Page/Content/BackButton.pressed.connect(_back)
 	_update_status()
@@ -18,7 +19,10 @@ func _choose(character: String) -> void:
 	_update_status()
 
 func _update_status() -> void:
-	$Page/Content/Status.text = "SELECTED EXPLORER: " + chosen_character.to_upper()
+	if chosen_character == "Amuzah Promax":
+		$Page/Content/Status.text = "SELECTED EXPLORER: AMUZAH PROMAX — CREATOR & FIELD LEADER"
+	else:
+		$Page/Content/Status.text = "SELECTED EXPLORER: " + chosen_character.to_upper()
 
 func _start() -> void:
 	GameState.selected_character = chosen_character
