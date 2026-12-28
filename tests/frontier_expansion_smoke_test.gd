@@ -26,6 +26,27 @@ func _run_frontier_test() -> void:
 	await physics_frame
 	await process_frame
 
+	# Pause and resume must remain functional with the dynamically-built mobile HUD.
+	var pause_overlay := world.find_child("PauseOverlay", true, false) as Control
+	if pause_overlay == null:
+		_fail("pause overlay was not created")
+		return
+	var pause_router := world.get_node_or_null("PauseInputRouter")
+	if pause_router == null:
+		_fail("keyboard and Android back input router is missing")
+		return
+	var back_event := InputEventAction.new()
+	back_event.action = "ui_cancel"
+	back_event.pressed = true
+	pause_router.call("_input", back_event)
+	if not paused or not pause_overlay.visible:
+		_fail("back action did not pause the world and show the overlay")
+		return
+	pause_router.call("_input", back_event)
+	if paused or pause_overlay.visible:
+		_fail("back action did not resume the paused world")
+		return
+
 	# The player should now have four transport classes, each with an active controller.
 	var required_transports := {
 		"TrailJeep": "jeep",

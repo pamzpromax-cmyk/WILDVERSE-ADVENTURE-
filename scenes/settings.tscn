@@ -67,9 +67,35 @@ selected = 1
 popup/item_0/text = "MUTED"
 popup/item_1/text = "ON"
 
+[node name="VolumeLabel" type="Label" parent="Page/Content"]
+layout_mode = 2
+text = "MASTER VOLUME"
+horizontal_alignment = 1
+
+[node name="VolumeSlider" type="HSlider" parent="Page/Content"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+min_value = 0.0
+max_value = 100.0
+step = 1.0
+value = 80.0
+
+[node name="ControlSizeLabel" type="Label" parent="Page/Content"]
+layout_mode = 2
+text = "MOBILE BUTTON SIZE"
+horizontal_alignment = 1
+
+[node name="ControlSizeSlider" type="HSlider" parent="Page/Content"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+min_value = 80.0
+max_value = 140.0
+step = 5.0
+value = 100.0
+
 [node name="Note" type="Label" parent="Page/Content"]
 layout_mode = 2
-text = "Graphics and audio settings are visual placeholders for now."
+text = "Changes save automatically and apply in the game."
 horizontal_alignment = 1
 autowrap_mode = 2
 

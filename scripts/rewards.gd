@@ -6,6 +6,8 @@ func _ready() -> void:
 	$Page/Content/NaturalistReward/Row/ClaimButton.pressed.connect(func(): _claim("wildlife_observer", 3, 50))
 	$Page/Content/ExplorerReward/Row/ClaimButton.pressed.connect(func(): _claim("field_expert", 5, 100))
 	$Page/Content/BackButton.pressed.connect(_go_back)
+	$Page/Content/DailyButton.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/daily_rewards.tscn"))
+	$Page/Content/ProfileButton.pressed.connect(_open_profile)
 	_refresh()
 
 func _claim(reward_id: String, required_discoveries: int, payout: int) -> void:
@@ -44,3 +46,7 @@ func _refresh_badges() -> void:
 
 func _go_back() -> void:
 	get_tree().change_scene_to_file(GameState.return_scene_path)
+
+func _open_profile() -> void:
+	GameState.secondary_return_scene_path = "res://scenes/rewards.tscn"
+	get_tree().change_scene_to_file("res://scenes/profile.tscn")
