@@ -30,8 +30,8 @@ const PREMIUM_ITEMS := [
 @onready var premium_list: VBoxContainer = $Page/Content/PremiumScroll/PremiumList
 
 func _ready() -> void:
-	$Page/Content/BackButton.pressed.connect(_go_back)
-	_build_credit_items()
+	UINavigation.add_back_arrow(self)
+	$Page/Content/BackButton.pressed.connect(_go_back)	_build_credit_items()
 	_build_premium_items()
 	_refresh_wallet()
 
