@@ -15,13 +15,20 @@ jobs:
     steps:
       - name: Check out project
         uses: actions/checkout@v4
+      - name: Set up Node.js for GLB compatibility conversion
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Fetch pinned CC0 3D models for offline build and tests
         shell: bash
         run: |
           set -euo pipefail
           apt-get update
-          apt-get install -y --no-install-recommends curl ca-certificates nodejs npm
+          apt-get install -y --no-install-recommends curl ca-certificates
           npm install --global @gltf-transform/cli
+          node --version
+          npm --version
           gltf-transform --version
           chmod +x scripts/fetch_mobile_assets.sh
           scripts/fetch_mobile_assets.sh
