@@ -454,7 +454,7 @@ func _build_jeep(pos: Vector3) -> void:
 	for x in [-1.8, 1.8]:
 		for z in [-2.0, 2.0]:
 			_add_mesh(vehicle, "Tyre", _cylinder_mesh(0.75, 0.75, 0.42), rubber, Vector3(x, 0.72, z), Vector3.ONE, Vector3(0, 0, PI * 0.5))
-	_add_label("JEEP", Vector3(0, 3.9, 0), Color(1, 0.9, 0.7))
+	_add_label("JEEP", pos + Vector3(0, 3.9, 0), Color(1, 0.9, 0.7))
 
 func _build_plane(pos: Vector3) -> void:
 	var plane := Node3D.new()
