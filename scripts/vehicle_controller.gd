@@ -10,6 +10,7 @@ extends CharacterBody3D
 var throttle_input := 0.0
 var steering_input := 0.0
 var current_speed := 0.0
+var is_occupied := false
 var tyre_nodes: Array[MeshInstance3D] = []
 
 func _ready() -> void:
@@ -21,11 +22,20 @@ func refresh_components() -> void:
 		if str(node.name).begins_with("Tyre"):
 			tyre_nodes.append(node as MeshInstance3D)
 
+func set_occupied(active: bool) -> void:
+	is_occupied = active
+	if not active:
+		throttle_input = 0.0
+		steering_input = 0.0
+		current_speed = 0.0
+
 func set_drive_input(throttle: float, steering: float) -> void:
 	throttle_input = clampf(throttle, -1.0, 1.0)
 	steering_input = clampf(steering, -1.0, 1.0)
 
 func _physics_process(delta: float) -> void:
+	if not is_occupied:
+		return
 	var keyboard_throttle := 0.0
 	var keyboard_steering := 0.0
 	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
