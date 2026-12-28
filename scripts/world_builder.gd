@@ -1056,11 +1056,29 @@ func _build_player() -> void:
 	if GameState.selected_character == "Amuzah Promax":
 		var field_gear := _material("amuzah_field_gear", Color(0.10, 0.16, 0.13), 0.78)
 		var gold_trim := _material("amuzah_gold_trim", Color(0.78, 0.57, 0.20), 0.48, 0.18)
-		_add_mesh(visual, "SignatureExpeditionVest", _box_mesh(Vector3(0.62, 0.82, 0.16)), _material("amuzah_vest", Color(0.16, 0.32, 0.25), 0.72), Vector3(0, 1.42, -0.30))
+		var vest_material := _material("amuzah_vest", Color(0.16, 0.32, 0.25), 0.72)
+		var leather := _material("amuzah_dark_leather", Color(0.075, 0.095, 0.075), 0.9)
+		var canvas := _material("amuzah_canvas_panels", Color(0.25, 0.34, 0.25), 0.86)
+		_add_mesh(visual, "SignatureExpeditionVest", _box_mesh(Vector3(0.62, 0.82, 0.16)), vest_material, Vector3(0, 1.42, -0.30))
+		# Gold-edged shoulder straps and front utility pockets give the hero a readable explorer silhouette.
+		for side in [-1.0, 1.0]:
+			_add_mesh(visual, "VestShoulderStrap", _box_mesh(Vector3(0.13, 0.48, 0.19)), leather, Vector3(side * 0.20, 1.69, -0.31), Vector3.ONE, Vector3(0, 0, side * -0.12))
+			_add_mesh(visual, "VestPocket", _box_mesh(Vector3(0.19, 0.20, 0.07)), canvas, Vector3(side * 0.19, 1.27, -0.397))
+			_add_mesh(visual, "PocketFlap", _box_mesh(Vector3(0.20, 0.055, 0.025)), gold_trim, Vector3(side * 0.19, 1.385, -0.414))
+		_add_mesh(visual, "VestZipper", _box_mesh(Vector3(0.018, 0.58, 0.018)), gold_trim, Vector3(0, 1.43, -0.397))
 		_add_mesh(visual, "FieldRadio", _box_mesh(Vector3(0.16, 0.28, 0.12)), field_gear, Vector3(0.38, 1.55, -0.24))
+		_add_mesh(visual, "RadioAntenna", _cylinder_mesh(0.012, 0.012, 0.22), leather, Vector3(0.41, 1.79, -0.24))
 		_add_mesh(visual, "ChestEmblem", _cylinder_mesh(0.12, 0.12, 0.045), gold_trim, Vector3(-0.22, 1.58, -0.395), Vector3.ONE, Vector3(PI * 0.5, 0, 0))
 		_add_mesh(visual, "ExpeditionBackpack", _box_mesh(Vector3(0.52, 0.66, 0.28)), field_gear, Vector3(0, 1.48, 0.38))
+		_add_mesh(visual, "BackpackTopRoll", _cylinder_mesh(0.12, 0.12, 0.48), canvas, Vector3(0, 1.83, 0.43), Vector3.ONE, Vector3(0, 0, PI * 0.5))
 		_add_mesh(visual, "UtilityBelt", _box_mesh(Vector3(0.74, 0.12, 0.46)), gold_trim, Vector3(0, 0.92, 0))
+		_add_mesh(visual, "BeltBuckle", _box_mesh(Vector3(0.13, 0.09, 0.035)), leather, Vector3(0, 0.93, -0.245))
+		_add_mesh(visual, "LeftUtilityPouch", _box_mesh(Vector3(0.16, 0.20, 0.14)), leather, Vector3(-0.39, 0.91, 0))
+		_add_mesh(visual, "RightUtilityPouch", _box_mesh(Vector3(0.16, 0.20, 0.14)), leather, Vector3(0.39, 0.91, 0))
+		_add_mesh(visual, "NeckScarf", _cylinder_mesh(0.16, 0.16, 0.12), canvas, Vector3(0, 1.91, 0))
+		for side in [-1.0, 1.0]:
+			_add_mesh(visual, "ExplorerBoot", _box_mesh(Vector3(0.28, 0.18, 0.43)), leather, Vector3(side * 0.23, 0.12, -0.06))
+			_add_mesh(visual, "BootSole", _box_mesh(Vector3(0.29, 0.055, 0.44)), gold_trim, Vector3(side * 0.23, 0.045, -0.06))
 	var name_tag := Label3D.new()
 	name_tag.name = "PlayerNameTag"
 	name_tag.text = GameState.selected_character.to_upper()
