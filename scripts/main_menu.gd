@@ -1,0 +1,20 @@
+extends Control
+
+func _ready() -> void:
+	$Content/PlayButton.pressed.connect(_on_play_pressed)
+	$Content/ContinueButton.pressed.connect(_on_play_pressed)
+	$Content/CharactersButton.pressed.connect(_on_characters_pressed)
+	$Content/SettingsButton.pressed.connect(_on_settings_pressed)
+	$Content/ExitButton.pressed.connect(_on_exit_pressed)
+
+func _on_play_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/world_select.tscn")
+
+func _on_characters_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/character_select.tscn")
+
+func _on_settings_pressed() -> void:
+	get_tree().change_scene_to_file("res://scenes/settings.tscn")
+
+func _on_exit_pressed() -> void:
+	get_tree().quit()
