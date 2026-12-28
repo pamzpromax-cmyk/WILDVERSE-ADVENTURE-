@@ -100,6 +100,8 @@ func _physics_process(delta: float) -> void:
 				velocity.y = move_toward(velocity.y, 0.0, delta * 1.6)
 				if is_on_floor():
 					velocity.y = -0.18
+				else:
+					velocity.y -= gravity * delta * 0.25
 			move_and_slide()
 			var pitch_target := -vertical_input * 0.22
 			rotation.x = lerpf(rotation.x, pitch_target, 1.0 - exp(-delta * 2.8))
