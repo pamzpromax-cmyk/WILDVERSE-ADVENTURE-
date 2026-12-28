@@ -21,7 +21,24 @@ download_model() {
     rm -f "$destination"
     exit 1
   fi
-  echo "Verified $filename ($(stat -c%s "$destination") bytes)"
+
+  # Godot 4.3 cannot import EXT_meshopt_compression or KHR_mesh_quantization.
+  # Decode the meshopt streams, then convert quantized attributes back to
+  # standard float attributes while preserving meshes, transforms and textures.
+  local unpacked="$destination.unpacked.glb"
+  local standard="$destination.godot.glb"
+  gltf-transform copy "$destination" "$unpacked"
+  gltf-transform dequantize "$unpacked" "$standard"
+  local converted_magic
+  converted_magic="$(head -c 4 "$standard" || true)"
+  if [[ "$converted_magic" != "glTF" ]]; then
+    echo "Godot-compatible conversion failed: $filename" >&2
+    rm -f "$destination" "$unpacked" "$standard"
+    exit 1
+  fi
+  mv "$standard" "$destination"
+  rm -f "$unpacked"
+  echo "Verified standard GLB $filename ($(stat -c%s "$destination") bytes)"
 }
 
 # Animated Quaternius horse GLB, hosted by GraySoft; CC0 1.0.
