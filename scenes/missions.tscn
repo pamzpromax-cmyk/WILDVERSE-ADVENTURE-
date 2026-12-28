@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Theme" path="res://ui/wildverse_theme.tres" id="1_theme"]
-[ext_resource type="Script" path="res://scripts/missions.gd" id="2_script"]
+[ext_resource type="Script" path="res://scripts/mission_rewards.gd" id="2_script"]
 
 [node name="Missions" type="Control"]
 layout_mode = 3
@@ -24,49 +24,87 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 64.0
-offset_top = 42.0
+offset_top = 30.0
 offset_right = -64.0
-offset_bottom = -42.0
+offset_bottom = -30.0
 
 [node name="Content" type="VBoxContainer" parent="Page"]
 layout_mode = 2
 theme = ExtResource("1_theme")
-theme_override_constants/separation = 24
+theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="Page/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.82, 0.48, 1)
-theme_override_font_sizes/font_size = 42
+theme_override_font_sizes/font_size = 40
 text = "MISSION JOURNAL"
+horizontal_alignment = 1
+
+[node name="Wallet" type="Label" parent="Page/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.55, 1)
+theme_override_font_sizes/font_size = 24
+text = "AVAILABLE CREDITS: 0 CR"
 horizontal_alignment = 1
 
 [node name="Description" type="Label" parent="Page/Content"]
 layout_mode = 2
-text = "Your first tasks in the Wildverse"
+text = "Record discoveries to unlock mission rewards. Each mission pays credits once."
 horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="MissionOne" type="PanelContainer" parent="Page/Content"]
 layout_mode = 2
 
-[node name="Text" type="Label" parent="Page/Content/MissionOne"]
+[node name="Body" type="VBoxContainer" parent="Page/Content/MissionOne"]
 layout_mode = 2
-text = "01  THE FIRST FOOTPRINT\nFollow the marked trail and reach the forest lookout."
+
+[node name="Text" type="Label" parent="Page/Content/MissionOne/Body"]
+layout_mode = 2
+text = "01  THE FIRST FOOTPRINT\nRecord at least 1 discovery. Reward: 40 CR."
+
+[node name="ClaimButton" type="Button" parent="Page/Content/MissionOne/Body"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "1 DISCOVERY REQUIRED"
 
 [node name="MissionTwo" type="PanelContainer" parent="Page/Content"]
 layout_mode = 2
 
-[node name="Text" type="Label" parent="Page/Content/MissionTwo"]
+[node name="Body" type="VBoxContainer" parent="Page/Content/MissionTwo"]
 layout_mode = 2
-text = "02  WILDLIFE WATCH\nDiscover and record three different animals."
+
+[node name="Text" type="Label" parent="Page/Content/MissionTwo/Body"]
+layout_mode = 2
+text = "02  WILDLIFE WATCH\nRecord at least 3 discoveries. Reward: 60 CR."
+
+[node name="ClaimButton" type="Button" parent="Page/Content/MissionTwo/Body"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "3 DISCOVERIES REQUIRED"
 
 [node name="MissionThree" type="PanelContainer" parent="Page/Content"]
 layout_mode = 2
 
-[node name="Text" type="Label" parent="Page/Content/MissionThree"]
+[node name="Body" type="VBoxContainer" parent="Page/Content/MissionThree"]
 layout_mode = 2
-text = "03  RIVER RESCUE\nFind the safe crossing near the waterfall."
+
+[node name="Text" type="Label" parent="Page/Content/MissionThree/Body"]
+layout_mode = 2
+text = "03  RIVER RESCUE\nRecord at least 5 discoveries. Reward: 100 CR."
+
+[node name="ClaimButton" type="Button" parent="Page/Content/MissionThree/Body"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "5 DISCOVERIES REQUIRED"
+
+[node name="Message" type="Label" parent="Page/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.86, 0.55, 1)
+text = "Claim each completed mission once."
+horizontal_alignment = 1
 
 [node name="BackButton" type="Button" parent="Page/Content"]
-custom_minimum_size = Vector2(0, 54)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "RETURN TO EXPLORATION"
