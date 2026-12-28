@@ -1097,9 +1097,12 @@ func _interact() -> void:
 			message_label.text = "YOU SHARED A PICNIC WITH MIRA. FRIENDSHIP GROWS."
 		else:
 			message_label.text = "YOU HAD A FRIENDLY CONVERSATION WITH MIRA. BRING A PICNIC BASKET NEXT TIME."
+		var previous_relationship := GameState.get_relationship_progress(npc_id)
 		var total_relationship := GameState.add_relationship_progress(npc_id, relationship_points)
-		if total_relationship >= 5:
+		if previous_relationship < 5 and total_relationship >= 5:
 			message_label.text = "MIRA ACCEPTED A PICNIC DATE. YOU SPENT A PEACEFUL AFTERNOON TOGETHER."
+		elif total_relationship >= 5:
+			message_label.text = "YOU SPENT MORE TIME WITH MIRA IN TOWN."
 		message_label.text += "  RELATIONSHIP: " + str(mini(total_relationship, 10)) + "/10."
 		_update_wallet()
 		return
@@ -1281,12 +1284,13 @@ func _jump() -> void:
 
 func _sprint_start() -> void:
 	if driving_vehicle and is_instance_valid(current_transport):
-		current_transport.call("set_sprint", true)
+		if current_transport.has_method("set_sprint"):
+			current_transport.call("set_sprint", true)
 	elif is_instance_valid(player):
 		player.call("set_sprint", true)
 
 func _sprint_end() -> void:
-	if driving_vehicle and is_instance_valid(current_transport):
+	if driving_vehicle and is_instance_valid(current_transport) and current_transport.has_method("set_sprint"):
 		current_transport.call("set_sprint", false)
 	if is_instance_valid(player):
 		player.call("set_sprint", false)
