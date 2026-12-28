@@ -1075,8 +1075,6 @@ func _add_humanoid(parent: Node3D, character_name: String, pos: Vector3, outfit:
 	var actor := Node3D.new()
 	actor.name = character_name
 	actor.position = pos
-	parent.add_child(actor)
-
 	var model_path := "res://assets/models/casual_walker_lod1.glb"
 	if character_name.contains("Nia") or character_name.contains("Zuri"):
 		model_path = "res://assets/models/hiker_lod1.glb"
@@ -1084,6 +1082,8 @@ func _add_humanoid(parent: Node3D, character_name: String, pos: Vector3, outfit:
 		model_path = "res://assets/models/road_worker_lod1.glb"
 	if not ResourceLoader.exists(model_path):
 		actor.set_script(load("res://scripts/humanoid_animation.gd"))
+	parent.add_child(actor)
+
 	var imported_model := _instance_glb_asset(actor, model_path, "ImportedHumanCharacter")
 	if imported_model:
 		_play_imported_idle(imported_model)
