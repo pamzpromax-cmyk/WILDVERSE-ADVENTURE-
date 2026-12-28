@@ -33,6 +33,7 @@ var touch_control_scale := 1.0
 var daily_reward_last_claim_date := ""
 var daily_reward_streak := 0
 var return_scene_path := "res://scenes/main_menu.tscn"
+var secondary_return_scene_path := ""
 
 const BADGE_CATALOG := [
 	{"id": "first_footprint", "title": "FIRST FOOTPRINT", "description": "Discover your first landmark.", "stat": "discoveries", "target": 1},
