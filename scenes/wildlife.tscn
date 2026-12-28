@@ -52,7 +52,7 @@ theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 12
 
 [node name="Elephant" type="PanelContainer" parent="Page/Content/AnimalGrid"]
-custom_minimum_size = Vector2(420, 78)
+custom_minimum_size = Vector2(420, 58)
 layout_mode = 2
 
 [node name="Text" type="Label" parent="Page/Content/AnimalGrid/Elephant"]
@@ -60,7 +60,7 @@ layout_mode = 2
 text = "AFRICAN ELEPHANT\nForest and savannah giant"
 
 [node name="Giraffe" type="PanelContainer" parent="Page/Content/AnimalGrid"]
-custom_minimum_size = Vector2(420, 78)
+custom_minimum_size = Vector2(420, 58)
 layout_mode = 2
 
 [node name="Text" type="Label" parent="Page/Content/AnimalGrid/Giraffe"]
@@ -68,7 +68,7 @@ layout_mode = 2
 text = "GIRAFFE\nTall browser of the open plains"
 
 [node name="Zebra" type="PanelContainer" parent="Page/Content/AnimalGrid"]
-custom_minimum_size = Vector2(420, 78)
+custom_minimum_size = Vector2(420, 58)
 layout_mode = 2
 
 [node name="Text" type="Label" parent="Page/Content/AnimalGrid/Zebra"]
@@ -76,12 +76,60 @@ layout_mode = 2
 text = "PLAINS ZEBRA\nTravels in close family groups"
 
 [node name="CrownedCrane" type="PanelContainer" parent="Page/Content/AnimalGrid"]
-custom_minimum_size = Vector2(420, 78)
+custom_minimum_size = Vector2(420, 58)
 layout_mode = 2
 
 [node name="Text" type="Label" parent="Page/Content/AnimalGrid/CrownedCrane"]
 layout_mode = 2
-text = "GREY CROWNED CRANE\nA striking wetland bird"
+text = "FOREST BIRD\nSmall winged wildlife of the canopy"
+
+[node name="Lion" type="PanelContainer" parent="Page/Content/AnimalGrid"]
+custom_minimum_size = Vector2(420, 58)
+layout_mode = 2
+
+[node name="Text" type="Label" parent="Page/Content/AnimalGrid/Lion"]
+layout_mode = 2
+text = "SAVANNAH LION\nLarge predator of open grasslands"
+
+[node name="Buffalo" type="PanelContainer" parent="Page/Content/AnimalGrid"]
+custom_minimum_size = Vector2(420, 58)
+layout_mode = 2
+
+[node name="Text" type="Label" parent="Page/Content/AnimalGrid/Buffalo"]
+layout_mode = 2
+text = "AFRICAN BUFFALO\nPowerful grazer of the plains"
+
+[node name="Hippo" type="PanelContainer" parent="Page/Content/AnimalGrid"]
+custom_minimum_size = Vector2(420, 58)
+layout_mode = 2
+
+[node name="Text" type="Label" parent="Page/Content/AnimalGrid/Hippo"]
+layout_mode = 2
+text = "HIPPOPOTAMUS\nRiver and wetland giant"
+
+[node name="Crocodile" type="PanelContainer" parent="Page/Content/AnimalGrid"]
+custom_minimum_size = Vector2(420, 58)
+layout_mode = 2
+
+[node name="Text" type="Label" parent="Page/Content/AnimalGrid/Crocodile"]
+layout_mode = 2
+text = "NILE CROCODILE\nRiverbank reptile"
+
+[node name="Monkey" type="PanelContainer" parent="Page/Content/AnimalGrid"]
+custom_minimum_size = Vector2(420, 58)
+layout_mode = 2
+
+[node name="Text" type="Label" parent="Page/Content/AnimalGrid/Monkey"]
+layout_mode = 2
+text = "FOREST MONKEY\nAgile tree-dwelling primate"
+
+[node name="ArcticFox" type="PanelContainer" parent="Page/Content/AnimalGrid"]
+custom_minimum_size = Vector2(420, 58)
+layout_mode = 2
+
+[node name="Text" type="Label" parent="Page/Content/AnimalGrid/ArcticFox"]
+layout_mode = 2
+text = "ARCTIC FOX\nSnowland survivor"
 
 [node name="Count" type="Label" parent="Page/Content"]
 layout_mode = 2
