@@ -2,7 +2,7 @@ extends Node
 
 const SAVE_PATH := "user://wildverse_save.cfg"
 
-var selected_character := "Ranger"
+var selected_character := "Amuzah Promax"
 var selected_region := "Emerald Canopy"
 var discoveries := 0
 var credits := 0
