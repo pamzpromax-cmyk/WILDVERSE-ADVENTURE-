@@ -2,7 +2,7 @@ extends Control
 
 func _ready() -> void:
 	$Page/Content/ClaimButton.pressed.connect(_claim)
-	$Page/Content/BackButton.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/main_menu.tscn"))
+	$Page/Content/BackButton.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/rewards.tscn"))
 	_refresh()
 
 func _claim() -> void:
