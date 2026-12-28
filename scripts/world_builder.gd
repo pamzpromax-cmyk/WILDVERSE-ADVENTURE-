@@ -1,0 +1,700 @@
+extends Node3D
+
+const WORLD_SIZE := 280.0
+const GRID_STEPS := 64
+var rng := RandomNumberGenerator.new()
+var materials: Dictionary = {}
+var player: CharacterBody3D
+var message_label: Label
+var wallet_label: Label
+var propellers: Array[Node3D] = []
+
+func _ready() -> void:
+	rng.randomize()
+	_build_sky()
+	_build_terrain()
+	_build_river_and_waterfall()
+	_build_paths_and_bridge()
+	_build_mountains()
+	_build_forest()
+	_build_grass()
+	_build_rocks()
+	_build_beehives()
+	_build_city()
+	_build_professor_lab()
+	_build_ice_region()
+	_build_vehicles()
+	_build_animals()
+	_build_friendly_characters()
+	_build_opponents()
+	_build_player()
+	_build_hud()
+	_update_wallet()
+
+func _process(delta: float) -> void:
+	for propeller in propellers:
+		if is_instance_valid(propeller):
+			propeller.rotate_z(18.0 * delta)
+
+func _material(key: String, color: Color, roughness := 0.88, metallic := 0.0) -> StandardMaterial3D:
+	if materials.has(key):
+		return materials[key]
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = roughness
+	mat.metallic = metallic
+	materials[key] = mat
+	return mat
+
+func _sphere_mesh() -> SphereMesh:
+	var mesh := SphereMesh.new()
+	mesh.radius = 1.0
+	mesh.height = 2.0
+	mesh.radial_segments = 18
+	mesh.rings = 10
+	return mesh
+
+func _cylinder_mesh(top_radius := 0.5, bottom_radius := 0.5, height := 1.0) -> CylinderMesh:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = top_radius
+	mesh.bottom_radius = bottom_radius
+	mesh.height = height
+	mesh.radial_segments = 16
+	return mesh
+
+func _capsule_mesh(radius := 0.25, height := 1.0) -> CapsuleMesh:
+	var mesh := CapsuleMesh.new()
+	mesh.radius = radius
+	mesh.height = height
+	mesh.radial_segments = 12
+	mesh.rings = 6
+	return mesh
+
+func _box_mesh(size: Vector3) -> BoxMesh:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	return mesh
+
+func _add_mesh(parent: Node3D, node_name: String, mesh: Mesh, mat: Material, pos: Vector3, scale := Vector3.ONE, rot := Vector3.ZERO) -> MeshInstance3D:
+	var instance := MeshInstance3D.new()
+	instance.name = node_name
+	instance.mesh = mesh
+	instance.material_override = mat
+	instance.position = pos
+	instance.scale = scale
+	instance.rotation = rot
+	parent.add_child(instance)
+	return instance
+
+func _terrain_height(x: float, z: float) -> float:
+	return sin(x * 0.026) * 1.25 + cos(z * 0.031) * 1.1 + sin((x + z) * 0.018) * 0.7
+
+func _build_sky() -> void:
+	var world_env := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.18, 0.38, 0.58)
+	sky_material.sky_horizon_color = Color(0.72, 0.82, 0.86)
+	sky_material.ground_bottom_color = Color(0.12, 0.18, 0.13)
+	sky_material.ground_horizon_color = Color(0.48, 0.56, 0.42)
+	sky.sky_material = sky_material
+	environment.sky = sky
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	environment.ambient_light_energy = 0.65
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	world_env.environment = environment
+	add_child(world_env)
+
+	var sun := DirectionalLight3D.new()
+	sun.name = "MovingSun"
+	sun.rotation_degrees = Vector3(-48, -28, 0)
+	sun.light_energy = 1.35
+	sun.shadow_enabled = true
+	add_child(sun)
+
+func _build_terrain() -> void:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var half := WORLD_SIZE * 0.5
+	for z_step in range(GRID_STEPS):
+		for x_step in range(GRID_STEPS):
+			var x0 := -half + float(x_step) * WORLD_SIZE / GRID_STEPS
+			var x1 := -half + float(x_step + 1) * WORLD_SIZE / GRID_STEPS
+			var z0 := -half + float(z_step) * WORLD_SIZE / GRID_STEPS
+			var z1 := -half + float(z_step + 1) * WORLD_SIZE / GRID_STEPS
+			var p00 := Vector3(x0, _terrain_height(x0, z0), z0)
+			var p10 := Vector3(x1, _terrain_height(x1, z0), z0)
+			var p01 := Vector3(x0, _terrain_height(x0, z1), z1)
+			var p11 := Vector3(x1, _terrain_height(x1, z1), z1)
+			surface.add_vertex(p00)
+			surface.add_vertex(p01)
+			surface.add_vertex(p11)
+			surface.add_vertex(p00)
+			surface.add_vertex(p11)
+			surface.add_vertex(p10)
+	surface.generate_normals()
+	var terrain_mesh := surface.commit()
+	var terrain := MeshInstance3D.new()
+	terrain.name = "RollingLandscape"
+	terrain.mesh = terrain_mesh
+	terrain.material_override = _material("earth", Color(0.31, 0.34, 0.20))
+	add_child(terrain)
+	terrain.create_trimesh_collision()
+
+func _build_river_and_waterfall() -> void:
+	var water_shader := Shader.new()
+	water_shader.code = """
+shader_type spatial;
+render_mode blend_mix, cull_disabled;
+uniform vec4 water_tint : source_color = vec4(0.12, 0.46, 0.62, 0.82);
+void vertex() {
+	VERTEX.y += sin(VERTEX.x * 0.22 + TIME * 1.6) * 0.07;
+	VERTEX.y += cos(VERTEX.z * 0.15 + TIME * 1.1) * 0.05;
+}
+void fragment() {
+	float ripple = 0.04 * sin(UV.x * 36.0 + TIME * 2.0);
+	ALBEDO = water_tint.rgb + vec3(ripple);
+	ROUGHNESS = 0.18;
+	METALLIC = 0.22;
+	ALPHA = water_tint.a;
+}
+"""
+	var water_mat := ShaderMaterial.new()
+	water_mat.shader = water_shader
+	var river_mesh := PlaneMesh.new()
+	river_mesh.size = Vector2(16, 255)
+	var river := MeshInstance3D.new()
+	river.name = "FlowingRiver"
+	river.mesh = river_mesh
+	river.material_override = water_mat
+	river.position = Vector3(38, 0.42, -8)
+	add_child(river)
+
+	var falls_mesh := QuadMesh.new()
+	falls_mesh.size = Vector2(15, 18)
+	var falls := MeshInstance3D.new()
+	falls.name = "WaterfallCurtain"
+	falls.mesh = falls_mesh
+	falls.material_override = water_mat
+	falls.position = Vector3(38, 9.2, -137)
+	add_child(falls)
+
+	var foam_mat := _material("foam", Color(0.72, 0.9, 0.92), 0.25)
+	for i in range(9):
+		_add_mesh(self, "WaterFoam", _sphere_mesh(), foam_mat, Vector3(31 + rng.randf_range(-3, 3), 0.58, -128 + i * 2.4), Vector3(1.1, 0.12, 1.8))
+
+func _build_paths_and_bridge() -> void:
+	var path_mat := _material("trail", Color(0.44, 0.32, 0.20))
+	_add_path(Vector3(0, 0.12, 42), Vector3(-70, 0.12, -52), 4.2, path_mat)
+	_add_path(Vector3(0, 0.12, 42), Vector3(95, 0.12, 25), 4.5, path_mat)
+	_add_path(Vector3(0, 0.12, 42), Vector3(0, 0.12, -115), 4.0, path_mat)
+	_add_path(Vector3(-70, 0.12, -52), Vector3(-100, 0.12, -115), 3.5, path_mat)
+	_add_path(Vector3(95, 0.12, 25), Vector3(90, 0.12, -68), 3.5, path_mat)
+
+	var deck_mat := _material("bridge_wood", Color(0.35, 0.22, 0.12))
+	for i in range(12):
+		_add_mesh(self, "BridgePlank", _box_mesh(Vector3(3.2, 0.18, 1.0)), deck_mat, Vector3(38, 1.0, -15 + i * 1.4))
+	for side in [-1.0, 1.0]:
+		_add_mesh(self, "BridgeRail", _box_mesh(Vector3(0.18, 1.0, 17)), deck_mat, Vector3(38 + side * 1.65, 1.55, -7.5))
+
+func _add_path(a: Vector3, b: Vector3, width: float, mat: Material) -> void:
+	var start := Vector3(a.x, _terrain_height(a.x, a.z) + 0.08, a.z)
+	var finish := Vector3(b.x, _terrain_height(b.x, b.z) + 0.08, b.z)
+	var direction := finish - start
+	var length := direction.length()
+	var center := (start + finish) * 0.5
+	var slab := _add_mesh(self, "WindingTrail", _box_mesh(Vector3(width, 0.12, length)), mat, center)
+	slab.rotation.y = atan2(direction.x, direction.z)
+
+func _build_mountains() -> void:
+	var stone := _material("mountain_rock", Color(0.29, 0.31, 0.30))
+	var snow := _material("mountain_snow", Color(0.88, 0.93, 0.96), 0.72)
+	var positions := [Vector3(-105, 0, -142), Vector3(-60, 0, -160), Vector3(5, 0, -166), Vector3(85, 0, -150), Vector3(125, 0, -130)]
+	for i in range(positions.size()):
+		var pos: Vector3 = positions[i]
+		var height := rng.randf_range(32.0, 52.0)
+		var base := rng.randf_range(20.0, 31.0)
+		var peak := _add_mesh(self, "Mountain", _cylinder_mesh(0.2, base, height), stone, Vector3(pos.x, height * 0.5 - 0.5, pos.z))
+		peak.rotation.y = rng.randf_range(0, TAU)
+		_add_mesh(self, "SnowCap", _cylinder_mesh(0.1, base * 0.34, height * 0.38), snow, Vector3(pos.x, height * 0.79 - 0.5, pos.z))
+
+func _build_forest() -> void:
+	for i in range(145):
+		var x := rng.randf_range(-125, 18)
+		var z := rng.randf_range(-95, 112)
+		if Vector2(x + 70, z + 52).length() < 18:
+			continue
+		if Vector2(x - 0, z - 42).length() < 13:
+			continue
+		if z < -112:
+			continue
+		_add_tree(Vector3(x, _terrain_height(x, z), z), rng.randf_range(0.72, 1.4))
+	for i in range(28):
+		var x := rng.randf_range(72, 130)
+		var z := rng.randf_range(-95, 105)
+		if Vector2(x - 95, z - 25).length() > 34:
+			_add_tree(Vector3(x, _terrain_height(x, z), z), rng.randf_range(0.75, 1.15))
+
+func _add_tree(pos: Vector3, size: float) -> void:
+	var tree := Node3D.new()
+	tree.name = "ForestTree"
+	tree.position = pos
+	add_child(tree)
+	var bark := _material("bark", Color(0.24, 0.13, 0.075))
+	var trunk_scale := size
+	_add_mesh(tree, "Trunk", _cylinder_mesh(0.26, 0.42, 1.0), bark, Vector3(0, 2.6 * trunk_scale, 0), Vector3(trunk_scale, 5.2 * trunk_scale, trunk_scale))
+	var leaf_colors := [
+		_material("leaves_dark", Color(0.08, 0.23, 0.095)),
+		_material("leaves_mid", Color(0.13, 0.34, 0.13)),
+		_material("leaves_light", Color(0.22, 0.42, 0.17))
+	]
+	_add_mesh(tree, "CanopyMain", _sphere_mesh(), leaf_colors[1], Vector3(0, 5.7 * size, 0), Vector3(2.3, 2.2, 2.0) * size)
+	_add_mesh(tree, "CanopyLeft", _sphere_mesh(), leaf_colors[0], Vector3(-1.0 * size, 5.0 * size, 0.2), Vector3(1.35, 1.45, 1.35) * size)
+	_add_mesh(tree, "CanopyRight", _sphere_mesh(), leaf_colors[2], Vector3(0.95 * size, 5.05 * size, -0.15), Vector3(1.4, 1.5, 1.4) * size)
+
+func _build_grass() -> void:
+	var blade := QuadMesh.new()
+	blade.size = Vector2(0.18, 0.85)
+	var grass_mat := _material("grass_blade", Color(0.28, 0.43, 0.16))
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = blade
+	multimesh.instance_count = 900
+	for i in range(multimesh.instance_count):
+		var x := rng.randf_range(-132, 138)
+		var z := rng.randf_range(-112, 125)
+		if abs(x - 38) < 11 or (x > 65 and z > -5 and z < 55) or (x < -45 and z < -28 and z > -82):
+			x = rng.randf_range(-30, 25)
+		var basis := Basis()
+		basis = basis.rotated(Vector3.UP, rng.randf_range(0, TAU))
+		basis = basis.scaled(Vector3(rng.randf_range(0.7, 1.4), rng.randf_range(0.7, 1.5), 1.0))
+		var pos := Vector3(x, _terrain_height(x, z) + 0.38, z)
+		multimesh.set_instance_transform(i, Transform3D(basis, pos))
+	var grass_instance := MultiMeshInstance3D.new()
+	grass_instance.name = "WindGrass"
+	grass_instance.multimesh = multimesh
+	grass_instance.material_override = grass_mat
+	add_child(grass_instance)
+
+func _build_rocks() -> void:
+	var rock_mat := _material("rocks", Color(0.34, 0.34, 0.31))
+	var dark_rock := _material("dark_rock", Color(0.19, 0.22, 0.21))
+	for i in range(125):
+		var x := rng.randf_range(-132, 135)
+		var z := rng.randf_range(-130, 120)
+		if abs(x - 38) < 12:
+			continue
+		var size := rng.randf_range(0.45, 2.5)
+		var rock := _add_mesh(self, "WeatheredBoulder", _sphere_mesh(), rock_mat if i % 4 != 0 else dark_rock, Vector3(x, _terrain_height(x, z) + size * 0.35, z), Vector3(size * 1.2, size * 0.65, size))
+		rock.rotation = Vector3(rng.randf_range(-0.3, 0.3), rng.randf_range(0, TAU), rng.randf_range(-0.3, 0.3))
+
+func _build_beehives() -> void:
+	for pos in [Vector3(-92, 0, 8), Vector3(-112, 0, 40), Vector3(-48, 0, 75), Vector3(-25, 0, -5)]:
+		var hive_root := Node3D.new()
+		hive_root.name = "BeehiveTree"
+		hive_root.position = Vector3(pos.x, _terrain_height(pos.x, pos.z), pos.z)
+		add_child(hive_root)
+		_add_tree(hive_root.position, 0.85)
+		var hive_mat := _material("hive", Color(0.56, 0.31, 0.11))
+		_add_mesh(hive_root, "HangingBeehive", _sphere_mesh(), hive_mat, Vector3(1.1, 4.2, 0.1), Vector3(0.62, 0.82, 0.58))
+		_add_mesh(hive_root, "HiveEntrance", _sphere_mesh(), _material("hive_hole", Color(0.07, 0.045, 0.025)), Vector3(1.1, 4.0, 0.62), Vector3(0.13, 0.1, 0.04))
+		var swarm := Node3D.new()
+		swarm.name = "BuzzingBees"
+		swarm.position = Vector3(1.1, 4.2, 0.2)
+		swarm.set_script(load("res://scripts/bee_swarm.gd"))
+		hive_root.add_child(swarm)
+		for bee_index in range(5):
+			var bee := _add_mesh(swarm, "Bee", _sphere_mesh(), _material("bee_yellow", Color(0.98, 0.66, 0.08)), Vector3.ZERO, Vector3(0.08, 0.055, 0.12))
+			bee.add_to_group("flying_bees")
+
+func _build_city() -> void:
+	var road_mat := _material("city_road", Color(0.16, 0.17, 0.17))
+	_add_mesh(self, "CityRoad", _box_mesh(Vector3(82, 0.16, 7)), road_mat, Vector3(96, _terrain_height(96, 25) + 0.14, 25))
+	var wall := _material("city_wall", Color(0.67, 0.62, 0.49))
+	var roof := _material("roof", Color(0.28, 0.18, 0.13))
+	var glass := _material("window_glass", Color(0.15, 0.35, 0.43), 0.2, 0.15)
+	for i in range(8):
+		var x := 72.0 + float(i % 4) * 15.0
+		var z := 3.0 + float(i / 4) * 26.0
+		var y := _terrain_height(x, z)
+		var height := rng.randf_range(7.0, 13.0)
+		_add_mesh(self, "TownBuilding", _box_mesh(Vector3(10, height, 9)), wall, Vector3(x, y + height * 0.5, z))
+		_add_mesh(self, "BuildingRoof", _box_mesh(Vector3(11, 1.0, 10)), roof, Vector3(x, y + height + 0.4, z))
+		for floor_index in range(2):
+			_add_mesh(self, "Window", _box_mesh(Vector3(1.5, 1.7, 0.12)), glass, Vector3(x - 2.7, y + 2.4 + floor_index * 3.0, z - 4.58))
+			_add_mesh(self, "Window", _box_mesh(Vector3(1.5, 1.7, 0.12)), glass, Vector3(x + 2.7, y + 2.4 + floor_index * 3.0, z - 4.58))
+	_add_label("WILDVERSE TOWN", Vector3(96, 12, -2), Color(1, 0.87, 0.55))
+
+func _build_professor_lab() -> void:
+	var base := Vector3(-70, _terrain_height(-70, -52), -52)
+	var lab_mat := _material("lab_concrete", Color(0.72, 0.76, 0.77))
+	var trim := _material("lab_trim", Color(0.12, 0.31, 0.39), 0.28, 0.25)
+	var glass := _material("lab_glass", Color(0.12, 0.43, 0.52), 0.16, 0.22)
+	_add_mesh(self, "ProfessorResearchLab", _box_mesh(Vector3(28, 12, 23)), lab_mat, base + Vector3(0, 6, 0))
+	_add_mesh(self, "LabFlatRoof", _box_mesh(Vector3(30, 1.0, 25)), trim, base + Vector3(0, 12.2, 0))
+	_add_mesh(self, "ObservationDome", _sphere_mesh(), glass, base + Vector3(0, 14, -1), Vector3(5.5, 3.8, 5.5))
+	for x_offset in [-9.0, 9.0]:
+		_add_mesh(self, "LabWindow", _box_mesh(Vector3(4.5, 5.5, 0.2)), glass, base + Vector3(x_offset, 6.5, 11.7))
+	_add_mesh(self, "LabDoor", _box_mesh(Vector3(3, 5.6, 0.25)), trim, base + Vector3(0, 2.8, 11.8))
+	_add_mesh(self, "Antenna", _cylinder_mesh(0.08, 0.08, 9), trim, base + Vector3(9, 17, -7))
+	_add_label("PROFESSOR KATO'S LAB", base + Vector3(0, 17, 13), Color(0.78, 0.95, 1.0))
+	_add_humanoid(self, "Professor Kato", base + Vector3(0, 0, 17), Color(0.86, 0.88, 0.86), Color(0.55, 0.34, 0.22), Color(0.65, 0.68, 0.72))
+	_add_mesh(self, "LabEquipmentTank", _cylinder_mesh(0.85, 0.85, 3.5), glass, base + Vector3(-19, 1.75, -2))
+	_add_mesh(self, "LabPowerUnit", _box_mesh(Vector3(3, 3, 3)), trim, base + Vector3(18, 1.5, -3))
+	_add_label("FIELD RESEARCH • WILDLIFE • CLIMATE", base + Vector3(0, 1, 16), Color(0.9, 0.95, 1.0))
+
+func _build_ice_region() -> void:
+	var snow_mat := _material("snow", Color(0.84, 0.91, 0.96), 0.82)
+	var ice_mat := _material("blue_ice", Color(0.31, 0.7, 0.82), 0.2, 0.18)
+	_add_mesh(self, "SnowField", _box_mesh(Vector3(95, 0.5, 62)), snow_mat, Vector3(0, 0.2, -118))
+	for i in range(24):
+		var x := rng.randf_range(-43, 43)
+		var z := rng.randf_range(-145, -90)
+		var size := rng.randf_range(1.8, 5.4)
+		var shard := _add_mesh(self, "IceShard", _cylinder_mesh(0.05, size * 0.55, size * 2.2), ice_mat, Vector3(x, size * 1.05, z))
+		shard.rotation.z = rng.randf_range(-0.2, 0.2)
+		shard.rotation.x = rng.randf_range(-0.18, 0.18)
+	for i in range(14):
+		var x := rng.randf_range(-42, 42)
+		var z := rng.randf_range(-145, -90)
+		var snowball := _add_mesh(self, "Snowdrift", _sphere_mesh(), snow_mat, Vector3(x, 0.8, z), Vector3(rng.randf_range(2, 5), 0.7, rng.randf_range(2, 4)))
+		snowball.rotation.y = rng.randf_range(0, TAU)
+	_add_mesh(self, "IceCave", _sphere_mesh(), ice_mat, Vector3(-22, 4, -142), Vector3(9, 5, 7))
+	_add_label("FROSTBOUND PEAK", Vector3(0, 6, -87), Color(0.8, 0.95, 1.0))
+	_add_humanoid(self, "Ice Ranger", Vector3(12, 0, -112), Color(0.18, 0.49, 0.68), Color(0.55, 0.34, 0.22), Color(0.92, 0.95, 0.98))
+
+func _build_vehicles() -> void:
+	_build_jeep(Vector3(56, _terrain_height(56, 36), 36))
+	_build_plane(Vector3(-18, _terrain_height(-18, -64) + 0.4, -64))
+	_build_boat(Vector3(38, 0.7, 26))
+
+func _build_jeep(pos: Vector3) -> void:
+	var vehicle := Node3D.new()
+	vehicle.name = "TrailJeep"
+	vehicle.position = pos
+	add_child(vehicle)
+	var paint := _material("jeep_paint", Color(0.78, 0.29, 0.08), 0.42, 0.12)
+	var rubber := _material("tyres", Color(0.035, 0.04, 0.04))
+	var glass := _material("vehicle_glass", Color(0.1, 0.3, 0.38), 0.18)
+	_add_mesh(vehicle, "Chassis", _box_mesh(Vector3(4.2, 1.0, 6.0)), paint, Vector3(0, 1.3, 0))
+	_add_mesh(vehicle, "Cabin", _box_mesh(Vector3(3.6, 1.7, 2.8)), paint, Vector3(0, 2.5, -0.5))
+	_add_mesh(vehicle, "Windscreen", _box_mesh(Vector3(3.1, 1.2, 0.12)), glass, Vector3(0, 2.55, 0.95))
+	for x in [-1.8, 1.8]:
+		for z in [-2.0, 2.0]:
+			_add_mesh(vehicle, "Tyre", _cylinder_mesh(0.75, 0.75, 0.42), rubber, Vector3(x, 0.72, z), Vector3.ONE, Vector3(0, 0, PI * 0.5))
+	_add_label("JEEP", Vector3(0, 3.9, 0), Color(1, 0.9, 0.7))
+
+func _build_plane(pos: Vector3) -> void:
+	var plane := Node3D.new()
+	plane.name = "SkyFriendGyroPlane"
+	plane.position = pos
+	add_child(plane)
+	var body := _material("plane_body", Color(0.85, 0.73, 0.24), 0.38, 0.18)
+	var glass := _material("plane_glass", Color(0.12, 0.4, 0.5), 0.15)
+	_add_mesh(plane, "Fuselage", _capsule_mesh(0.48, 7), body, Vector3(0, 1.1, 0), Vector3(1, 1, 0.55), Vector3(PI * 0.5, 0, 0))
+	_add_mesh(plane, "LeftWing", _box_mesh(Vector3(12, 0.25, 2.4)), body, Vector3(0, 1.35, 0))
+	_add_mesh(plane, "Cockpit", _sphere_mesh(), glass, Vector3(0, 1.75, 1.6), Vector3(1.0, 0.65, 1.1))
+	_add_mesh(plane, "Tail", _box_mesh(Vector3(4, 0.2, 1.2)), body, Vector3(0, 1.5, -3.0))
+	var rotor := Node3D.new()
+	rotor.name = "SpinningPropeller"
+	rotor.position = Vector3(0, 1.2, 3.8)
+	rotor.set_script(load("res://scripts/propeller_spin.gd"))
+	plane.add_child(rotor)
+	_add_mesh(rotor, "PropellerBladeA", _box_mesh(Vector3(0.22, 3.5, 0.25)), _material("propeller", Color(0.08, 0.09, 0.1)), Vector3.ZERO)
+	_add_mesh(rotor, "PropellerBladeB", _box_mesh(Vector3(3.5, 0.22, 0.25)), _material("propeller", Color(0.08, 0.09, 0.1)), Vector3.ZERO)
+
+func _build_boat(pos: Vector3) -> void:
+	var boat := Node3D.new()
+	boat.name = "RiverRescueBoat"
+	boat.position = pos
+	add_child(boat)
+	_add_mesh(boat, "BoatHull", _box_mesh(Vector3(4.5, 0.9, 8)), _material("boat_red", Color(0.7, 0.16, 0.09)), Vector3(0, 0.3, 0))
+	_add_mesh(boat, "BoatSeat", _box_mesh(Vector3(2.3, 0.8, 2.0)), _material("boat_seat", Color(0.18, 0.2, 0.18)), Vector3(0, 1.0, -0.5))
+	_add_mesh(boat, "BoatScreen", _box_mesh(Vector3(2.0, 1.2, 0.15)), _material("boat_glass", Color(0.13, 0.39, 0.48), 0.18), Vector3(0, 1.1, 1.1))
+
+func _build_animals() -> void:
+	_add_elephant(Vector3(-18, _terrain_height(-18, 12), 12))
+	_add_giraffe(Vector3(90, _terrain_height(90, -55), -55))
+	_add_zebra(Vector3(108, _terrain_height(108, -48), -48))
+	_add_lion(Vector3(122, _terrain_height(122, -76), -76))
+	_add_bird(Vector3(-42, _terrain_height(-42, 18) + 4.0, 18))
+	_add_bird(Vector3(25, _terrain_height(25, -20) + 6.0, -20))
+
+func _new_animal(name: String, pos: Vector3) -> Node3D:
+	var animal := Node3D.new()
+	animal.name = name
+	animal.position = pos
+	var visual := Node3D.new()
+	visual.name = "VisualRoot"
+	animal.add_child(visual)
+	animal.set_script(load("res://scripts/wildlife_controller.gd"))
+	add_child(animal)
+	return visual
+
+func _add_elephant(pos: Vector3) -> void:
+	var visual := _new_animal("AfricanElephant", pos)
+	var grey := _material("elephant_skin", Color(0.34, 0.37, 0.36))
+	_add_mesh(visual, "Body", _sphere_mesh(), grey, Vector3(0, 1.5, 0), Vector3(1.9, 1.25, 2.2))
+	_add_mesh(visual, "Head", _sphere_mesh(), grey, Vector3(0, 2.2, 1.65), Vector3(0.95, 0.9, 0.9))
+	_add_mesh(visual, "Trunk", _cylinder_mesh(0.2, 0.32, 1.5), grey, Vector3(0, 1.25, 2.45), Vector3.ONE, Vector3(0.25, 0, 0))
+	for x in [-1.15, 1.15]:
+		for z in [-1.3, 1.25]:
+			_add_mesh(visual, "Leg", _cylinder_mesh(0.36, 0.42, 1.35), grey, Vector3(x, 0.65, z))
+	_add_mesh(visual, "EarLeft", _sphere_mesh(), grey, Vector3(-0.9, 2.5, 1.55), Vector3(0.75, 0.62, 0.16))
+	_add_mesh(visual, "EarRight", _sphere_mesh(), grey, Vector3(0.9, 2.5, 1.55), Vector3(0.75, 0.62, 0.16))
+
+func _add_giraffe(pos: Vector3) -> void:
+	var visual := _new_animal("Giraffe", pos)
+	var coat := _material("giraffe_coat", Color(0.82, 0.61, 0.27))
+	var spots := _material("giraffe_spots", Color(0.35, 0.18, 0.08))
+	_add_mesh(visual, "Body", _sphere_mesh(), coat, Vector3(0, 1.6, 0), Vector3(1.0, 0.85, 1.9))
+	_add_mesh(visual, "Neck", _cylinder_mesh(0.42, 0.62, 3.2), coat, Vector3(0, 3.1, 1.15), Vector3.ONE, Vector3(-0.15, 0, 0))
+	_add_mesh(visual, "Head", _sphere_mesh(), coat, Vector3(0, 4.85, 1.35), Vector3(0.55, 0.55, 0.82))
+	for x in [-0.55, 0.55]:
+		for z in [-1.1, 0.0, 0.9]:
+			_add_mesh(visual, "CoatSpot", _sphere_mesh(), spots, Vector3(x, 1.9, z), Vector3(0.24, 0.22, 0.25))
+	for x in [-0.65, 0.65]:
+		for z in [-1.25, 1.25]:
+			_add_mesh(visual, "LongLeg", _cylinder_mesh(0.13, 0.17, 1.55), coat, Vector3(x, 0.75, z))
+	_add_mesh(visual, "OssiconeLeft", _cylinder_mesh(0.07, 0.1, 0.55), spots, Vector3(-0.28, 5.45, 1.25))
+	_add_mesh(visual, "OssiconeRight", _cylinder_mesh(0.07, 0.1, 0.55), spots, Vector3(0.28, 5.45, 1.25))
+
+func _add_zebra(pos: Vector3) -> void:
+	var visual := _new_animal("PlainsZebra", pos)
+	var white := _material("zebra_white", Color(0.89, 0.9, 0.84))
+	var black := _material("zebra_black", Color(0.08, 0.09, 0.09))
+	_add_mesh(visual, "Body", _sphere_mesh(), white, Vector3(0, 1.45, 0), Vector3(0.9, 0.85, 1.65))
+	_add_mesh(visual, "Neck", _capsule_mesh(0.35, 1.2), white, Vector3(0, 2.1, 1.15), Vector3.ONE, Vector3(-0.4, 0, 0))
+	_add_mesh(visual, "Head", _sphere_mesh(), white, Vector3(0, 2.8, 1.55), Vector3(0.45, 0.48, 0.66))
+	for i in range(7):
+		var z := -1.15 + float(i) * 0.38
+		_add_mesh(visual, "Stripe", _box_mesh(Vector3(0.08, 1.25, 0.12)), black, Vector3(-0.82, 1.5, z), Vector3.ONE, Vector3(0, 0, -0.22))
+		_add_mesh(visual, "Stripe", _box_mesh(Vector3(0.08, 1.25, 0.12)), black, Vector3(0.82, 1.5, z), Vector3.ONE, Vector3(0, 0, 0.22))
+	for x in [-0.62, 0.62]:
+		for z in [-1.0, 1.0]:
+			_add_mesh(visual, "Leg", _cylinder_mesh(0.12, 0.15, 1.2), black, Vector3(x, 0.6, z))
+
+func _add_lion(pos: Vector3) -> void:
+	var visual := _new_animal("SavannahLion", pos)
+	var tan := _material("lion_tan", Color(0.69, 0.48, 0.25))
+	var mane := _material("lion_mane", Color(0.36, 0.19, 0.09))
+	_add_mesh(visual, "Body", _sphere_mesh(), tan, Vector3(0, 1.25, 0), Vector3(1.0, 0.85, 1.65))
+	_add_mesh(visual, "Mane", _sphere_mesh(), mane, Vector3(0, 2.1, 1.2), Vector3(1.0, 1.0, 0.92))
+	_add_mesh(visual, "Face", _sphere_mesh(), tan, Vector3(0, 2.1, 1.9), Vector3(0.56, 0.55, 0.6))
+	for x in [-0.6, 0.6]:
+		for z in [-1.0, 1.0]:
+			_add_mesh(visual, "Leg", _cylinder_mesh(0.15, 0.2, 1.0), tan, Vector3(x, 0.5, z))
+
+func _add_bird(pos: Vector3) -> void:
+	var bird := Node3D.new()
+	bird.name = "ForestBird"
+	bird.position = pos
+	add_child(bird)
+	var plumage := _material("bird_plumage", Color(0.17, 0.36, 0.29))
+	_add_mesh(bird, "Body", _sphere_mesh(), plumage, Vector3.ZERO, Vector3(0.38, 0.3, 0.62))
+	_add_mesh(bird, "WingLeft", _sphere_mesh(), _material("bird_wing", Color(0.11, 0.22, 0.18)), Vector3(-0.42, 0.05, 0), Vector3(0.55, 0.09, 0.32))
+	_add_mesh(bird, "WingRight", _sphere_mesh(), _material("bird_wing", Color(0.11, 0.22, 0.18)), Vector3(0.42, 0.05, 0), Vector3(0.55, 0.09, 0.32))
+	_add_mesh(bird, "Beak", _cylinder_mesh(0.02, 0.12, 0.3), _material("beak", Color(0.9, 0.58, 0.1)), Vector3(0, -0.02, 0.6), Vector3.ONE, Vector3(PI * 0.5, 0, 0))
+
+func _build_friendly_characters() -> void:
+	_add_humanoid(self, "Amani - Player Companion", Vector3(5, _terrain_height(5, 38), 38), Color(0.9, 0.39, 0.12), Color(0.48, 0.29, 0.2), Color(0.18, 0.22, 0.2))
+	_add_humanoid(self, "Kito - Mechanic", Vector3(-8, _terrain_height(-8, 38), 38), Color(0.08, 0.42, 0.45), Color(0.4, 0.24, 0.17), Color(0.2, 0.2, 0.19))
+	_add_humanoid(self, "Nia - Naturalist", Vector3(12, _terrain_height(12, 44), 44), Color(0.37, 0.2, 0.58), Color(0.55, 0.35, 0.23), Color(0.12, 0.13, 0.12))
+	_add_humanoid(self, "Zuri - Sky Pilot", Vector3(-20, _terrain_height(-20, -70), -70), Color(0.12, 0.35, 0.76), Color(0.56, 0.34, 0.22), Color(0.93, 0.7, 0.13))
+	_add_label("EXPLORER CAMP", Vector3(0, 5, 50), Color(1, 0.88, 0.56))
+
+func _add_humanoid(parent: Node3D, character_name: String, pos: Vector3, outfit: Color, skin: Color, accent: Color) -> Node3D:
+	var actor := Node3D.new()
+	actor.name = character_name
+	actor.position = pos
+	parent.add_child(actor)
+	var body_mat := _material("outfit_" + character_name, outfit)
+	var skin_mat := _material("skin_" + character_name, skin)
+	var accent_mat := _material("accent_" + character_name, accent)
+	_add_mesh(actor, "Torso", _capsule_mesh(0.42, 1.05), body_mat, Vector3(0, 1.28, 0))
+	_add_mesh(actor, "Head", _sphere_mesh(), skin_mat, Vector3(0, 2.25, 0), Vector3(0.38, 0.45, 0.36))
+	_add_mesh(actor, "HairOrHelmet", _sphere_mesh(), accent_mat, Vector3(0, 2.5, -0.04), Vector3(0.4, 0.2, 0.38))
+	for side in [-1.0, 1.0]:
+		_add_mesh(actor, "Arm", _capsule_mesh(0.14, 0.78), body_mat, Vector3(side * 0.55, 1.35, 0), Vector3.ONE, Vector3(0, 0, side * -0.18))
+		_add_mesh(actor, "Hand", _sphere_mesh(), skin_mat, Vector3(side * 0.59, 0.92, 0.04), Vector3(0.15, 0.14, 0.15))
+		_add_mesh(actor, "Leg", _capsule_mesh(0.17, 0.78), accent_mat, Vector3(side * 0.23, 0.48, 0))
+	_add_label(character_name, pos + Vector3(0, 3.1, 0), Color(1, 0.95, 0.75))
+	return actor
+
+func _build_opponents() -> void:
+	for pos in [Vector3(-38, _terrain_height(-38, -20), -20), Vector3(-28, _terrain_height(-28, -34), -34), Vector3(20, _terrain_height(20, -42), -42)]:
+		var bot := Node3D.new()
+		bot.name = "RogueSurveyor"
+		bot.position = pos
+		bot.set_script(load("res://scripts/wildlife_controller.gd"))
+		add_child(bot)
+		var red := _material("opponent_red", Color(0.35, 0.08, 0.06), 0.35, 0.3)
+		var metal := _material("opponent_metal", Color(0.14, 0.17, 0.18), 0.32, 0.58)
+		_add_mesh(bot, "RobotBody", _box_mesh(Vector3(1.1, 1.45, 0.72)), metal, Vector3(0, 1.25, 0))
+		_add_mesh(bot, "RobotHead", _box_mesh(Vector3(0.9, 0.72, 0.8)), red, Vector3(0, 2.35, 0.08))
+		_add_mesh(bot, "EyeLeft", _sphere_mesh(), _material("robot_eye", Color(1, 0.08, 0.025), 0.2, 0.2), Vector3(-0.22, 2.4, 0.5), Vector3(0.12, 0.12, 0.05))
+		_add_mesh(bot, "EyeRight", _sphere_mesh(), _material("robot_eye", Color(1, 0.08, 0.025), 0.2, 0.2), Vector3(0.22, 2.4, 0.5), Vector3(0.12, 0.12, 0.05))
+		for side in [-1.0, 1.0]:
+			_add_mesh(bot, "RobotArm", _cylinder_mesh(0.12, 0.16, 1.0), metal, Vector3(side * 0.72, 1.35, 0))
+			_add_mesh(bot, "RobotLeg", _cylinder_mesh(0.16, 0.2, 0.9), red, Vector3(side * 0.3, 0.45, 0))
+	_add_label("ROGUE SURVEYOR PATROL", Vector3(-26, 5, -15), Color(1.0, 0.55, 0.42))
+
+func _build_player() -> void:
+	player = CharacterBody3D.new()
+	player.name = "PlayerCharacter"
+	player.position = Vector3(0, _terrain_height(0, 56) + 0.3, 56)
+	player.set_script(load("res://scripts/player_controller.gd"))
+	add_child(player)
+	var collision := CollisionShape3D.new()
+	var capsule_shape := CapsuleShape3D.new()
+	capsule_shape.radius = 0.36
+	capsule_shape.height = 1.9
+	collision.shape = capsule_shape
+	collision.position.y = 0.95
+	player.add_child(collision)
+	var visual := Node3D.new()
+	visual.name = "PlayerVisual"
+	player.add_child(visual)
+	_add_mesh(visual, "ExplorerTorso", _capsule_mesh(0.42, 1.05), _material("player_outfit", Color(0.88, 0.42, 0.12)), Vector3(0, 1.28, 0))
+	_add_mesh(visual, "ExplorerHead", _sphere_mesh(), _material("player_skin", Color(0.48, 0.29, 0.2)), Vector3(0, 2.25, 0), Vector3(0.38, 0.45, 0.36))
+	_add_mesh(visual, "ExplorerCap", _sphere_mesh(), _material("player_cap", Color(0.18, 0.23, 0.16)), Vector3(0, 2.5, 0), Vector3(0.42, 0.18, 0.4))
+	for side in [-1.0, 1.0]:
+		_add_mesh(visual, "ExplorerArm", _capsule_mesh(0.14, 0.78), _material("player_outfit", Color(0.88, 0.42, 0.12)), Vector3(side * 0.55, 1.35, 0))
+		_add_mesh(visual, "ExplorerLeg", _capsule_mesh(0.17, 0.78), _material("player_trousers", Color(0.12, 0.17, 0.19)), Vector3(side * 0.23, 0.48, 0))
+	var camera := Camera3D.new()
+	camera.name = "FollowCamera"
+	camera.position = Vector3(0, 3.8, 8.2)
+	camera.rotation_degrees.x = -18
+	camera.current = true
+	player.add_child(camera)
+
+func _add_label(text_value: String, pos: Vector3, tint: Color) -> void:
+	var label := Label3D.new()
+	label.text = text_value
+	label.position = pos
+	label.font_size = 42
+	label.pixel_size = 0.004
+	label.modulate = tint
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.outline_size = 6
+	add_child(label)
+
+func _build_hud() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "MobileGameHUD"
+	add_child(layer)
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(root)
+
+	var top := HBoxContainer.new()
+	top.anchor_left = 0.0
+	top.anchor_right = 1.0
+	top.offset_left = 12
+	top.offset_right = -12
+	top.offset_top = 12
+	top.offset_bottom = 64
+	root.add_child(top)
+	wallet_label = Label.new()
+	wallet_label.text = "CREDITS: 0 CR"
+	wallet_label.add_theme_color_override("font_color", Color(1, 0.88, 0.5))
+	wallet_label.add_theme_font_size_override("font_size", 22)
+	top.add_child(wallet_label)
+	top.add_spacer(false)
+	_add_hud_button(top, "MISSIONS", _open_missions)
+	_add_hud_button(top, "WILDLIFE", _open_wildlife)
+	_add_hud_button(top, "INVENTORY", _open_inventory)
+	_add_hud_button(top, "REWARDS", _open_rewards)
+	_add_hud_button(top, "MENU", _open_menu)
+
+	message_label = Label.new()
+	message_label.text = "Explore the Wildverse. Find your own path."
+	message_label.anchor_left = 0.25
+	message_label.anchor_right = 0.75
+	message_label.anchor_top = 0.15
+	message_label.anchor_bottom = 0.23
+	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	message_label.add_theme_color_override("font_color", Color(1, 0.94, 0.76))
+	message_label.add_theme_font_size_override("font_size", 22)
+	root.add_child(message_label)
+
+	var pad := GridContainer.new()
+	pad.columns = 3
+	pad.anchor_left = 0.02
+	pad.anchor_top = 0.68
+	pad.anchor_bottom = 0.98
+	pad.offset_right = 220
+	pad.add_theme_constant_override("h_separation", 5)
+	pad.add_theme_constant_override("v_separation", 5)
+	root.add_child(pad)
+	_add_blank_control(pad)
+	_add_move_button(pad, "▲", Vector2(0, -1))
+	_add_blank_control(pad)
+	_add_move_button(pad, "◀", Vector2(-1, 0))
+	_add_move_button(pad, "▼", Vector2(0, 1))
+	_add_move_button(pad, "▶", Vector2(1, 0))
+
+	var actions := VBoxContainer.new()
+	actions.anchor_left = 1.0
+	actions.anchor_right = 1.0
+	actions.anchor_top = 0.69
+	actions.anchor_bottom = 0.98
+	actions.offset_left = -205
+	actions.offset_right = -12
+	actions.add_theme_constant_override("separation", 7)
+	root.add_child(actions)
+	_add_hud_button(actions, "DISCOVER", _discover)
+	_add_hud_button(actions, "STOP", _stop_movement)
+
+func _add_hud_button(parent: Control, caption: String, callback: Callable) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(118, 46)
+	button.focus_mode = Control.FOCUS_NONE
+	parent.add_child(button)
+	button.pressed.connect(callback)
+
+func _add_blank_control(parent: Control) -> void:
+	var blank := Control.new()
+	blank.custom_minimum_size = Vector2(62, 54)
+	parent.add_child(blank)
+
+func _add_move_button(parent: Control, caption: String, direction: Vector2) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(62, 54)
+	button.focus_mode = Control.FOCUS_NONE
+	parent.add_child(button)
+	button.button_down.connect(func(): player.set_move_input(direction))
+	button.button_up.connect(func(): player.set_move_input(Vector2.ZERO))
+
+func _update_wallet() -> void:
+	if wallet_label:
+		wallet_label.text = "CREDITS: " + str(GameState.credits) + " CR"
+
+func _discover() -> void:
+	GameState.record_discovery()
+	_update_wallet()
+	message_label.text = "Field discovery recorded. Check your missions and rewards!"
+
+func _open_missions() -> void:
+	get_tree().change_scene_to_file("res://scenes/missions.tscn")
+
+func _open_wildlife() -> void:
+	get_tree().change_scene_to_file("res://scenes/wildlife.tscn")
+
+func _open_inventory() -> void:
+	get_tree().change_scene_to_file("res://scenes/inventory.tscn")
+
+func _open_rewards() -> void:
+	GameState.return_scene_path = "res://scenes/world_3d.tscn"
+	get_tree().change_scene_to_file("res://scenes/rewards.tscn")
+
+func _open_menu() -> void:
+	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+
+func _stop_movement() -> void:
+	if player:
+		player.set_move_input(Vector2.ZERO)
