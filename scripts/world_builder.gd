@@ -9,6 +9,10 @@ var message_label: Label
 var wallet_label: Label
 var propellers: Array[Node3D] = []
 var sun_light: DirectionalLight3D
+var interaction_target: Node3D
+var interaction_scan_timer := 0.0
+var stamina_label: Label
+var pause_overlay: Control
 
 func _ready() -> void:
 	rng.randomize()
@@ -28,6 +32,7 @@ func _ready() -> void:
 	_build_animals()
 	_build_friendly_characters()
 	_build_opponents()
+	_build_interactables()
 	_build_player()
 	_build_hud()
 	_update_wallet()
@@ -45,6 +50,13 @@ func _process(delta: float) -> void:
 	for wing in get_tree().get_nodes_in_group("bird_wings"):
 		if is_instance_valid(wing):
 			wing.rotation.z = sin(wind_time * 9.0 + wing.global_position.x) * 0.55
+	for marker in get_tree().get_nodes_in_group("field_markers"):
+		if is_instance_valid(marker):
+			marker.rotation.y += delta * 0.7
+	interaction_scan_timer -= delta
+	if interaction_scan_timer <= 0.0:
+		interaction_scan_timer = 0.25
+		_refresh_nearby_interactable()
 
 func _material(key: String, color: Color, roughness := 0.88, metallic := 0.0) -> StandardMaterial3D:
 	if materials.has(key):
@@ -682,6 +694,154 @@ func _build_opponents() -> void:
 			_add_mesh(bot, "RobotLeg", _cylinder_mesh(0.16, 0.2, 0.9), red, Vector3(side * 0.3, 0.45, 0))
 	_add_label("ROGUE SURVEYOR PATROL", Vector3(-26, 5, -15), Color(1.0, 0.55, 0.42))
 
+func _make_field_interactable(item_id: String, title: String, pos: Vector3, kind: String, payout: int, inventory_key := "") -> void:
+	if kind == "site" and GameState.discovered_sites.has(item_id):
+		return
+	if kind == "item" and GameState.collected_items.has(item_id):
+		return
+	var root := Node3D.new()
+	root.name = "Field_" + item_id
+	root.position = pos + Vector3(0.0, 1.15, 0.0)
+	root.set_meta("item_id", item_id)
+	root.set_meta("title", title)
+	root.set_meta("kind", kind)
+	root.set_meta("payout", payout)
+	root.set_meta("inventory_key", inventory_key)
+	root.add_to_group("field_interactables")
+	add_child(root)
+	var marker := Node3D.new()
+	marker.name = "RotatingMarker"
+	marker.add_to_group("field_markers")
+	root.add_child(marker)
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(0.1, 0.75, 0.85) if kind == "item" else Color(1.0, 0.72, 0.2)
+	glow.emission_enabled = true
+	glow.emission = glow.albedo_color
+	glow.emission_energy_multiplier = 1.35
+	glow.roughness = 0.28
+	_add_mesh(marker, "BeaconRing", _cylinder_mesh(0.72, 0.72, 0.08), glow, Vector3(0, 0.0, 0), Vector3(1.0, 1.0, 1.0))
+	_add_mesh(marker, "BeaconCore", _sphere_mesh(), glow, Vector3(0, 0.82, 0), Vector3(0.24, 0.24, 0.24))
+	var label := Label3D.new()
+	label.text = title
+	label.position = Vector3(0, 1.45, 0)
+	label.font_size = 30
+	label.pixel_size = 0.006
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.modulate = Color(1.0, 0.92, 0.68)
+	root.add_child(label)
+
+func _build_interactables() -> void:
+	_make_field_interactable("trailhead_camp", "EXPEDITION TRAILHEAD", Vector3(0, _terrain_height(0, 44), 44), "site", 15)
+	_make_field_interactable("professor_kato_lab", "PROFESSOR KATO'S LAB", Vector3(-70, _terrain_height(-70, -52), -52), "site", 20)
+	_make_field_interactable("river_waterfall", "THE GREAT WATERFALL", Vector3(38, -1.0, -120), "site", 20)
+	_make_field_interactable("wildverse_town", "WILDVERSE TOWN", Vector3(96, _terrain_height(96, 25), 25), "site", 15)
+	_make_field_interactable("frostbound_peak", "FROSTBOUND PEAK", Vector3(0, 0.4, -106), "site", 25)
+	_make_field_interactable("bee_grove", "THE BEEKEEPER'S GROVE", Vector3(-92, _terrain_height(-92, 8), 8), "site", 15)
+	_make_field_interactable("savannah_habitat", "SAVANNAH WILDLIFE HABITAT", Vector3(105, _terrain_height(105, -62), -62), "site", 20)
+	_make_field_interactable("blue_crystal", "BLUE CRYSTAL SAMPLE", Vector3(-16, _terrain_height(-16, -84), -84), "item", 5, "Crystal fragments")
+	_make_field_interactable("rare_feather", "RARE BIRD FEATHER", Vector3(20, _terrain_height(20, 14), 14), "item", 5, "Rare feathers")
+	_make_field_interactable("medicinal_flower", "MEDICINAL FLOWER", Vector3(-40, _terrain_height(-40, 70), 70), "item", 5, "Medicinal flowers")
+	_make_field_interactable("lab_sample", "LAB RESEARCH SAMPLE", Vector3(-58, _terrain_height(-58, -52), -52), "item", 8, "Research samples")
+
+func _refresh_nearby_interactable() -> void:
+	if not is_instance_valid(player) or not is_instance_valid(message_label):
+		return
+	var closest: Node3D
+	var closest_distance := 6.0
+	for candidate in get_tree().get_nodes_in_group("field_interactables"):
+		if not is_instance_valid(candidate):
+			continue
+		var distance := player.global_position.distance_to(candidate.global_position)
+		if distance < closest_distance:
+			closest_distance = distance
+			closest = candidate
+	if closest != interaction_target:
+		interaction_target = closest
+		if is_instance_valid(interaction_target):
+			message_label.text = "NEARBY: " + str(interaction_target.get_meta("title")) + "  |  TAP INTERACT"
+		else:
+			message_label.text = "Explore the Wildverse. Find your own path."
+
+func _interact() -> void:
+	if not is_instance_valid(interaction_target):
+		message_label.text = "Move closer to a glowing field marker to interact."
+		return
+	var item_id := str(interaction_target.get_meta("item_id"))
+	var title := str(interaction_target.get_meta("title"))
+	var kind := str(interaction_target.get_meta("kind"))
+	var payout := int(interaction_target.get_meta("payout"))
+	var success := false
+	if kind == "site":
+		success = GameState.discover_site(item_id, title, payout)
+		message_label.text = "DISCOVERY LOGGED: " + title + "  +" + str(payout) + " CR" if success else "THIS LOCATION IS ALREADY IN YOUR FIELD JOURNAL."
+	else:
+		var inventory_key := str(interaction_target.get_meta("inventory_key"))
+		success = GameState.collect_field_item(item_id, title, inventory_key, payout)
+		message_label.text = "RESEARCH ITEM COLLECTED: " + title + "  +" + str(payout) + " CR" if success else "YOU HAVE ALREADY COLLECTED THIS ITEM."
+	if success:
+		interaction_target.queue_free()
+		interaction_target = null
+	_update_wallet()
+
+func _jump() -> void:
+	if is_instance_valid(player):
+		player.call("request_jump")
+
+func _sprint_start() -> void:
+	if is_instance_valid(player):
+		player.call("set_sprint", true)
+
+func _sprint_end() -> void:
+	if is_instance_valid(player):
+		player.call("set_sprint", false)
+
+func _toggle_pause() -> void:
+	if get_tree().paused:
+		_resume_game()
+	else:
+		get_tree().paused = true
+		if is_instance_valid(pause_overlay):
+			pause_overlay.visible = true
+
+func _resume_game() -> void:
+	get_tree().paused = false
+	if is_instance_valid(pause_overlay):
+		pause_overlay.visible = false
+
+func _build_pause_overlay(root: Control) -> void:
+	pause_overlay = ColorRect.new()
+	pause_overlay.name = "PauseOverlay"
+	pause_overlay.color = Color(0.015, 0.035, 0.025, 0.9)
+	pause_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pause_overlay.visible = false
+	pause_overlay.process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+	root.add_child(pause_overlay)
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER)
+	panel.position = Vector2(-190, -155)
+	panel.size = Vector2(380, 310)
+	pause_overlay.add_child(panel)
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 16)
+	panel.add_child(content)
+	var heading := Label.new()
+	heading.text = "EXPEDITION PAUSED"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	content.add_child(heading)
+	var resume := Button.new()
+	resume.text = "RESUME EXPEDITION"
+	resume.custom_minimum_size = Vector2(0, 54)
+	content.add_child(resume)
+	resume.pressed.connect(_resume_game)
+	var menu := Button.new()
+	menu.text = "RETURN TO MAIN MENU"
+	menu.custom_minimum_size = Vector2(0, 54)
+	content.add_child(menu)
+	menu.pressed.connect(func():
+		_resume_game()
+		_open_menu()
+	)
+
 func _build_player() -> void:
 	player = CharacterBody3D.new()
 	player.name = "PlayerCharacter"
@@ -749,6 +909,11 @@ func _build_hud() -> void:
 	wallet_label.add_theme_color_override("font_color", Color(1, 0.88, 0.5))
 	wallet_label.add_theme_font_size_override("font_size", 22)
 	top.add_child(wallet_label)
+	stamina_label = Label.new()
+	stamina_label.text = "STAMINA: 100%"
+	stamina_label.add_theme_color_override("font_color", Color(0.68, 0.92, 0.82))
+	stamina_label.add_theme_font_size_override("font_size", 18)
+	top.add_child(stamina_label)
 	_add_hud_button(top, "MISSIONS", _open_missions)
 	_add_hud_button(top, "WILDLIFE", _open_wildlife)
 	_add_hud_button(top, "INVENTORY", _open_inventory)
@@ -785,14 +950,17 @@ func _build_hud() -> void:
 	var actions := VBoxContainer.new()
 	actions.anchor_left = 1.0
 	actions.anchor_right = 1.0
-	actions.anchor_top = 0.69
+	actions.anchor_top = 0.60
 	actions.anchor_bottom = 0.98
-	actions.offset_left = -205
-	actions.offset_right = -12
+	actions.offset_left = -145
+	actions.offset_right = -8
 	actions.add_theme_constant_override("separation", 7)
 	root.add_child(actions)
-	_add_hud_button(actions, "DISCOVER", _discover)
-	_add_hud_button(actions, "STOP", _stop_movement)
+	_add_hud_button(actions, "INTERACT", _interact)
+	_add_hud_button(actions, "JUMP", _jump)
+	_add_hold_hud_button(actions, "SPRINT", _sprint_start, _sprint_end)
+	_add_hud_button(actions, "PAUSE", _toggle_pause)
+	_build_pause_overlay(root)
 
 func _add_hud_button(parent: Control, caption: String, callback: Callable) -> void:
 	var button := Button.new()
@@ -801,6 +969,15 @@ func _add_hud_button(parent: Control, caption: String, callback: Callable) -> vo
 	button.focus_mode = Control.FOCUS_NONE
 	parent.add_child(button)
 	button.pressed.connect(callback)
+
+func _add_hold_hud_button(parent: Control, caption: String, pressed_callback: Callable, released_callback: Callable) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(118, 46)
+	button.focus_mode = Control.FOCUS_NONE
+	parent.add_child(button)
+	button.button_down.connect(pressed_callback)
+	button.button_up.connect(released_callback)
 
 func _add_blank_control(parent: Control) -> void:
 	var blank := Control.new()
@@ -819,11 +996,11 @@ func _add_move_button(parent: Control, caption: String, direction: Vector2) -> v
 func _update_wallet() -> void:
 	if wallet_label:
 		wallet_label.text = "CREDITS: " + str(GameState.credits) + " CR"
+	if stamina_label and is_instance_valid(player):
+		stamina_label.text = "STAMINA: " + str(roundi(player.call("get_stamina"))) + "%"
 
 func _discover() -> void:
-	GameState.record_discovery()
-	_update_wallet()
-	message_label.text = "Field discovery recorded. Check your missions and rewards!"
+	_interact()
 
 func _open_missions() -> void:
 	get_tree().change_scene_to_file("res://scenes/missions.tscn")
@@ -839,6 +1016,10 @@ func _open_rewards() -> void:
 	get_tree().change_scene_to_file("res://scenes/rewards.tscn")
 
 func _open_menu() -> void:
+	if is_instance_valid(player):
+		GameState.player_stamina = player.call("get_stamina")
+		GameState.save_game()
+	get_tree().paused = false
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 
 func _stop_movement() -> void:
