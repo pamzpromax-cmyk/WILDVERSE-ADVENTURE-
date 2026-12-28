@@ -277,7 +277,7 @@ func get_local_date_key() -> String:
 
 func get_daily_reward_amount() -> int:
 	var rewards := [20, 25, 30, 40, 50, 65, 100]
-	return int(rewards[mini(daily_reward_streak, rewards.size() - 1)])
+	return int(rewards[mini(maxi(daily_reward_streak - 1, 0), rewards.size() - 1)])
 
 func can_claim_daily_reward() -> bool:
 	return daily_reward_last_claim_date != get_local_date_key()
