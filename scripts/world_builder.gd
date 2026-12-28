@@ -15,6 +15,9 @@ var stamina_label: Label
 var health_label: Label
 var hazard_damage_timer := 0.0
 var pause_overlay: Control
+var jeep: CharacterBody3D
+var player_camera: Camera3D
+var driving_vehicle := false
 
 func _ready() -> void:
 	rng.randomize()
@@ -65,7 +68,7 @@ func _process(delta: float) -> void:
 			stamina_label.text = "STAMINA: " + str(roundi(player.call("get_stamina"))) + "%"
 
 func _update_hazards(delta: float) -> void:
-	if not is_instance_valid(player) or get_tree().paused:
+	if not is_instance_valid(player) or driving_vehicle or get_tree().paused:
 		return
 	hazard_damage_timer = maxf(0.0, hazard_damage_timer - delta)
 	var nearest_distance := 9999.0
@@ -487,25 +490,45 @@ func _build_ice_region() -> void:
 	_add_humanoid(self, "Ice Ranger", Vector3(12, 0.55, -112), Color(0.18, 0.49, 0.68), Color(0.55, 0.34, 0.22), Color(0.92, 0.95, 0.98))
 
 func _build_vehicles() -> void:
-	_build_jeep(Vector3(56, _terrain_height(56, 36), 36))
+	_build_jeep(Vector3(5.0, _terrain_height(5.0, 56.0), 56.0))
 	_build_plane(Vector3(-18, _terrain_height(-18, -64) + 12.0, -64))
 	_build_boat(Vector3(38, -1.0, 26))
 
 func _build_jeep(pos: Vector3) -> void:
-	var vehicle := Node3D.new()
-	vehicle.name = "TrailJeep"
-	vehicle.position = pos
-	add_child(vehicle)
-	var paint := _material("jeep_paint", Color(0.78, 0.29, 0.08), 0.42, 0.12)
+	jeep = CharacterBody3D.new()
+	jeep.name = "TrailJeep"
+	jeep.position = pos
+	jeep.set_script(load("res://scripts/vehicle_controller.gd"))
+	var body_collision := CollisionShape3D.new()
+	var body_shape := BoxShape3D.new()
+	body_shape.size = Vector3(2.5, 1.2, 4.8)
+	body_collision.shape = body_shape
+	body_collision.position = Vector3(0, 1.25, 0)
+	jeep.add_child(body_collision)
+	add_child(jeep)
+	var paint := _material("jeep_paint", Color(0.48, 0.30, 0.12), 0.42, 0.12)
 	var rubber := _material("tyres", Color(0.035, 0.04, 0.04))
 	var glass := _material("vehicle_glass", Color(0.1, 0.3, 0.38), 0.18)
-	_add_mesh(vehicle, "Chassis", _box_mesh(Vector3(4.2, 1.0, 6.0)), paint, Vector3(0, 1.3, 0))
-	_add_mesh(vehicle, "Cabin", _box_mesh(Vector3(3.6, 1.7, 2.8)), paint, Vector3(0, 2.5, -0.5))
-	_add_mesh(vehicle, "Windscreen", _box_mesh(Vector3(3.1, 1.2, 0.12)), glass, Vector3(0, 2.55, 0.95))
+	var trim := _material("jeep_trim", Color(0.13, 0.15, 0.13), 0.58, 0.18)
+	_add_mesh(jeep, "Chassis", _box_mesh(Vector3(4.2, 1.0, 6.0)), paint, Vector3(0, 1.3, 0))
+	_add_mesh(jeep, "Cabin", _box_mesh(Vector3(3.6, 1.7, 2.8)), paint, Vector3(0, 2.5, -0.5))
+	_add_mesh(jeep, "Windscreen", _box_mesh(Vector3(3.1, 1.2, 0.12)), glass, Vector3(0, 2.55, -1.92))
+	_add_mesh(jeep, "FrontBumper", _box_mesh(Vector3(4.35, 0.3, 0.28)), trim, Vector3(0, 0.92, -3.05))
+	_add_mesh(jeep, "RearBumper", _box_mesh(Vector3(4.35, 0.3, 0.28)), trim, Vector3(0, 0.92, 3.05))
+	_add_mesh(jeep, "RoofRack", _box_mesh(Vector3(2.8, 0.12, 2.3)), trim, Vector3(0, 3.42, -0.5))
 	for x in [-1.8, 1.8]:
 		for z in [-2.0, 2.0]:
-			_add_mesh(vehicle, "Tyre", _cylinder_mesh(0.75, 0.75, 0.42), rubber, Vector3(x, 0.72, z), Vector3.ONE, Vector3(0, 0, PI * 0.5))
-	_add_label("JEEP", pos + Vector3(0, 3.9, 0), Color(1, 0.9, 0.7))
+			_add_mesh(jeep, "Tyre", _cylinder_mesh(0.75, 0.75, 0.42), rubber, Vector3(x, 0.72, z), Vector3.ONE, Vector3(0, 0, PI * 0.5))
+	var vehicle_camera := Camera3D.new()
+	vehicle_camera.name = "VehicleCamera"
+	vehicle_camera.position = Vector3(0, 4.1, 9.2)
+	vehicle_camera.rotation_degrees.x = -17
+	vehicle_camera.current = false
+	vehicle_camera.position_smoothing_enabled = true
+	vehicle_camera.position_smoothing_speed = 7.0
+	jeep.add_child(vehicle_camera)
+	jeep.set("drive_camera", vehicle_camera)
+	_add_label("FIELD JEEP", pos + Vector3(0, 4.0, 0), Color(1, 0.9, 0.7))
 
 func _build_plane(pos: Vector3) -> void:
 	var plane := Node3D.new()
@@ -842,13 +865,51 @@ func _use_medkit() -> void:
 		health_label.text = "HEALTH: " + str(roundi(GameState.player_health)) + "%"
 	message_label.text = "FIRST AID USED. HEALTH RESTORED."
 
+func _toggle_vehicle() -> void:
+	if not is_instance_valid(jeep) or not is_instance_valid(player):
+		return
+	var vehicle_camera := jeep.get_node_or_null("VehicleCamera") as Camera3D
+	if driving_vehicle:
+		jeep.call("set_drive_input", 0.0, 0.0)
+		driving_vehicle = false
+		player.global_position = jeep.global_position + jeep.global_basis.x * 3.2 + Vector3(0, 0.2, 0)
+		player.rotation.y = jeep.rotation.y
+		player.velocity = Vector3.ZERO
+		player.visible = true
+		player.set_physics_process(true)
+		if vehicle_camera:
+			vehicle_camera.current = false
+		player_camera.current = true
+		message_label.text = "YOU LEFT THE FIELD JEEP."
+		return
+	if player.global_position.distance_to(jeep.global_position) > 8.0:
+		message_label.text = "MOVE CLOSER TO THE FIELD JEEP TO DRIVE IT."
+		return
+	jeep.global_position = player.global_position
+	jeep.rotation.y = player.rotation.y
+	jeep.velocity = Vector3.ZERO
+	player.visible = false
+	player.set_physics_process(false)
+	player_camera.current = false
+	if vehicle_camera:
+		vehicle_camera.current = true
+	driving_vehicle = true
+	message_label.text = "DRIVING FIELD JEEP — USE THE D-PAD TO STEER AND MOVE."
+
+func _set_move_input(direction: Vector2) -> void:
+	if driving_vehicle and is_instance_valid(jeep):
+		jeep.call("set_drive_input", direction.y, direction.x)
+	elif is_instance_valid(player):
+		player.call("set_move_input", direction)
+
 func _jump() -> void:
 	if is_instance_valid(player):
 		player.call("request_jump")
 
 func _sprint_start() -> void:
-	if is_instance_valid(player):
-		player.call("set_sprint", true)
+	if driving_vehicle or not is_instance_valid(player):
+		return
+	player.call("set_sprint", true)
 
 func _sprint_end() -> void:
 	if is_instance_valid(player):
@@ -949,14 +1010,14 @@ func _build_player() -> void:
 	name_tag.outline_size = 5
 	name_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	visual.add_child(name_tag)
-	var camera := Camera3D.new()
-	camera.name = "FollowCamera"
-	camera.position = Vector3(0, 3.8, 8.2)
-	camera.rotation_degrees.x = -18
-	camera.current = true
-	camera.position_smoothing_enabled = true
-	camera.position_smoothing_speed = 8.0
-	player.add_child(camera)
+	player_camera = Camera3D.new()
+	player_camera.name = "FollowCamera"
+	player_camera.position = Vector3(0, 3.8, 8.2)
+	player_camera.rotation_degrees.x = -18
+	player_camera.current = true
+	player_camera.position_smoothing_enabled = true
+	player_camera.position_smoothing_speed = 8.0
+	player.add_child(player_camera)
 
 func _add_label(text_value: String, pos: Vector3, tint: Color) -> void:
 	var label := Label3D.new()
@@ -1036,13 +1097,14 @@ func _build_hud() -> void:
 	var actions := VBoxContainer.new()
 	actions.anchor_left = 1.0
 	actions.anchor_right = 1.0
-	actions.anchor_top = 0.60
+	actions.anchor_top = 0.51
 	actions.anchor_bottom = 0.98
 	actions.offset_left = -145
 	actions.offset_right = -8
 	actions.add_theme_constant_override("separation", 7)
 	root.add_child(actions)
 	_add_hud_button(actions, "INTERACT", _interact)
+	_add_hud_button(actions, "VEHICLE", _toggle_vehicle)
 	_add_hud_button(actions, "JUMP", _jump)
 	_add_hud_button(actions, "USE MEDKIT", _use_medkit)
 	_add_hold_hud_button(actions, "SPRINT", _sprint_start, _sprint_end)
@@ -1077,8 +1139,8 @@ func _add_move_button(parent: Control, caption: String, direction: Vector2) -> v
 	button.custom_minimum_size = Vector2(62, 54)
 	button.focus_mode = Control.FOCUS_NONE
 	parent.add_child(button)
-	button.button_down.connect(func(): player.call("set_move_input", direction))
-	button.button_up.connect(func(): player.call("set_move_input", Vector2.ZERO))
+	button.button_down.connect(func(): _set_move_input(direction))
+	button.button_up.connect(func(): _set_move_input(Vector2.ZERO))
 
 func _update_wallet() -> void:
 	if wallet_label:
@@ -1105,6 +1167,8 @@ func _open_rewards() -> void:
 	get_tree().change_scene_to_file("res://scenes/rewards.tscn")
 
 func _open_menu() -> void:
+	if driving_vehicle:
+		_toggle_vehicle()
 	if is_instance_valid(player):
 		GameState.player_stamina = player.call("get_stamina")
 		GameState.save_game()
@@ -1112,5 +1176,6 @@ func _open_menu() -> void:
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 
 func _stop_movement() -> void:
-	if player:
-		player.set_move_input(Vector2.ZERO)
+	_set_move_input(Vector2.ZERO)
+	if is_instance_valid(player):
+		player.call("set_sprint", false)
