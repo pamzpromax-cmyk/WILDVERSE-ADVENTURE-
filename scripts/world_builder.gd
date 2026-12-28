@@ -1020,12 +1020,12 @@ func _build_player() -> void:
 	visual.add_child(name_tag)
 	player_camera = Camera3D.new()
 	player_camera.name = "FollowCamera"
-	player_camera.position = Vector3(0, 3.8, 8.2)
-	player_camera.rotation_degrees.x = -18
+	player_camera.set_script(load("res://scripts/camera_follow.gd"))
+	player_camera.set("follow_target", player)
+	player_camera.set("follow_offset", Vector3(0, 3.8, 8.2))
+	player_camera.set("look_height", 1.55)
 	player_camera.current = true
-	player_camera.position_smoothing_enabled = true
-	player_camera.position_smoothing_speed = 8.0
-	player.add_child(player_camera)
+	add_child(player_camera)
 
 func _add_label(text_value: String, pos: Vector3, tint: Color) -> void:
 	var label := Label3D.new()
