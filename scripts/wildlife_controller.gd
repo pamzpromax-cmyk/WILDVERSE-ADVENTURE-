@@ -9,7 +9,7 @@ var wait_time := 0.0
 
 func _ready() -> void:
 	home_position = global_position
-	visual_root = get_node_or_null("VisualRoot")
+	visual_root = get_node_or_null("VisualRoot") as Node3D
 	_choose_destination()
 
 func _process(delta: float) -> void:
