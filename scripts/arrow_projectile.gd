@@ -12,7 +12,7 @@ func _ready() -> void:
 func configure(world: Node3D, direction: Vector3, damage_amount: float) -> void:
 	world_root = world
 	damage = damage_amount
-	velocity = direction.normalized() * 34.0 + Vector3.UP * 2.2
+	velocity = direction.normalized() * 34.0 + Vector3.UP * 1.0
 
 func _physics_process(delta: float) -> void:
 	if spent or not is_instance_valid(world_root):
@@ -24,7 +24,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var previous := global_position
-	velocity.y -= 12.0 * delta
+	velocity.y -= 2.8 * delta
 	global_position += velocity * delta
 	if velocity.length_squared() > 0.01:
 		look_at(global_position + velocity, Vector3.UP)
