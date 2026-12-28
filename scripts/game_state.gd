@@ -282,9 +282,25 @@ func get_local_date_key() -> String:
 	var date := Time.get_date_dict_from_system()
 	return "%04d-%02d-%02d" % [int(date.year), int(date.month), int(date.day)]
 
+func _get_next_daily_streak() -> int:
+	var today := get_local_date_key()
+	if daily_reward_last_claim_date.is_empty():
+		return 1
+	if daily_reward_last_claim_date == today:
+		return maxi(1, daily_reward_streak)
+	var previous := daily_reward_last_claim_date.split("-")
+	var current := today.split("-")
+	if previous.size() != 3 or current.size() != 3:
+		return 1
+	var previous_date := {"year": int(previous[0]), "month": int(previous[1]), "day": int(previous[2]), "hour": 0, "minute": 0, "second": 0}
+	var current_date := {"year": int(current[0]), "month": int(current[1]), "day": int(current[2]), "hour": 0, "minute": 0, "second": 0}
+	var day_gap := int((Time.get_unix_time_from_datetime_dict(current_date) - Time.get_unix_time_from_datetime_dict(previous_date)) / 86400.0)
+	return daily_reward_streak + 1 if day_gap == 1 else 1
+
 func get_daily_reward_amount() -> int:
 	var rewards := [20, 25, 30, 40, 50, 65, 100]
-	return int(rewards[mini(maxi(daily_reward_streak - 1, 0), rewards.size() - 1)])
+	var reward_streak := _get_next_daily_streak()
+	return int(rewards[mini(maxi(reward_streak - 1, 0), rewards.size() - 1)])
 
 func can_claim_daily_reward() -> bool:
 	return daily_reward_last_claim_date != get_local_date_key()
@@ -293,17 +309,9 @@ func claim_daily_reward() -> bool:
 	var today := get_local_date_key()
 	if daily_reward_last_claim_date == today:
 		return false
-	if not daily_reward_last_claim_date.is_empty():
-		var previous := daily_reward_last_claim_date.split("-")
-		var current := today.split("-")
-		if previous.size() == 3 and current.size() == 3:
-			var previous_date := {"year": int(previous[0]), "month": int(previous[1]), "day": int(previous[2]), "hour": 0, "minute": 0, "second": 0}
-			var current_date := {"year": int(current[0]), "month": int(current[1]), "day": int(current[2]), "hour": 0, "minute": 0, "second": 0}
-			var day_gap := int((Time.get_unix_time_from_datetime_dict(current_date) - Time.get_unix_time_from_datetime_dict(previous_date)) / 86400.0)
-			daily_reward_streak = daily_reward_streak + 1 if day_gap == 1 else 1
-	else:
-		daily_reward_streak = 1
+	var next_streak := _get_next_daily_streak()
 	var payout := get_daily_reward_amount()
+	daily_reward_streak = next_streak
 	daily_reward_last_claim_date = today
 	award_credits(payout)
 	save_game()
