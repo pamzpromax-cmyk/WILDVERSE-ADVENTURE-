@@ -1,0 +1,23 @@
+name: Godot project validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  headless-validation:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+      - name: Import resources and parse scripts
+        run: godot --headless --editor --path . --quit
+      - name: Launch main menu smoke test
+        run: godot --headless --path . --quit-after 120
+      - name: Launch 3D world smoke test
+        run: godot --headless --path . res://scenes/world_3d.tscn --quit-after 180
