@@ -31,8 +31,8 @@ func _refresh() -> void:
 	_set_mission("MissionThree", MISSIONS[2])
 
 func _set_mission(node_name: String, mission: Dictionary) -> void:
-	var card: Control = $Page/Content.get_node(node_name)
-	var claim_button: Button = card.get_node("Body/ClaimButton")
+	var card := $Page/Content.get_node(node_name) as Control
+	var claim_button := card.get_node("Body/ClaimButton") as Button
 	var mission_id := str(mission.id)
 	var required := int(mission.required)
 	if GameState.completed_missions.has(mission_id):
