@@ -817,8 +817,8 @@ func _build_interactables() -> void:
 	_make_field_interactable("medkit_camp", "FIRST AID KIT", Vector3(8, _terrain_height(8, 48), 48), "item", 3, "Medkits")
 	_make_field_interactable("medkit_lab", "FIRST AID KIT", Vector3(-58, _terrain_height(-58, -43), -43), "item", 3, "Medkits")
 	_make_field_interactable("medkit_town", "FIRST AID KIT", Vector3(101, _terrain_height(101, 35), 35), "item", 3, "Medkits")
-	_make_field_interactable("arrow_bundle_camp", "ARROW BUNDLE", Vector3(5, _terrain_height(5, 50), 50), "item", 4, "Arrows", 8)
-	_make_field_interactable("stun_cells_camp", "STUN RIFLE CELL CRATE", Vector3(-6, _terrain_height(-6, 50), 50), "item", 4, "Stun Rifle Cells", 12)
+	_make_field_interactable("arrow_bundle_camp", "ARROW BUNDLE", Vector3(1, _terrain_height(1, 53), 53), "item", 4, "Arrows", 8)
+	_make_field_interactable("stun_cells_camp", "STUN RIFLE CELL CRATE", Vector3(-2, _terrain_height(-2, 53), 53), "item", 4, "Stun Rifle Cells", 12)
 
 func _refresh_nearby_interactable() -> void:
 	if not is_instance_valid(player) or not is_instance_valid(message_label):
@@ -1201,6 +1201,12 @@ func _build_player() -> void:
 		_add_mesh(visual, "ChestEmblem", _cylinder_mesh(0.12, 0.12, 0.045), gold_trim, Vector3(-0.22, 1.58, -0.395), Vector3.ONE, Vector3(PI * 0.5, 0, 0))
 		_add_mesh(visual, "ExpeditionBackpack", _box_mesh(Vector3(0.52, 0.66, 0.28)), field_gear, Vector3(0, 1.48, 0.38))
 		_add_mesh(visual, "BackpackTopRoll", _cylinder_mesh(0.12, 0.12, 0.48), canvas, Vector3(0, 1.83, 0.43), Vector3.ONE, Vector3(0, 0, PI * 0.5))
+		_add_mesh(visual, "ArrowQuiver", _cylinder_mesh(0.13, 0.17, 0.58), leather, Vector3(0.34, 1.57, 0.56), Vector3.ONE, Vector3(0.12, 0, -0.16))
+		_add_mesh(visual, "QuiverRim", _cylinder_mesh(0.14, 0.14, 0.06), gold_trim, Vector3(0.34, 1.88, 0.56))
+		for arrow_index in range(3):
+			var arrow_x := 0.27 + float(arrow_index) * 0.065
+			_add_mesh(visual, "SpareArrowShaft", _cylinder_mesh(0.012, 0.012, 0.48), bow_wood if materials.has("field_bow_wood") else leather, Vector3(arrow_x, 2.12, 0.56))
+			_add_mesh(visual, "SpareArrowFletching", _box_mesh(Vector3(0.055, 0.10, 0.018)), gold_trim, Vector3(arrow_x, 2.31, 0.56))
 		_add_mesh(visual, "UtilityBelt", _box_mesh(Vector3(0.74, 0.12, 0.46)), gold_trim, Vector3(0, 0.92, 0))
 		_add_mesh(visual, "BeltBuckle", _box_mesh(Vector3(0.13, 0.09, 0.035)), leather, Vector3(0, 0.93, -0.245))
 		_add_mesh(visual, "LeftUtilityPouch", _box_mesh(Vector3(0.16, 0.20, 0.14)), leather, Vector3(-0.39, 0.91, 0))
