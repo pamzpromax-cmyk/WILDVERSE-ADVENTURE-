@@ -19,6 +19,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          apt-get update
+          apt-get install -y --no-install-recommends curl ca-certificates
           chmod +x scripts/fetch_mobile_assets.sh
           scripts/fetch_mobile_assets.sh
 
