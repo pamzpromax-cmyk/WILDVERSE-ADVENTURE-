@@ -42,6 +42,7 @@ func _ready() -> void:
 	_build_city()
 	_build_frontier_hub()
 	_build_frontier_regions()
+	_build_realistic_landmark_vegetation()
 	_build_professor_lab()
 	_build_ice_region()
 	_build_vehicles()
@@ -637,6 +638,36 @@ func _build_frontier_regions() -> void:
 		for post_index in range(5):
 			_add_mesh(self, "JettyPost", _cylinder_mesh(0.12, 0.14, 1.1), timber, delta + Vector3(rail_side * 2.35, 0.2, 2 + float(post_index) * 4))
 	_add_label("MANGROVE DELTA HARBOUR", delta + Vector3(0, 6.2, -5), Color(0.75, 0.9, 0.82))
+
+func _build_realistic_landmark_vegetation() -> void:
+	# These low-LOD African trees add recognizable silhouettes without loading their
+	# high-poly source meshes on a mobile device.
+	for index in range(3):
+		var baobab_positions := [
+			Vector2(150, -90),
+			Vector2(190, -35),
+			Vector2(122, -142)
+		]
+		var baobab_pos: Vector2 = baobab_positions[index]
+		_instance_glb_asset(self, "res://assets/models/baobab_tree_lod2.glb", "AfricanBaobab_" + str(index + 1), Vector3(baobab_pos.x, _terrain_height(baobab_pos.x, baobab_pos.y), baobab_pos.y), Vector3.ONE * 0.82, float(index) * 0.7)
+	var acacia_positions := [
+		Vector2(74, -83),
+		Vector2(142, 37),
+		Vector2(196, 88),
+		Vector2(112, -18)
+	]
+	for index in range(acacia_positions.size()):
+		var acacia_pos: Vector2 = acacia_positions[index]
+		_instance_glb_asset(self, "res://assets/models/umbrella_acacia_lod2.glb", "SavannahAcacia_" + str(index + 1), Vector3(acacia_pos.x, _terrain_height(acacia_pos.x, acacia_pos.y), acacia_pos.y), Vector3.ONE * 0.88, float(index) * 0.9)
+	var mangrove_positions := [
+		Vector2(143, 143),
+		Vector2(190, 145),
+		Vector2(145, 190),
+		Vector2(198, 188)
+	]
+	for index in range(mangrove_positions.size()):
+		var mangrove_pos: Vector2 = mangrove_positions[index]
+		_instance_glb_asset(self, "res://assets/models/mangrove_tree_lod2.glb", "DeltaMangrove_" + str(index + 1), Vector3(mangrove_pos.x, _terrain_height(mangrove_pos.x, mangrove_pos.y), mangrove_pos.y), Vector3.ONE * 0.82, float(index) * 0.75)
 
 func _build_professor_lab() -> void:
 	var base := Vector3(-70, _terrain_height(-70, -52), -52)
