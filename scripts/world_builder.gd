@@ -49,6 +49,11 @@ func _ready() -> void:
 	_build_interactables()
 	_build_player()
 	_build_hud()
+	var pause_input_router := Node.new()
+	pause_input_router.name = "PauseInputRouter"
+	pause_input_router.process_mode = Node.PROCESS_MODE_ALWAYS
+	pause_input_router.set_script(load("res://scripts/pause_input.gd"))
+	add_child(pause_input_router)
 	_update_wallet()
 
 func _process(delta: float) -> void:
