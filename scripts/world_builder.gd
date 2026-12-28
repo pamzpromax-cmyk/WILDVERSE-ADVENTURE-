@@ -533,6 +533,57 @@ func _build_frontier_hub() -> void:
 	_add_humanoid(self, "Town Trader", saloon_pos + Vector3(-3.2, 0, -8.0), Color(0.15, 0.29, 0.24), Color(0.47, 0.28, 0.19), Color(0.84, 0.75, 0.54))
 	_add_label("MIRA • FRIENDSHIP & PICNIC DATES", saloon_pos + Vector3(2.5, 3.8, -8.0), Color(1.0, 0.76, 0.85))
 
+func _hide_mesh_descendants(root: Node) -> void:
+	for child in root.get_children():
+		if child is MeshInstance3D:
+			(child as MeshInstance3D).visible = false
+		if child is Node:
+			_hide_mesh_descendants(child)
+
+func _instance_glb_asset(parent: Node3D, asset_path: String, instance_name: String, local_position := Vector3.ZERO, local_scale := Vector3.ONE, yaw := 0.0) -> Node3D:
+	if not ResourceLoader.exists(asset_path):
+		return null
+	var packed := load(asset_path) as PackedScene
+	if packed == null:
+		push_warning("3D asset could not be loaded: " + asset_path)
+		return null
+	var instance := packed.instantiate() as Node3D
+	if instance == null:
+		push_warning("3D asset root is not Node3D: " + asset_path)
+		return null
+	instance.name = instance_name
+	instance.position = local_position
+	instance.rotation.y = yaw
+	instance.scale = local_scale
+	parent.add_child(instance)
+	return instance
+
+func _replace_visual_with_glb(parent: Node3D, asset_path: String, instance_name: String, local_position := Vector3.ZERO, local_scale := Vector3.ONE, yaw := 0.0) -> Node3D:
+	if not ResourceLoader.exists(asset_path):
+		return null
+	_hide_mesh_descendants(parent)
+	return _instance_glb_asset(parent, asset_path, instance_name, local_position, local_scale, yaw)
+
+func _play_imported_idle(root: Node) -> void:
+	var animation_player := root.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if animation_player == null:
+		return
+	for animation_name in animation_player.get_animation_list():
+		if str(animation_name).to_lower().contains("idle"):
+			animation_player.play(str(animation_name))
+			return
+
+func _add_imported_wildlife(actor_name: String, asset_path: String, pos: Vector3, model_scale := Vector3.ONE) -> Node3D:
+	var actor := Node3D.new()
+	actor.name = actor_name
+	actor.position = pos
+	actor.add_to_group("wildlife_actors")
+	add_child(actor)
+	var model := _instance_glb_asset(actor, asset_path, "RealisticModel", Vector3.ZERO, model_scale, 0.0)
+	if model:
+		_play_imported_idle(model)
+	return actor
+
 func _build_frontier_regions() -> void:
 	var timber := _material("frontier_timber", Color(0.28, 0.17, 0.09), 0.9)
 	var plaster := _material("frontier_plaster", Color(0.61, 0.54, 0.40), 0.94)
@@ -546,6 +597,12 @@ func _build_frontier_regions() -> void:
 	_add_mesh(self, "RanchStable", _box_mesh(Vector3(18, 4.2, 9)), timber, ranch + Vector3(17, 2.1, 3))
 	_add_mesh(self, "StableRoof", _box_mesh(Vector3(19, 0.35, 10)), roof, ranch + Vector3(17, 4.35, 3))
 	_add_mesh(self, "RanchWaterTrough", _box_mesh(Vector3(3.6, 0.7, 1.1)), metal, ranch + Vector3(-5, 0.4, 8))
+	var ranch_model := _replace_visual_with_glb(self, "res://assets/models/village_house_lod1.glb", "RanchTimberHouse", ranch, Vector3.ONE, 0.0)
+	if ranch_model:
+		var old_ranch := get_node_or_null("RanchHouse") as MeshInstance3D
+		var old_roof := get_node_or_null("RanchRoof") as MeshInstance3D
+		if old_ranch: old_ranch.visible = false
+		if old_roof: old_roof.visible = false
 	for fence_index in range(8):
 		_add_mesh(self, "RanchFencePost", _box_mesh(Vector3(0.18, 1.2, 0.18)), timber, ranch + Vector3(-4 + float(fence_index) * 1.2, 0.6, 11))
 	_add_label("SUNRISE RANCH & STABLES", ranch + Vector3(0, 7.0, -6), Color(1.0, 0.86, 0.6))
@@ -554,6 +611,12 @@ func _build_frontier_regions() -> void:
 	var canyon := Vector3(182, _terrain_height(182, -132), -132)
 	_add_mesh(self, "CanyonBunkhouse", _box_mesh(Vector3(15, 5.0, 10)), timber, canyon + Vector3(0, 2.5, 0))
 	_add_mesh(self, "CanyonBunkhouseRoof", _box_mesh(Vector3(16, 0.32, 11)), roof, canyon + Vector3(0, 5.1, 0))
+	var adobe_model := _replace_visual_with_glb(self, "res://assets/models/adobe_house_lod1.glb", "RedRockAdobeHouse", canyon, Vector3.ONE, 0.0)
+	if adobe_model:
+		var old_bunkhouse := get_node_or_null("CanyonBunkhouse") as MeshInstance3D
+		var old_bunkhouse_roof := get_node_or_null("CanyonBunkhouseRoof") as MeshInstance3D
+		if old_bunkhouse: old_bunkhouse.visible = false
+		if old_bunkhouse_roof: old_bunkhouse_roof.visible = false
 	_add_mesh(self, "CanyonWatchTower", _box_mesh(Vector3(3.0, 12, 3.0)), timber, canyon + Vector3(11, 6, 7))
 	_add_mesh(self, "CanyonWatchDeck", _box_mesh(Vector3(5.0, 0.3, 5.0)), metal, canyon + Vector3(11, 10, 7))
 	_add_mesh(self, "CanyonWatchRoof", _box_mesh(Vector3(5.5, 0.28, 5.5)), roof, canyon + Vector3(11, 12.2, 7))
@@ -563,6 +626,12 @@ func _build_frontier_regions() -> void:
 	var delta := Vector3(168, _terrain_height(168, 158), 158)
 	_add_mesh(self, "DeltaFisheryHut", _box_mesh(Vector3(10, 4.5, 8)), plaster, delta + Vector3(0, 2.25, 0))
 	_add_mesh(self, "DeltaFisheryRoof", _box_mesh(Vector3(11, 0.3, 9)), roof, delta + Vector3(0, 4.65, 0))
+	var boathouse_model := _replace_visual_with_glb(self, "res://assets/models/boathouse_lod1.glb", "DeltaTimberBoathouse", delta, Vector3.ONE, 0.0)
+	if boathouse_model:
+		var old_fishery := get_node_or_null("DeltaFisheryHut") as MeshInstance3D
+		var old_fishery_roof := get_node_or_null("DeltaFisheryRoof") as MeshInstance3D
+		if old_fishery: old_fishery.visible = false
+		if old_fishery_roof: old_fishery_roof.visible = false
 	_add_mesh(self, "DeltaJetty", _box_mesh(Vector3(5, 0.35, 18)), timber, delta + Vector3(0, 0.1, 10))
 	for rail_side in [-1.0, 1.0]:
 		for post_index in range(5):
@@ -640,6 +709,15 @@ func _build_jeep(pos: Vector3) -> void:
 	for x in [-1.8, 1.8]:
 		for z in [-2.0, 2.0]:
 			_add_mesh(jeep, "Tyre", _cylinder_mesh(0.75, 0.75, 0.42), rubber, Vector3(x, 0.72, z), Vector3.ONE, Vector3(0, 0, PI * 0.5))
+	var jeep_model := _replace_visual_with_glb(jeep, "res://assets/models/pickup_truck_lod1.glb", "ImportedPickupTruck", Vector3.ZERO, Vector3.ONE, PI)
+	if jeep_model:
+		# The imported truck is roughly 5.3 m long; keep a matching low-cost collision hull.
+		body_shape.size = Vector3(2.35, 1.95, 5.45)
+		body_collision.position = Vector3(0, 0.98, 0)
+		var model_wheels := jeep_model.find_children("*", "Node3D", true, false)
+		for wheel in model_wheels:
+			if str(wheel.name).to_lower().begins_with("wheel_") and wheel is Node3D:
+				jeep.set_meta("imported_wheel_" + str(wheel.name), wheel.get_path())
 	jeep.call("refresh_components")
 	vehicle_camera = Camera3D.new()
 	vehicle_camera.name = "VehicleCamera"
@@ -684,6 +762,13 @@ func _build_plane(pos: Vector3) -> void:
 	propellers.append(rotor)
 	_add_mesh(rotor, "PropellerBladeA", _box_mesh(Vector3(0.22, 3.5, 0.25)), _material("propeller", Color(0.08, 0.09, 0.1)), Vector3.ZERO)
 	_add_mesh(rotor, "PropellerBladeB", _box_mesh(Vector3(3.5, 0.22, 0.25)), _material("propeller", Color(0.08, 0.09, 0.1)), Vector3.ZERO)
+	var aircraft_model := _replace_visual_with_glb(plane, "res://assets/models/light_aircraft_lod1.glb", "ImportedLightAircraft", Vector3.ZERO, Vector3.ONE, PI)
+	if aircraft_model:
+		plane_shape.size = Vector3(11.3, 1.8, 8.4)
+		plane_collision.position.y = 1.25
+		var imported_propeller := aircraft_model.find_child("propeller", true, false) as Node3D
+		if imported_propeller:
+			propellers.append(imported_propeller)
 
 func _build_boat(pos: Vector3) -> void:
 	var boat := CharacterBody3D.new()
@@ -718,6 +803,10 @@ func _build_boat(pos: Vector3) -> void:
 	_add_mesh(boat, "BoatRubRailRight", _cylinder_mesh(0.075, 0.075, 6.6), dark_trim, Vector3(1.32, 0.9, 0), Vector3.ONE, Vector3(PI * 0.5, 0, 0))
 	_add_mesh(boat, "OutboardMotor", _box_mesh(Vector3(0.72, 1.3, 0.56)), dark_trim, Vector3(0, 0.45, 3.2))
 	_add_mesh(boat, "PropellerHub", _cylinder_mesh(0.13, 0.13, 0.3), dark_trim, Vector3(0, -0.12, 3.45), Vector3.ONE, Vector3(PI * 0.5, 0, 0))
+	var speedboat_model := _replace_visual_with_glb(boat, "res://assets/models/speedboat_lod1.glb", "ImportedSpeedboat", Vector3(0, 0.15, 0), Vector3.ONE, PI)
+	if speedboat_model:
+		hull_shape.size = Vector3(2.8, 1.5, 9.0)
+		hull_collision.position.y = 0.45
 	_add_label("RIVER RESCUE BOAT", pos + Vector3(0, 2.7, 0), Color(0.9, 0.95, 1.0))
 
 func _build_horse(pos: Vector3) -> void:
@@ -801,6 +890,10 @@ func _build_animals() -> void:
 	_add_crocodile(Vector3(45, -1.0, -24))
 	_add_monkey(Vector3(-55, _terrain_height(-55, 52), 52))
 	_add_arctic_fox(Vector3(-35, _terrain_height(-35, -120), -120))
+	# Imported CC0 animals supplement the original African wildlife roster.
+	_add_imported_wildlife("CanopyRoeDeer", "res://assets/models/roe_deer_lod1.glb", Vector3(-82, _terrain_height(-82, 52), 52), Vector3.ONE)
+	_add_imported_wildlife("FrontierRedFox", "res://assets/models/red_fox_lod1.glb", Vector3(-48, _terrain_height(-48, -104), -104), Vector3.ONE)
+	_add_imported_wildlife("RanchSheep", "res://assets/models/sheep_lod1.glb", Vector3(-146, _terrain_height(-146, 132), 132), Vector3.ONE)
 
 func _new_animal(name: String, pos: Vector3) -> Node3D:
 	var animal := Node3D.new()
@@ -951,8 +1044,21 @@ func _add_humanoid(parent: Node3D, character_name: String, pos: Vector3, outfit:
 	var actor := Node3D.new()
 	actor.name = character_name
 	actor.position = pos
-	actor.set_script(load("res://scripts/humanoid_animation.gd"))
 	parent.add_child(actor)
+
+	var model_path := "res://assets/models/casual_walker_lod1.glb"
+	if character_name.contains("Nia") or character_name.contains("Zuri"):
+		model_path = "res://assets/models/hiker_lod1.glb"
+	elif character_name.contains("Kito") or character_name.contains("Professor"):
+		model_path = "res://assets/models/road_worker_lod1.glb"
+	var imported_model := _instance_glb_asset(actor, model_path, "ImportedHumanCharacter")
+	if imported_model:
+		_play_imported_idle(imported_model)
+		_add_label(character_name, pos + Vector3(0, 2.25, 0), Color(1, 0.95, 0.75))
+		return actor
+
+	# Procedural fallback remains available for editor sessions before the asset fetch step.
+	actor.set_script(load("res://scripts/humanoid_animation.gd"))
 	var body_mat := _material("outfit_" + character_name, outfit)
 	var skin_mat := _material("skin_" + character_name, skin)
 	var accent_mat := _material("accent_" + character_name, accent)
