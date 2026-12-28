@@ -11,6 +11,7 @@ config/description="An original open-world wildlife and exploration adventure."
 
 [autoload]
 GameState="*res://scripts/game_state.gd"
+UINavigation="*res://scripts/ui_navigation.gd"
 
 [display]
 window/size/viewport_width=1280
