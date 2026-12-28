@@ -1,0 +1,79 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Theme" path="res://ui/wildverse_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/inventory.gd" id="2_script"]
+
+[node name="Inventory" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_theme")
+script = ExtResource("2_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.035, 0.12, 0.09, 1)
+
+[node name="Page" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = 42.0
+offset_right = -60.0
+offset_bottom = -42.0
+
+[node name="Content" type="VBoxContainer" parent="Page"]
+layout_mode = 2
+theme = ExtResource("1_theme")
+theme_override_constants/separation = 18
+
+[node name="Title" type="Label" parent="Page/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.82, 0.48, 1)
+theme_override_font_sizes/font_size = 42
+text = "EXPLORER INVENTORY"
+horizontal_alignment = 1
+
+[node name="Intro" type="Label" parent="Page/Content"]
+layout_mode = 2
+text = "Your starting field equipment"
+horizontal_alignment = 1
+
+[node name="Compass" type="PanelContainer" parent="Page/Content"]
+layout_mode = 2
+
+[node name="Text" type="Label" parent="Page/Content/Compass"]
+layout_mode = 2
+text = "COMPASS\nHelps you keep your direction on unfamiliar trails."
+
+[node name="Binoculars" type="PanelContainer" parent="Page/Content"]
+layout_mode = 2
+
+[node name="Text" type="Label" parent="Page/Content/Binoculars"]
+layout_mode = 2
+text = "BINOCULARS\nObserve wildlife from a safe distance."
+
+[node name="FieldMap" type="PanelContainer" parent="Page/Content"]
+layout_mode = 2
+
+[node name="Text" type="Label" parent="Page/Content/FieldMap"]
+layout_mode = 2
+text = "FIELD MAP\nShows explored paths and known landmarks."
+
+[node name="WaterBottle" type="PanelContainer" parent="Page/Content"]
+layout_mode = 2
+
+[node name="Text" type="Label" parent="Page/Content/WaterBottle"]
+layout_mode = 2
+text = "WATER BOTTLE\nCarry water for long expeditions."
+
+[node name="BackButton" type="Button" parent="Page/Content"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+text = "BACK TO EXPLORATION"
