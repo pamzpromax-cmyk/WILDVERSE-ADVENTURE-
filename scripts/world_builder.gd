@@ -1203,9 +1203,10 @@ func _build_player() -> void:
 		_add_mesh(visual, "BackpackTopRoll", _cylinder_mesh(0.12, 0.12, 0.48), canvas, Vector3(0, 1.83, 0.43), Vector3.ONE, Vector3(0, 0, PI * 0.5))
 		_add_mesh(visual, "ArrowQuiver", _cylinder_mesh(0.13, 0.17, 0.58), leather, Vector3(0.34, 1.57, 0.56), Vector3.ONE, Vector3(0.12, 0, -0.16))
 		_add_mesh(visual, "QuiverRim", _cylinder_mesh(0.14, 0.14, 0.06), gold_trim, Vector3(0.34, 1.88, 0.56))
+		var quiver_arrow_wood := _material("quiver_arrow_wood", Color(0.32, 0.18, 0.09), 0.82)
 		for arrow_index in range(3):
 			var arrow_x := 0.27 + float(arrow_index) * 0.065
-			_add_mesh(visual, "SpareArrowShaft", _cylinder_mesh(0.012, 0.012, 0.48), bow_wood if materials.has("field_bow_wood") else leather, Vector3(arrow_x, 2.12, 0.56))
+			_add_mesh(visual, "SpareArrowShaft", _cylinder_mesh(0.012, 0.012, 0.48), quiver_arrow_wood, Vector3(arrow_x, 2.12, 0.56))
 			_add_mesh(visual, "SpareArrowFletching", _box_mesh(Vector3(0.055, 0.10, 0.018)), gold_trim, Vector3(arrow_x, 2.31, 0.56))
 		_add_mesh(visual, "UtilityBelt", _box_mesh(Vector3(0.74, 0.12, 0.46)), gold_trim, Vector3(0, 0.92, 0))
 		_add_mesh(visual, "BeltBuckle", _box_mesh(Vector3(0.13, 0.09, 0.035)), leather, Vector3(0, 0.93, -0.245))
