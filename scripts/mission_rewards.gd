@@ -10,7 +10,7 @@ func _ready() -> void:
 	$Page/Content/MissionOne/Body/ClaimButton.pressed.connect(func(): _claim(0))
 	$Page/Content/MissionTwo/Body/ClaimButton.pressed.connect(func(): _claim(1))
 	$Page/Content/MissionThree/Body/ClaimButton.pressed.connect(func(): _claim(2))
-	$Page/Content/BackButton.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/gameplay.tscn"))
+	$Page/Content/BackButton.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/world_3d.tscn"))
 	_refresh()
 
 func _claim(index: int) -> void:
