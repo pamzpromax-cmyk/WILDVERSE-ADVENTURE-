@@ -14,7 +14,11 @@ An original open-world wildlife and exploration adventure built with Godot.
 - Mission journal with three credit-paying, one-time mission claims.
 - Credits & Rewards page with one-time discovery milestone rewards.
 - Saved credits, lifetime earnings, discoveries, completed missions and claimed rewards using a local Godot ConfigFile save.
-- Procedurally assembled 3D open world with terrain, forests, grass, river, waterfall, bridge, city, research lab, snowy region, mountains, rocks and paths.\n- Moving wildlife (elephant, giraffe, zebra, lion, buffalo, hippo, crocodile, monkey, arctic fox and birds), buzzing bees, animated trees, flying propeller and roaming opponents.\n- Original colourful explorer cast, Professor Kato, sky pilot Zuri, a trail jeep, gyro-plane and river rescue boat.\n- On-screen mobile movement controls and 3D follow camera.\n- Wildlife field guide, explorer inventory and settings page layouts.
+- Procedurally assembled 3D open world with terrain, forests, grass, river, waterfall, bridge, city, research lab, snowy region, mountains, rocks and paths.
+- Moving wildlife (elephant, giraffe, zebra, lion, buffalo, hippo, crocodile, monkey, arctic fox and birds), buzzing bees, animated trees, flying propeller and roaming opponents.
+- Original colourful explorer cast, Professor Kato, sky pilot Zuri, a trail jeep, gyro-plane and river rescue boat.
+- On-screen mobile movement controls and 3D follow camera.
+- Wildlife field guide, explorer inventory and settings page layouts.
 
 ## In-game currency and rewards
 
