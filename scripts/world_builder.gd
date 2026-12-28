@@ -903,7 +903,7 @@ func _build_pause_overlay(root: Control) -> void:
 
 func _build_player() -> void:
 	player = CharacterBody3D.new()
-	player.name = "PlayerCharacter"
+	player.name = "AmuzahPromax" if GameState.selected_character == "Amuzah Promax" else "PlayerCharacter"
 	player.position = Vector3(0, _terrain_height(0, 56) + 0.3, 56)
 	player.set_script(load("res://scripts/player_controller.gd"))
 	add_child(player)
@@ -923,17 +923,39 @@ func _build_player() -> void:
 		player_outfit = Color(0.08, 0.42, 0.45)
 	elif GameState.selected_character == "Scout":
 		player_outfit = Color(0.37, 0.2, 0.58)
+	elif GameState.selected_character == "Amuzah Promax":
+		player_outfit = Color(0.12, 0.28, 0.22)
 	_add_mesh(visual, "ExplorerTorso", _capsule_mesh(0.42, 1.05), _material("player_outfit_" + GameState.selected_character, player_outfit), Vector3(0, 1.28, 0))
 	_add_mesh(visual, "ExplorerHead", _sphere_mesh(), _material("player_skin", Color(0.48, 0.29, 0.2)), Vector3(0, 2.25, 0), Vector3(0.38, 0.45, 0.36))
 	_add_mesh(visual, "ExplorerCap", _sphere_mesh(), _material("player_cap", Color(0.18, 0.23, 0.16)), Vector3(0, 2.5, 0), Vector3(0.42, 0.18, 0.4))
 	for side in [-1.0, 1.0]:
 		_add_mesh(visual, "ExplorerArm", _capsule_mesh(0.14, 0.78), _material("player_outfit_" + GameState.selected_character, player_outfit), Vector3(side * 0.55, 1.35, 0))
 		_add_mesh(visual, "ExplorerLeg", _capsule_mesh(0.17, 0.78), _material("player_trousers", Color(0.12, 0.17, 0.19)), Vector3(side * 0.23, 0.48, 0))
+	if GameState.selected_character == "Amuzah Promax":
+		var field_gear := _material("amuzah_field_gear", Color(0.10, 0.16, 0.13), 0.78)
+		var gold_trim := _material("amuzah_gold_trim", Color(0.78, 0.57, 0.20), 0.48, 0.18)
+		_add_mesh(visual, "SignatureExpeditionVest", _box_mesh(Vector3(0.62, 0.82, 0.16)), player_outfit == Color.BLACK ? field_gear : _material("amuzah_vest", Color(0.16, 0.32, 0.25)), Vector3(0, 1.42, -0.30))
+		_add_mesh(visual, "FieldRadio", _box_mesh(Vector3(0.16, 0.28, 0.12)), field_gear, Vector3(0.38, 1.55, -0.24))
+		_add_mesh(visual, "ChestEmblem", _cylinder_mesh(0.12, 0.12, 0.045), gold_trim, Vector3(-0.22, 1.58, -0.395), Vector3.ONE, Vector3(PI * 0.5, 0, 0))
+		_add_mesh(visual, "ExpeditionBackpack", _box_mesh(Vector3(0.52, 0.66, 0.28)), field_gear, Vector3(0, 1.48, 0.38))
+		_add_mesh(visual, "UtilityBelt", _box_mesh(Vector3(0.74, 0.12, 0.46)), gold_trim, Vector3(0, 0.92, 0))
+	var name_tag := Label3D.new()
+	name_tag.name = "PlayerNameTag"
+	name_tag.text = GameState.selected_character.to_upper()
+	name_tag.position = Vector3(0, 3.05, 0)
+	name_tag.font_size = 28
+	name_tag.pixel_size = 0.006
+	name_tag.modulate = Color(1.0, 0.89, 0.62)
+	name_tag.outline_size = 5
+	name_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	visual.add_child(name_tag)
 	var camera := Camera3D.new()
 	camera.name = "FollowCamera"
 	camera.position = Vector3(0, 3.8, 8.2)
 	camera.rotation_degrees.x = -18
 	camera.current = true
+	camera.position_smoothing_enabled = true
+	camera.position_smoothing_speed = 8.0
 	player.add_child(camera)
 
 func _add_label(text_value: String, pos: Vector3, tint: Color) -> void:
