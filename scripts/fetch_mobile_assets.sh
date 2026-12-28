@@ -56,6 +56,13 @@ download_model "giraffe.glb" "https://mint.gg/free-3d-models/download/giraffe.gl
 download_model "zebra.glb" "https://mint.gg/free-3d-models/download/zebra.glb"
 download_model "hippopotamus.glb" "https://mint.gg/free-3d-models/download/hippopotamus.glb"
 
+# Additional safari and delta wildlife, plus the frontier town interiors.
+download_model "crocodile.glb" "https://mint.gg/free-3d-models/download/crocodile.glb"
+download_model "monkey.glb" "https://mint.gg/free-3d-models/download/monkey.glb"
+download_model "cape_buffalo.glb" "https://mint.gg/free-3d-models/download/cape-buffalo.glb"
+download_model "frontier_saloon_lod1.glb" "https://tevy.dev/models/frontier-saloon/v1/lod1.glb"
+download_model "town_hall_lod2.glb" "https://tevy.dev/models/town-hall/v1/lod2.glb"
+
 # Regional architecture.
 download_model "village_house_lod1.glb" "https://tevy.dev/models/village-house/v2/lod1.glb"
 download_model "adobe_house_lod1.glb" "https://tevy.dev/models/adobe-house/v1/lod1.glb"
