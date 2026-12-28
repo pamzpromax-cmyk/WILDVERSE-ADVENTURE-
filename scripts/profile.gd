@@ -1,8 +1,8 @@
 extends Control
 
 func _ready() -> void:
-	$Page/Content/BackButton.pressed.connect(_go_back)
-	_refresh()
+	UINavigation.add_back_arrow(self)
+	$Page/Content/BackButton.pressed.connect(_go_back)	_refresh()
 
 func _refresh() -> void:
 	$Page/Content/ProfileLines.text = "\n".join(GameState.get_profile_summary())
