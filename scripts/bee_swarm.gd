@@ -12,6 +12,6 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	var t := Time.get_ticks_msec() * 0.001
 	for i in range(bee_nodes.size()):
-		var angle := t * orbit_speed + float(i) * TAU / max(1, bee_nodes.size())
+		var angle: float = t * orbit_speed + float(i) * TAU / maxf(1.0, float(bee_nodes.size()))
 		bee_nodes[i].position = Vector3(cos(angle) * orbit_radius, 0.45 + sin(t * 3.0 + i) * 0.18, sin(angle) * orbit_radius)
 		bee_nodes[i].rotation.z = sin(t * 8.0 + i) * 0.35
