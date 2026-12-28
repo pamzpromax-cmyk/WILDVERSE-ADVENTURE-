@@ -10,7 +10,8 @@ func _ready() -> void:
 	$Page/Content/QualityOptions.select(GameState.graphics_quality)
 	$Page/Content/AudioOptions.select(1 if GameState.audio_enabled else 0)
 	$Page/Content/VolumeSlider.value = GameState.master_volume * 100.0
-	$Page/Content/ControlSizeSlider.value = GameState.touch_control_scale * 100.0	_apply_graphics()
+	$Page/Content/ControlSizeSlider.value = GameState.touch_control_scale * 100.0
+	_apply_graphics()
 	_apply_audio()
 	$Page/Content/Note.text = "LOW improves performance on older phones. Larger controls are easier to tap. Changes save automatically."
 
