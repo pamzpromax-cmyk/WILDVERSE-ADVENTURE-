@@ -1,0 +1,95 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Theme" path="res://ui/wildverse_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/wildlife.gd" id="2_script"]
+
+[node name="WildlifeGuide" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_theme")
+script = ExtResource("2_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.035, 0.12, 0.09, 1)
+
+[node name="Page" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = 36.0
+offset_right = -60.0
+offset_bottom = -36.0
+
+[node name="Content" type="VBoxContainer" parent="Page"]
+layout_mode = 2
+theme = ExtResource("1_theme")
+theme_override_constants/separation = 18
+
+[node name="Title" type="Label" parent="Page/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.82, 0.48, 1)
+theme_override_font_sizes/font_size = 42
+text = "WILDLIFE FIELD GUIDE"
+horizontal_alignment = 1
+
+[node name="Intro" type="Label" parent="Page/Content"]
+layout_mode = 2
+text = "Observe animals respectfully and record every new discovery."
+horizontal_alignment = 1
+
+[node name="AnimalGrid" type="GridContainer" parent="Page/Content"]
+layout_mode = 2
+columns = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 12
+
+[node name="Elephant" type="PanelContainer" parent="Page/Content/AnimalGrid"]
+custom_minimum_size = Vector2(420, 78)
+layout_mode = 2
+
+[node name="Text" type="Label" parent="Page/Content/AnimalGrid/Elephant"]
+layout_mode = 2
+text = "AFRICAN ELEPHANT\nForest and savannah giant"
+
+[node name="Giraffe" type="PanelContainer" parent="Page/Content/AnimalGrid"]
+custom_minimum_size = Vector2(420, 78)
+layout_mode = 2
+
+[node name="Text" type="Label" parent="Page/Content/AnimalGrid/Giraffe"]
+layout_mode = 2
+text = "GIRAFFE\nTall browser of the open plains"
+
+[node name="Zebra" type="PanelContainer" parent="Page/Content/AnimalGrid"]
+custom_minimum_size = Vector2(420, 78)
+layout_mode = 2
+
+[node name="Text" type="Label" parent="Page/Content/AnimalGrid/Zebra"]
+layout_mode = 2
+text = "PLAINS ZEBRA\nTravels in close family groups"
+
+[node name="CrownedCrane" type="PanelContainer" parent="Page/Content/AnimalGrid"]
+custom_minimum_size = Vector2(420, 78)
+layout_mode = 2
+
+[node name="Text" type="Label" parent="Page/Content/AnimalGrid/CrownedCrane"]
+layout_mode = 2
+text = "GREY CROWNED CRANE\nA striking wetland bird"
+
+[node name="Count" type="Label" parent="Page/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.86, 0.55, 1)
+text = "FIELD RECORDS: 0 discoveries logged"
+horizontal_alignment = 1
+
+[node name="BackButton" type="Button" parent="Page/Content"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+text = "BACK TO EXPLORATION"
