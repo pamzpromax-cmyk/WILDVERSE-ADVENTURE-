@@ -15,6 +15,7 @@ var collected_items: Dictionary = {}
 var progression_stats: Dictionary = {
 	"horse_rides": 0,
 	"boat_trips": 0,
+	"jeep_drives": 0,
 	"flights": 0,
 	"trades": 0,
 	"hostiles_disabled": 0,
@@ -22,6 +23,7 @@ var progression_stats: Dictionary = {
 	"frontier_activity": 0
 }
 var unlocked_badges: Dictionary = {}
+var transport_distance: Dictionary = {"horse": 0.0, "boat": 0.0, "plane": 0.0, "jeep": 0.0}
 var relationships: Dictionary = {}
 var repeatable_contracts_completed := 0
 var player_stamina := 100.0
@@ -114,6 +116,8 @@ func record_transport_use(transport_mode: String) -> void:
 	match transport_mode.to_lower():
 		"horse":
 			stat_key = "horse_rides"
+		"jeep":
+			stat_key = "jeep_drives"
 		"boat":
 			stat_key = "boat_trips"
 		"plane":
@@ -124,6 +128,31 @@ func record_transport_use(transport_mode: String) -> void:
 	_record_frontier_activity()
 	_refresh_badges()
 	save_game()
+
+
+func record_transport_trip(transport_mode: String, distance_metres: float) -> bool:
+	var mode := transport_mode.to_lower()
+	var minimum_trip_distance := 0.0
+	match mode:
+		"horse":
+			minimum_trip_distance = 30.0
+		"jeep":
+			minimum_trip_distance = 45.0
+		"boat":
+			minimum_trip_distance = 55.0
+		"plane":
+			minimum_trip_distance = 120.0
+		_:
+			return false
+	if distance_metres < minimum_trip_distance:
+		return false
+	transport_distance[mode] = float(transport_distance.get(mode, 0.0)) + distance_metres
+	record_transport_use(mode)
+	save_game()
+	return true
+
+func get_transport_distance(transport_mode: String) -> float:
+	return float(transport_distance.get(transport_mode.to_lower(), 0.0))
 
 func record_trade() -> void:
 	progression_stats["trades"] = int(progression_stats.get("trades", 0)) + 1
@@ -221,6 +250,7 @@ func save_game() -> void:
 	config.set_value("progress", "collected_items", collected_items)
 	config.set_value("progress", "progression_stats", progression_stats)
 	config.set_value("progress", "unlocked_badges", unlocked_badges)
+	config.set_value("progress", "transport_distance", transport_distance)
 	config.set_value("progress", "relationships", relationships)
 	config.set_value("progress", "repeatable_contracts_completed", repeatable_contracts_completed)
 	config.set_value("inventory", "items", inventory)
@@ -251,6 +281,7 @@ func load_game() -> void:
 	var saved_items: Variant = config.get_value("progress", "collected_items", {})
 	var saved_stats: Variant = config.get_value("progress", "progression_stats", progression_stats)
 	var saved_badges: Variant = config.get_value("progress", "unlocked_badges", unlocked_badges)
+	var saved_transport_distance: Variant = config.get_value("progress", "transport_distance", transport_distance)
 	var saved_relationships: Variant = config.get_value("progress", "relationships", relationships)
 	repeatable_contracts_completed = int(config.get_value("progress", "repeatable_contracts_completed", repeatable_contracts_completed))
 	var saved_inventory: Variant = config.get_value("inventory", "items", {})
@@ -274,6 +305,8 @@ func load_game() -> void:
 		progression_stats = saved_stats
 	if saved_badges is Dictionary:
 		unlocked_badges = saved_badges
+	if saved_transport_distance is Dictionary:
+		transport_distance = saved_transport_distance
 	if saved_relationships is Dictionary:
 		relationships = saved_relationships
 	_refresh_badges()
