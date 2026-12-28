@@ -1527,7 +1527,7 @@ func _build_player() -> void:
 			"Emerald Canopy":
 				player.position = Vector3(-16, _terrain_height(-16, 56) + 0.3, 56)
 			"Riverlands":
-				player.position = Vector3(29, _terrain_height(29, 26) + 0.3, 26)
+				player.position = Vector3(27.5, _terrain_height(27.5, 26) + 0.3, 26)
 			"Highland Frontier":
 				player.position = Vector3(-18, _terrain_height(-18, -57) + 0.3, -57)
 			"Savannah Basin":
