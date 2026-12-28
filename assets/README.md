@@ -37,7 +37,7 @@ Every imported asset must be recorded with:
 
 ## Import acceptance checklist
 
-- Opens in Godot 4.3 without import errors.
+- Opens in Godot 4.8 without import errors.
 - Correct real-world scale and forward/up orientation.
 - Materials render correctly in the selected project renderer.
 - Textures are packed or linked correctly; no missing external paths.
