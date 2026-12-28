@@ -21,6 +21,12 @@ func _run_combat_test() -> void:
 	await physics_frame
 	await process_frame
 
+	var game_state := root.get_node_or_null("GameState")
+	if game_state == null:
+		_fail("GameState autoload was not available")
+		return
+	var inventory: Dictionary = game_state.get("inventory")
+
 	var player := world.get_node_or_null("AmuzahPromax") as CharacterBody3D
 	if player == null:
 		_fail("Amuzah Promax player was not created")
@@ -41,8 +47,8 @@ func _run_combat_test() -> void:
 	target.global_position = player.global_position + Vector3(0.0, 0.0, -5.0)
 	player.rotation.y = 0.0
 	player.velocity = Vector3.ZERO
-	GameState.inventory["Arrows"] = 10
-	GameState.inventory["Stun Rifle Cells"] = 10
+	inventory["Arrows"] = 10
+	inventory["Stun Rifle Cells"] = 10
 
 	# Bow: projectile must travel and reduce the robot's health.
 	controller.call("cycle_weapon")
@@ -56,7 +62,7 @@ func _run_combat_test() -> void:
 	if arrow_health >= 100.0:
 		_fail("arrow projectile did not damage a hostile")
 		return
-	if int(GameState.inventory.get("Arrows", 10)) != 9:
+	if int(inventory.get("Arrows", 10)) != 9:
 		_fail("arrow ammunition was not consumed")
 		return
 
@@ -79,7 +85,7 @@ func _run_combat_test() -> void:
 	if not sidearm_result.begins_with("SIDEARM STUN HIT"):
 		_fail("stun sidearm did not hit the hostile: " + sidearm_result)
 		return
-	if int(GameState.inventory.get("Stun Rifle Cells", 10)) != 8:
+	if int(inventory.get("Stun Rifle Cells", 10)) != 8:
 		_fail("firearm cells were not consumed by both guns")
 		return
 
