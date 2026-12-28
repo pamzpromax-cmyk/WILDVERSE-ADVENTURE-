@@ -19,7 +19,7 @@ func _process(_delta: float) -> void:
 	var arm_index := 0
 	for part in get_children():
 		if part is MeshInstance3D:
-			if part.name.contains("Leg"):
+			if str(part.name).contains("Leg"):
 				part.rotation.x = sin(t * speed + float(leg_index) * PI) * amount
 				leg_index += 1
 			elif part.name.contains("Arm"):
