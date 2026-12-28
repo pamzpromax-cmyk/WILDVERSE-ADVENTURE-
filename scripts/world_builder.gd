@@ -1354,6 +1354,8 @@ func _build_hud() -> void:
 	_add_hold_hud_button(actions, "SPRINT", _sprint_start, _sprint_end)
 	_add_hud_button(actions, "PAUSE", _toggle_pause)
 	_build_pause_overlay(root)
+	if is_instance_valid(combat_controller):
+		message_label.text = str(combat_controller.call("get_status_text"))
 
 func _add_hud_button(parent: Control, caption: String, callback: Callable) -> void:
 	var button := Button.new()
