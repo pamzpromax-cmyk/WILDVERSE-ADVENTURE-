@@ -3,6 +3,7 @@ extends Control
 var chosen_character := "Ranger"
 
 func _ready() -> void:
+	chosen_character = GameState.selected_character
 	$Page/Content/Cards/ChooseRanger.pressed.connect(func(): _choose("Ranger"))
 	$Page/Content/Cards/ChooseTracker.pressed.connect(func(): _choose("Tracker"))
 	$Page/Content/Cards/ChooseScout.pressed.connect(func(): _choose("Scout"))
@@ -12,12 +13,14 @@ func _ready() -> void:
 
 func _choose(character: String) -> void:
 	chosen_character = character
+	GameState.selected_character = character
 	_update_status()
 
 func _update_status() -> void:
 	$Page/Content/Status.text = "SELECTED EXPLORER: " + chosen_character.to_upper()
 
 func _start() -> void:
+	GameState.selected_character = chosen_character
 	get_tree().change_scene_to_file("res://scenes/world_select.tscn")
 
 func _back() -> void:
