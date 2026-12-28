@@ -34,6 +34,9 @@ var daily_reward_last_claim_date := ""
 var daily_reward_streak := 0
 var return_scene_path := "res://scenes/main_menu.tscn"
 var secondary_return_scene_path := ""
+var restore_world_position := false
+var saved_world_position := Vector3.ZERO
+var saved_world_rotation_y := 0.0
 
 const BADGE_CATALOG := [
 	{"id": "first_footprint", "title": "FIRST FOOTPRINT", "description": "Discover your first landmark.", "stat": "discoveries", "target": 1},
