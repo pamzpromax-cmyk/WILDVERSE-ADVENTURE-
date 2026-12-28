@@ -14,6 +14,10 @@ var tyre_nodes: Array[MeshInstance3D] = []
 var drive_camera: Camera3D
 
 func _ready() -> void:
+	refresh_components()
+
+func refresh_components() -> void:
+	tyre_nodes.clear()
 	for node in find_children("*", "MeshInstance3D", true, false):
 		if str(node.name).begins_with("Tyre"):
 			tyre_nodes.append(node as MeshInstance3D)
