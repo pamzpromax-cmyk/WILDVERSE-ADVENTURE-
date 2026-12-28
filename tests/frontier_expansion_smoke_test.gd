@@ -32,11 +32,11 @@ func _run_frontier_test() -> void:
 		_fail("pause overlay was not created")
 		return
 	world.call("_toggle_pause")
-	if not get_tree().paused or not pause_overlay.visible:
+	if not paused or not pause_overlay.visible:
 		_fail("pause action did not pause the world and show the overlay")
 		return
 	world.call("_resume_game")
-	if get_tree().paused or pause_overlay.visible:
+	if paused or pause_overlay.visible:
 		_fail("resume action did not restore the active world")
 		return
 
