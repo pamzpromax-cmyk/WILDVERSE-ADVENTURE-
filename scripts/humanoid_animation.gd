@@ -8,6 +8,8 @@ var left_leg_pivot: Node3D
 var right_leg_pivot: Node3D
 var torso_mesh: MeshInstance3D
 var torso_rest_scale := Vector3.ONE
+var attack_pose := ""
+var attack_pose_timer := 0.0
 
 func _ready() -> void:
 	rest_y = position.y
@@ -20,6 +22,10 @@ func _ready() -> void:
 		torso_mesh = get_node_or_null("Torso") as MeshInstance3D
 	if is_instance_valid(torso_mesh):
 		torso_rest_scale = torso_mesh.scale
+
+func request_attack(pose_name: String) -> void:
+	attack_pose = pose_name
+	attack_pose_timer = 0.24 if pose_name == "punch" else 0.32
 
 func _process(delta: float) -> void:
 	var horizontal_speed := 0.0
@@ -56,6 +62,17 @@ func _process(delta: float) -> void:
 	elif not moving:
 		left_arm_target = sin(animation_clock) * 0.025
 		right_arm_target = -left_arm_target
+
+	attack_pose_timer = maxf(0.0, attack_pose_timer - delta)
+	if attack_pose_timer > 0.0 and grounded:
+		if attack_pose == "punch":
+			right_arm_target = 1.12
+		elif attack_pose == "bow":
+			left_arm_target = 0.68
+			right_arm_target = 0.82
+		elif attack_pose == "rifle" or attack_pose == "sidearm":
+			left_arm_target = 0.28
+			right_arm_target = 0.72
 
 	var blend_speed := 1.0 - exp(-delta * 13.0)
 	if is_instance_valid(left_leg_pivot):
