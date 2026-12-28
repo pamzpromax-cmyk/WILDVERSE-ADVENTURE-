@@ -1,6 +1,6 @@
 extends Node
 
-const WEAPONS := ["PUNCH", "BOW", "STUN RIFLE"]
+const WEAPONS := ["PUNCH", "BOW", "STUN RIFLE", "STUN SIDEARM"]
 const STARTING_ARROWS := 16
 const STARTING_CELLS := 24
 
@@ -13,7 +13,7 @@ var weapon_mount: Node3D
 func configure(player_body: CharacterBody3D, world: Node3D) -> void:
 	player = player_body
 	world_root = world
-	weapon_mount = player.get_node_or_null("PlayerVisual/WeaponMount") as Node3D
+	weapon_mount = player.find_child("WeaponMount", true, false) as Node3D
 	if not GameState.inventory.has("Arrows"):
 		GameState.inventory["Arrows"] = STARTING_ARROWS
 	if not GameState.inventory.has("Stun Rifle Cells"):
@@ -37,6 +37,8 @@ func get_status_text() -> String:
 		return "EQUIPPED: BOW  |  ARROWS: " + str(int(GameState.inventory.get("Arrows", 0)))
 	if weapon_index == 2:
 		return "EQUIPPED: STUN RIFLE  |  CELLS: " + str(int(GameState.inventory.get("Stun Rifle Cells", 0)))
+	if weapon_index == 3:
+		return "EQUIPPED: STUN SIDEARM  |  CELLS: " + str(int(GameState.inventory.get("Stun Rifle Cells", 0)))
 	return "EQUIPPED: PUNCH  |  CLOSE-RANGE DEFENCE"
 
 func attack() -> String:
@@ -54,6 +56,8 @@ func attack() -> String:
 			return _fire_arrow()
 		2:
 			return _fire_stun_rifle()
+		3:
+			return _fire_stun_sidearm()
 	return "UNKNOWN EQUIPMENT."
 
 func _punch() -> String:
@@ -91,6 +95,16 @@ func _fire_stun_rifle() -> String:
 		return "STUN PULSE HIT  |  CELLS: " + str(int(GameState.inventory.get("Stun Rifle Cells", 0)))
 	return "STUN PULSE FIRED — NO HOSTILE HIT  |  CELLS: " + str(int(GameState.inventory.get("Stun Rifle Cells", 0)))
 
+func _fire_stun_sidearm() -> String:
+	if not GameState.consume_inventory("Stun Rifle Cells", 1):
+		return "STUN SIDEARM EMPTY — FIND A CELL CRATE."
+	attack_cooldown = 0.22
+	var target := _find_hostile(26.0, 0.9, 1.35)
+	if is_instance_valid(target):
+		world_root.call("damage_hostile", target, 26.0)
+		return "SIDEARM STUN HIT  |  CELLS: " + str(int(GameState.inventory.get("Stun Rifle Cells", 0)))
+	return "SIDEARM PULSE FIRED — NO HOSTILE HIT  |  CELLS: " + str(int(GameState.inventory.get("Stun Rifle Cells", 0)))
+
 func _find_hostile(max_range: float, lateral_limit: float, aim_height: float) -> Node3D:
 	var direction := -player.global_basis.z.normalized()
 	var origin := player.global_position + Vector3.UP * aim_height
@@ -115,7 +129,10 @@ func _update_weapon_visibility() -> void:
 		return
 	var bow := weapon_mount.get_node_or_null("BowModel") as Node3D
 	var rifle := weapon_mount.get_node_or_null("StunRifleModel") as Node3D
+	var sidearm := weapon_mount.get_node_or_null("StunSidearmModel") as Node3D
 	if is_instance_valid(bow):
 		bow.visible = weapon_index == 1
 	if is_instance_valid(rifle):
 		rifle.visible = weapon_index == 2
+	if is_instance_valid(sidearm):
+		sidearm.visible = weapon_index == 3
