@@ -42,4 +42,9 @@ download_model "roe_deer_lod1.glb" "https://tevy.dev/models/roe-deer/v1/lod1.glb
 download_model "red_fox_lod1.glb" "https://tevy.dev/models/red-fox/v1/lod1.glb"
 download_model "sheep_lod1.glb" "https://tevy.dev/models/sheep/v1/lod1.glb"
 
+# Landmark vegetation selected for the Savannah Basin and Mangrove Delta.
+download_model "baobab_tree_lod2.glb" "https://tevy.dev/models/baobab-tree/v1/lod2.glb"
+download_model "umbrella_acacia_lod2.glb" "https://tevy.dev/models/umbrella-acacia/v1/lod2.glb"
+download_model "mangrove_tree_lod2.glb" "https://tevy.dev/models/mangrove-tree/v1/lod2.glb"
+
 echo "All pinned CC0 mobile models downloaded successfully."
