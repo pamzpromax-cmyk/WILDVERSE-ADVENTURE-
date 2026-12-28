@@ -17,6 +17,7 @@ var hazard_damage_timer := 0.0
 var pause_overlay: Control
 var jeep: CharacterBody3D
 var player_camera: Camera3D
+var vehicle_camera: Camera3D
 var driving_vehicle := false
 var saved_player_collision_layer := 1
 var saved_player_collision_mask := 1
@@ -522,15 +523,14 @@ func _build_jeep(pos: Vector3) -> void:
 		for z in [-2.0, 2.0]:
 			_add_mesh(jeep, "Tyre", _cylinder_mesh(0.75, 0.75, 0.42), rubber, Vector3(x, 0.72, z), Vector3.ONE, Vector3(0, 0, PI * 0.5))
 	jeep.call("refresh_components")
-	var vehicle_camera := Camera3D.new()
+	vehicle_camera = Camera3D.new()
 	vehicle_camera.name = "VehicleCamera"
-	vehicle_camera.position = Vector3(0, 4.1, 9.2)
-	vehicle_camera.rotation_degrees.x = -17
+	vehicle_camera.set_script(load("res://scripts/camera_follow.gd"))
+	vehicle_camera.set("follow_target", jeep)
+	vehicle_camera.set("follow_offset", Vector3(0, 4.1, 9.2))
+	vehicle_camera.set("look_height", 1.8)
 	vehicle_camera.current = false
-	vehicle_camera.position_smoothing_enabled = true
-	vehicle_camera.position_smoothing_speed = 7.0
-	jeep.add_child(vehicle_camera)
-	jeep.set("drive_camera", vehicle_camera)
+	add_child(vehicle_camera)
 	_add_label("FIELD JEEP", pos + Vector3(0, 4.0, 0), Color(1, 0.9, 0.7))
 
 func _build_plane(pos: Vector3) -> void:
@@ -871,7 +871,6 @@ func _use_medkit() -> void:
 func _toggle_vehicle() -> void:
 	if not is_instance_valid(jeep) or not is_instance_valid(player):
 		return
-	var vehicle_camera := jeep.get_node_or_null("VehicleCamera") as Camera3D
 	if driving_vehicle:
 		jeep.call("set_drive_input", 0.0, 0.0)
 		driving_vehicle = false
