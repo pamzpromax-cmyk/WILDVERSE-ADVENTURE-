@@ -2,7 +2,7 @@
 
 The build pipeline downloads these models into `assets/models/` before Godot imports the project. Tevy LOD models use Meshopt compression and KHR quantization, so the pipeline uses glTF Transform to decode and dequantize them into standard GLB for Godot 4.3. Once bundled into the APK, the game uses local GLBs and does not need a network connection to render these assets.
 
-All Tevy and Mint models below are published under **CC0 1.0 Universal**. The imported LODs are chosen to reduce mobile polygon cost. Source pages publish model-level triangle counts and file formats; actual APK size and device performance still require Android device testing.
+All Tevy and Mint models below are published under **CC0 1.0 Universal**. The additional Mint wildlife models are static meshes, so they use the existing animal controllers for roaming rather than bone-animated gaits. The imported LODs are chosen to reduce mobile polygon cost. Source pages publish model-level triangle counts and file formats; actual APK size and device performance still require Android device testing.
 
 | File | In-game use | Source |
 |---|---|---|
@@ -12,6 +12,11 @@ All Tevy and Mint models below are published under **CC0 1.0 Universal**. The im
 | `giraffe.glb` | Giraffe replacement | [Mint giraffe](https://mint.gg/free-3d-models/giraffe) |
 | `zebra.glb` | Plains zebra replacement | [Mint zebra](https://mint.gg/free-3d-models/zebra) |
 | `hippopotamus.glb` | River hippopotamus replacement | [Mint hippopotamus](https://mint.gg/free-3d-models/hippopotamus) |
+| `crocodile.glb` | Nile crocodile replacement | [Mint crocodile](https://mint.gg/free-3d-models/crocodile) |
+| `monkey.glb` | Forest monkey replacement | [Mint monkey](https://mint.gg/free-3d-models/monkey) |
+| `cape_buffalo.glb` | Savannah Cape buffalo replacement | [Mint Cape Buffalo](https://mint.gg/free-3d-models/cape-buffalo) |
+| `frontier_saloon_lod1.glb` | Wildverse Town saloon and furnished interior | [Tevy Frontier Saloon](https://tevy.dev/models/frontier-saloon/) |
+| `town_hall_lod2.glb` | Wildverse Town civic landmark | [Tevy Town Hall](https://tevy.dev/models/town-hall/) |
 | `pickup_truck_lod1.glb` | Trail jeep replacement | [Tevy pickup truck](https://tevy.dev/models/pickup-truck/) |
 | `speedboat_lod1.glb` | River rescue boat replacement | [Tevy speedboat](https://tevy.dev/models/speedboat/) |
 | `light_aircraft_lod1.glb` | Light aircraft replacement | [Tevy light aircraft](https://tevy.dev/models/light-aircraft/) |
@@ -32,4 +37,4 @@ All Tevy and Mint models below are published under **CC0 1.0 Universal**. The im
 
 Run `scripts/fetch_mobile_assets.sh` before opening the project in the editor or exporting an APK. The downloader verifies the GLB binary header and aborts on missing or invalid files. The GitHub Actions workflows perform this step before Godot's import phase.
 
-The asset smoke test verifies every downloaded GLB is importable as a Godot scene, contains mesh nodes, and is actually instanced in the relevant world positions. CI validates import and scene setup; it does not substitute for playtesting on physical Android devices.
+The asset smoke test verifies every downloaded GLB is importable as a Godot scene, contains mesh nodes, and is actually instanced in the relevant world positions. It also checks that the saloon and town hall replacements, crocodile, monkey and Cape buffalo appear in the world. CI validates import and scene setup; it does not substitute for playtesting on physical Android devices.

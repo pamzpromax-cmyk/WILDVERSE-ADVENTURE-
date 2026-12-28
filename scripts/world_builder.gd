@@ -479,6 +479,10 @@ func _build_city() -> void:
 			_add_mesh(self, "Window", _box_mesh(Vector3(1.5, 1.7, 0.12)), glass, Vector3(x - 2.7, y + 2.4 + floor_index * 3.0, z - 4.58))
 			_add_mesh(self, "Window", _box_mesh(Vector3(1.5, 1.7, 0.12)), glass, Vector3(x + 2.7, y + 2.4 + floor_index * 3.0, z - 4.58))
 	_add_label("WILDVERSE TOWN", Vector3(96, 12, -2), Color(1, 0.87, 0.55))
+	var hall_y := _terrain_height(140, -18)
+	var imported_town_hall := _instance_glb_asset(self, "res://assets/models/town_hall_lod2.glb", "ImportedTownHall", Vector3(140, hall_y, -18), Vector3.ONE * 0.88, PI)
+	if imported_town_hall:
+		_add_label("WILDVERSE MUNICIPAL HALL", Vector3(140, hall_y + 27.0, -18), Color(0.94, 0.84, 0.55))
 
 func _build_frontier_hub() -> void:
 	var stucco := _material("town_house_stucco", Color(0.68, 0.55, 0.39), 0.94)
@@ -518,6 +522,13 @@ func _build_frontier_hub() -> void:
 		_add_mesh(self, "SaloonPorchColumn", _cylinder_mesh(0.12, 0.14, 3.2), timber, saloon_pos + Vector3(side * 6.3, 1.7, -6.3))
 	_add_mesh(self, "SaloonSignBoard", _box_mesh(Vector3(7.2, 1.0, 0.25)), timber, saloon_pos + Vector3(0, 5.15, -5.8))
 	_add_label("THE FRONTIER SALOON", saloon_pos + Vector3(0, 5.2, -6.0), Color(1.0, 0.84, 0.51))
+	var imported_saloon := _instance_glb_asset(self, "res://assets/models/frontier_saloon_lod1.glb", "ImportedFrontierSaloon", saloon_pos, Vector3.ONE * 1.08, 0.0)
+	if imported_saloon:
+		# The CC0 saloon includes its boardwalk and a furnished interior.
+		for old_node_name in ["FrontierSaloon", "SaloonRoof", "SaloonPorch", "SaloonDoubleDoors", "SaloonFrontWindow", "SaloonPorchColumn", "SaloonSignBoard", "SaloonBarCounter", "SaloonStoolSeat", "SaloonStoolLeg", "SaloonTableTop", "SaloonTableLeg"]:
+			var old_node := get_node_or_null(old_node_name)
+			if old_node is MeshInstance3D:
+				(old_node as MeshInstance3D).visible = false
 	_add_mesh(self, "SaloonBarCounter", _box_mesh(Vector3(8.0, 1.35, 1.2)), timber, saloon_pos + Vector3(0, 1.0, 2.3))
 	for stool_index in range(4):
 		var stool_x := -3.0 + float(stool_index) * 2.0
@@ -1055,6 +1066,8 @@ func _add_lion(pos: Vector3) -> void:
 
 
 func _add_buffalo(pos: Vector3) -> void:
+	if _add_imported_wildlife("AfricanBuffalo", "res://assets/models/cape_buffalo.glb", pos, Vector3.ONE * 1.25):
+		return
 	var visual := _new_animal("AfricanBuffalo", pos)
 	var coat := _material("buffalo_coat", Color(0.19, 0.16, 0.12))
 	var horn := _material("buffalo_horn", Color(0.67, 0.61, 0.48))
@@ -1078,6 +1091,8 @@ func _add_hippo(pos: Vector3) -> void:
 			_add_mesh(visual, "Leg", _cylinder_mesh(0.25, 0.3, 0.72), hide, Vector3(side * 0.85, 0.36, z))
 
 func _add_crocodile(pos: Vector3) -> void:
+	if _add_imported_wildlife("RiverCrocodile", "res://assets/models/crocodile.glb", pos, Vector3.ONE * 2.0):
+		return
 	var visual := _new_animal("RiverCrocodile", pos)
 	var scales := _material("crocodile_scales", Color(0.18, 0.27, 0.16))
 	_add_mesh(visual, "Body", _sphere_mesh(), scales, Vector3(0, 0.55, 0), Vector3(0.68, 0.48, 2.1))
@@ -1088,6 +1103,8 @@ func _add_crocodile(pos: Vector3) -> void:
 			_add_mesh(visual, "Leg", _cylinder_mesh(0.1, 0.15, 0.48), scales, Vector3(side * 0.58, 0.28, z), Vector3.ONE, Vector3(0, 0, side * 0.45))
 
 func _add_monkey(pos: Vector3) -> void:
+	if _add_imported_wildlife("ForestMonkey", "res://assets/models/monkey.glb", pos, Vector3.ONE * 0.82):
+		return
 	var visual := _new_animal("ForestMonkey", pos)
 	var fur := _material("monkey_fur", Color(0.36, 0.22, 0.13))
 	var face := _material("monkey_face", Color(0.57, 0.37, 0.25))

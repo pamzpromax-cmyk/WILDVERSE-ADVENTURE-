@@ -7,6 +7,11 @@ const MODEL_PATHS := [
 	"res://assets/models/giraffe.glb",
 	"res://assets/models/zebra.glb",
 	"res://assets/models/hippopotamus.glb",
+	"res://assets/models/crocodile.glb",
+	"res://assets/models/monkey.glb",
+	"res://assets/models/cape_buffalo.glb",
+	"res://assets/models/frontier_saloon_lod1.glb",
+	"res://assets/models/town_hall_lod2.glb",
 	"res://assets/models/pickup_truck_lod1.glb",
 	"res://assets/models/speedboat_lod1.glb",
 	"res://assets/models/light_aircraft_lod1.glb",
@@ -82,6 +87,11 @@ func _run_asset_test() -> void:
 		"PlainsZebra/RealisticModel",
 		"SavannahLion/RealisticModel",
 		"RiverHippo/RealisticModel",
+		"RiverCrocodile/RealisticModel",
+		"ForestMonkey/RealisticModel",
+		"AfricanBuffalo/RealisticModel",
+		"ImportedFrontierSaloon",
+		"ImportedTownHall",
 		"AmuzahPromax/PlayerVisual/ImportedPlayerCharacter",
 		"Amani - Player Companion/ImportedHumanCharacter",
 		"Kito - Mechanic/ImportedHumanCharacter",
@@ -113,5 +123,5 @@ func _run_asset_test() -> void:
 		_fail("playable explorer's imported rig has no animation player")
 		return
 
-	print("MOBILE ASSET TEST PASSED: 16 pinned GLBs load in Godot; imported horse, four transports, regional houses, African trees, wildlife and NPCs appear in the world.")
+	print("MOBILE ASSET TEST PASSED: 26 pinned GLBs load in Godot; imported player, four transports, frontier buildings, saloon, town hall, African wildlife and NPCs appear in the world.")
 	quit(0)
