@@ -500,12 +500,12 @@ func _build_frontier_hub() -> void:
 	_add_mesh(self, "SaloonBarCounter", _box_mesh(Vector3(8.0, 1.35, 1.2)), timber, saloon_pos + Vector3(0, 1.0, 2.3))
 	for stool_index in range(4):
 		var stool_x := -3.0 + float(stool_index) * 2.0
-		_add_mesh(self, "SaloonStoolSeat", _cylinder_mesh(0.3, 0.3, 0.18), saddle_trim if materials.has("horse_saddle_trim") else timber, saloon_pos + Vector3(stool_x, 0.85, 1.0))
+		_add_mesh(self, "SaloonStoolSeat", _cylinder_mesh(0.3, 0.3, 0.18), timber, saloon_pos + Vector3(stool_x, 0.85, 1.0))
 		_add_mesh(self, "SaloonStoolLeg", _cylinder_mesh(0.08, 0.08, 0.75), timber, saloon_pos + Vector3(stool_x, 0.42, 1.0))
 	for table_x in [-4.3, 4.3]:
 		_add_mesh(self, "SaloonTableTop", _cylinder_mesh(0.72, 0.72, 0.16), timber, saloon_pos + Vector3(table_x, 0.85, -1.6))
 		for side in [-1.0, 1.0]:
-			_add_mesh(self, "SaloonTableLeg", _cylinder_mesh(0.07, 0.07, 0.8), dark_trim if materials.has("boat_trim") else timber, saloon_pos + Vector3(table_x + side * 0.4, 0.43, -1.6))
+			_add_mesh(self, "SaloonTableLeg", _cylinder_mesh(0.07, 0.07, 0.8), timber, saloon_pos + Vector3(table_x + side * 0.4, 0.43, -1.6))
 	_add_label("MARKET • TRADING • SOCIAL CLUB", saloon_pos + Vector3(0, 7.6, 0), Color(1.0, 0.87, 0.58))
 	_add_humanoid(self, "Mira", saloon_pos + Vector3(2.5, 0, -8.0), Color(0.31, 0.22, 0.36), Color(0.52, 0.30, 0.21), Color(0.76, 0.54, 0.29))
 	_add_humanoid(self, "Town Trader", saloon_pos + Vector3(-3.2, 0, -8.0), Color(0.15, 0.29, 0.24), Color(0.47, 0.28, 0.19), Color(0.84, 0.75, 0.54))
