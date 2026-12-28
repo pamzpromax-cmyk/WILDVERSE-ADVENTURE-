@@ -18,6 +18,8 @@ var pause_overlay: Control
 var jeep: CharacterBody3D
 var current_transport: CharacterBody3D
 var current_transport_mode := ""
+var current_transport_last_position := Vector3.ZERO
+var current_transport_session_distance := 0.0
 var player_camera: Camera3D
 var vehicle_camera: Camera3D
 var driving_vehicle := false
@@ -82,6 +84,8 @@ func _process(delta: float) -> void:
 			"plane":
 				player.global_position = current_transport.global_position + Vector3.UP * 0.35
 		player.global_rotation.y = current_transport.global_rotation.y
+		current_transport_session_distance += current_transport_last_position.distance_to(current_transport.global_position)
+		current_transport_last_position = current_transport.global_position
 	interaction_scan_timer -= delta
 	if interaction_scan_timer <= 0.0:
 		interaction_scan_timer = 0.25
@@ -1199,6 +1203,8 @@ func _toggle_vehicle() -> void:
 		current_transport.rotation.y = player.rotation.y
 	current_transport.velocity = Vector3.ZERO
 	current_transport.call("set_occupied", true)
+	current_transport_last_position = current_transport.global_position
+	current_transport_session_distance = 0.0
 	if vehicle_camera:
 		vehicle_camera.set("follow_target", current_transport)
 		match current_transport_mode:
@@ -1228,8 +1234,6 @@ func _toggle_vehicle() -> void:
 	if vehicle_camera:
 		vehicle_camera.current = true
 	driving_vehicle = true
-	if current_transport_mode in ["horse", "boat", "plane"]:
-		GameState.record_transport_use(current_transport_mode)
 	var transport_title := "HORSEBACK" if current_transport_mode == "horse" else ("BOATING" if current_transport_mode == "boat" else ("FLYING" if current_transport_mode == "plane" else "DRIVING FIELD JEEP"))
 	message_label.text = transport_title + " — USE THE D-PAD TO MOVE. USE SPRINT TO GALLOP ON HORSEBACK."
 
@@ -1241,6 +1245,9 @@ func _exit_transport() -> void:
 		if not current_transport.is_on_floor() or absf(float(current_transport.get("current_speed"))) > 1.2:
 			message_label.text = "LAND THE PLANE ON THE RUNWAY AND STOP BEFORE EXITING THE COCKPIT."
 			return
+	var verified_trip := GameState.record_transport_trip(current_transport_mode, current_transport_session_distance)
+	if verified_trip and is_instance_valid(message_label):
+		message_label.text = current_transport_mode.to_upper() + " TRIP LOGGED — DISTANCE ADDED TO REGION CAMPAIGN."
 	current_transport.call("set_drive_input", 0.0, 0.0)
 	current_transport.call("set_occupied", false)
 	var exit_distance := 2.5
@@ -1261,6 +1268,8 @@ func _exit_transport() -> void:
 	var previous_mode := current_transport_mode
 	current_transport = null
 	current_transport_mode = ""
+	current_transport_session_distance = 0.0
+	current_transport_last_position = Vector3.ZERO
 	driving_vehicle = false
 	message_label.text = "YOU LEFT THE " + previous_mode.to_upper() + "."
 
@@ -1513,6 +1522,16 @@ func _build_player() -> void:
 		player.position = GameState.saved_world_position
 		player.rotation.y = GameState.saved_world_rotation_y
 		GameState.restore_world_position = false
+	else:
+		match GameState.selected_region:
+			"Emerald Canopy":
+				player.position = Vector3(-16, _terrain_height(-16, 56) + 0.3, 56)
+			"Riverlands":
+				player.position = Vector3(29, _terrain_height(29, 26) + 0.3, 26)
+			"Highland Frontier":
+				player.position = Vector3(-18, _terrain_height(-18, -57) + 0.3, -57)
+			"Savannah Basin":
+				player.position = Vector3(5, _terrain_height(5, 64) + 0.3, 64)
 	player.set_script(load("res://scripts/player_controller.gd"))
 	add_child(player)
 	var collision := CollisionShape3D.new()
