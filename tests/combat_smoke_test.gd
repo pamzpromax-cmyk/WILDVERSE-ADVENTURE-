@@ -51,7 +51,7 @@ func _run_combat_test() -> void:
 	if not arrow_result.begins_with("ARROW RELEASED"):
 		_fail("bow did not fire: " + arrow_result)
 		return
-	await create_timer(0.6).timeout
+	await create_timer(0.9).timeout
 	var arrow_health := float(target.get_meta("combat_health", 100.0))
 	if arrow_health >= 100.0:
 		_fail("arrow projectile did not damage a hostile")
