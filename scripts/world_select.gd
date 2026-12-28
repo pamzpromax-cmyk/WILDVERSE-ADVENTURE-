@@ -10,7 +10,8 @@ func _ready() -> void:
 	$Page/Content/RegionButtons/HighlandButton.pressed.connect(func(): _select_region("Highland Frontier", "Rocky ridges, misty valleys and mountain wildlife."))
 	$Page/Content/RegionButtons/SavannahButton.pressed.connect(func(): _select_region("Savannah Basin", "Open grasslands, acacia trees and wide horizons."))
 	$Page/Content/StartButton.pressed.connect(_start_expedition)
-	$Page/Content/BackButton.pressed.connect(_back)	_update_region(selected_region, "Choose this region to begin your expedition.")
+	$Page/Content/BackButton.pressed.connect(_back)
+	_update_region(selected_region, "Choose this region to begin your expedition.")
 
 func _select_region(region: String, description: String) -> void:
 	selected_region = region
