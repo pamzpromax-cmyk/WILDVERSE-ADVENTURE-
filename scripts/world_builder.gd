@@ -58,6 +58,25 @@ func _ready() -> void:
 	pause_input_router.set_script(load("res://scripts/pause_input.gd"))
 	add_child(pause_input_router)
 	_update_wallet()
+	_diagnose_missing_world_meshes()
+
+func _diagnose_missing_world_meshes() -> void:
+	var empty_mesh_paths: Array[String] = []
+	for candidate in find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := candidate as MeshInstance3D
+		if mesh_instance != null and mesh_instance.mesh == null:
+			empty_mesh_paths.append(str(get_path_to(mesh_instance)))
+	var empty_multimesh_paths: Array[String] = []
+	for candidate in find_children("*", "MultiMeshInstance3D", true, false):
+		var multimesh_instance := candidate as MultiMeshInstance3D
+		if multimesh_instance != null and (multimesh_instance.multimesh == null or multimesh_instance.multimesh.mesh == null):
+			empty_multimesh_paths.append(str(get_path_to(multimesh_instance)))
+	print("WILDVERSE WORLD DIAGNOSTIC: MeshInstance3D total=%d empty=%d" % [find_children("*", "MeshInstance3D", true, false).size(), empty_mesh_paths.size()])
+	for node_path in empty_mesh_paths.slice(0, 100):
+		print("WILDVERSE WORLD DIAGNOSTIC: empty mesh at " + node_path)
+	print("WILDVERSE WORLD DIAGNOSTIC: MultiMeshInstance3D total=%d empty=%d" % [find_children("*", "MultiMeshInstance3D", true, false).size(), empty_multimesh_paths.size()])
+	for node_path in empty_multimesh_paths.slice(0, 100):
+		print("WILDVERSE WORLD DIAGNOSTIC: empty multimesh at " + node_path)
 
 func _process(delta: float) -> void:
 	for propeller in propellers:
