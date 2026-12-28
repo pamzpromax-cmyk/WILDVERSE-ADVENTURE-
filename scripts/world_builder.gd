@@ -1019,31 +1019,49 @@ func _use_medkit() -> void:
 	message_label.text = "FIRST AID USED. HEALTH RESTORED."
 
 func _toggle_vehicle() -> void:
-	if not is_instance_valid(jeep) or not is_instance_valid(player):
+	if not is_instance_valid(player):
 		return
 	if driving_vehicle:
-		jeep.call("set_drive_input", 0.0, 0.0)
-		jeep.call("set_occupied", false)
-		driving_vehicle = false
-		player.global_position = jeep.global_position + jeep.global_basis.x * 3.2 + Vector3(0, 0.2, 0)
-		player.rotation.y = jeep.rotation.y
-		player.velocity = Vector3.ZERO
-		player.visible = true
-		player.set_physics_process(true)
-		player.collision_layer = saved_player_collision_layer
-		player.collision_mask = saved_player_collision_mask
-		if vehicle_camera:
-			vehicle_camera.current = false
-		player_camera.current = true
-		message_label.text = "YOU LEFT THE FIELD JEEP."
+		_exit_transport()
 		return
-	if player.global_position.distance_to(jeep.global_position) > 8.0:
-		message_label.text = "MOVE CLOSER TO THE FIELD JEEP TO DRIVE IT."
+	var nearest: CharacterBody3D
+	var nearest_distance := 11.0
+	for candidate in get_tree().get_nodes_in_group("rideable_transport"):
+		if not is_instance_valid(candidate) or not candidate is CharacterBody3D:
+			continue
+		var distance := player.global_position.distance_to(candidate.global_position)
+		if distance < nearest_distance:
+			nearest = candidate as CharacterBody3D
+			nearest_distance = distance
+	if not is_instance_valid(nearest):
+		message_label.text = "MOVE CLOSER TO A HORSE, JEEP, BOAT OR PLANE TO BOARD."
 		return
-	jeep.global_position = player.global_position
-	jeep.rotation.y = player.rotation.y
-	jeep.velocity = Vector3.ZERO
-	jeep.call("set_occupied", true)
+	current_transport = nearest
+	current_transport_mode = str(current_transport.get_meta("transport_mode", "jeep"))
+	if current_transport_mode == "horse" or current_transport_mode == "jeep":
+		current_transport.global_position = player.global_position
+		current_transport.rotation.y = player.rotation.y
+	current_transport.velocity = Vector3.ZERO
+	current_transport.call("set_occupied", true)
+	if vehicle_camera:
+		vehicle_camera.set("follow_target", current_transport)
+		match current_transport_mode:
+			"horse":
+				vehicle_camera.set("follow_offset", Vector3(0, 3.2, 6.8))
+				vehicle_camera.set("look_height", 1.65)
+				vehicle_camera.set("follow_speed", 7.0)
+			"boat":
+				vehicle_camera.set("follow_offset", Vector3(0, 5.0, 10.0))
+				vehicle_camera.set("look_height", 1.2)
+				vehicle_camera.set("follow_speed", 5.0)
+			"plane":
+				vehicle_camera.set("follow_offset", Vector3(0, 7.5, 18.0))
+				vehicle_camera.set("look_height", 2.0)
+				vehicle_camera.set("follow_speed", 3.5)
+			_:
+				vehicle_camera.set("follow_offset", Vector3(0, 4.1, 9.2))
+				vehicle_camera.set("look_height", 1.8)
+				vehicle_camera.set("follow_speed", 6.0)
 	saved_player_collision_layer = player.collision_layer
 	saved_player_collision_mask = player.collision_mask
 	player.collision_layer = 0
@@ -1054,24 +1072,72 @@ func _toggle_vehicle() -> void:
 	if vehicle_camera:
 		vehicle_camera.current = true
 	driving_vehicle = true
-	message_label.text = "DRIVING FIELD JEEP — USE THE D-PAD TO STEER AND MOVE."
+	if current_transport_mode in ["horse", "boat", "plane"]:
+		GameState.record_transport_use(current_transport_mode)
+	var transport_title := "HORSEBACK" if current_transport_mode == "horse" else ("BOATING" if current_transport_mode == "boat" else ("FLYING" if current_transport_mode == "plane" else "DRIVING FIELD JEEP"))
+	message_label.text = transport_title + " — USE THE D-PAD TO MOVE. USE SPRINT TO GALLOP ON HORSEBACK."
+
+func _exit_transport() -> void:
+	if not is_instance_valid(current_transport) or not is_instance_valid(player):
+		driving_vehicle = false
+		return
+	if current_transport_mode == "plane":
+		if not current_transport.is_on_floor() or absf(float(current_transport.get("current_speed"))) > 1.2:
+			message_label.text = "LAND THE PLANE AND STOP BEFORE EXITING THE COCKPIT."
+			return
+	current_transport.call("set_drive_input", 0.0, 0.0)
+	current_transport.call("set_occupied", false)
+	var exit_side := current_transport.global_basis.x * 2.5
+	player.global_position = current_transport.global_position + exit_side + Vector3(0, 0.35, 0)
+	player.rotation.y = current_transport.rotation.y
+	player.velocity = Vector3.ZERO
+	player.visible = true
+	player.set_physics_process(true)
+	player.collision_layer = saved_player_collision_layer
+	player.collision_mask = saved_player_collision_mask
+	if vehicle_camera:
+		vehicle_camera.current = false
+	player_camera.current = true
+	var previous_mode := current_transport_mode
+	current_transport = null
+	current_transport_mode = ""
+	driving_vehicle = false
+	message_label.text = "YOU LEFT THE " + previous_mode.to_upper() + "."
 
 func _set_move_input(direction: Vector2) -> void:
-	if driving_vehicle and is_instance_valid(jeep):
-		jeep.call("set_drive_input", direction.y, direction.x)
+	if driving_vehicle and is_instance_valid(current_transport):
+		current_transport.call("set_drive_input", direction.y, direction.x)
 	elif is_instance_valid(player):
 		player.call("set_move_input", direction)
 
+func _set_vertical_input(direction: float) -> void:
+	if driving_vehicle and is_instance_valid(current_transport) and current_transport_mode == "plane":
+		current_transport.call("set_vertical_input", direction)
+
+func _climb_start() -> void:
+	_set_vertical_input(1.0)
+
+func _descend_start() -> void:
+	_set_vertical_input(-1.0)
+
+func _vertical_end() -> void:
+	_set_vertical_input(0.0)
+
 func _jump() -> void:
-	if is_instance_valid(player):
+	if driving_vehicle and current_transport_mode == "horse" and is_instance_valid(current_transport):
+		current_transport.call("request_jump")
+	elif not driving_vehicle and is_instance_valid(player):
 		player.call("request_jump")
 
 func _sprint_start() -> void:
-	if driving_vehicle or not is_instance_valid(player):
-		return
-	player.call("set_sprint", true)
+	if driving_vehicle and is_instance_valid(current_transport):
+		current_transport.call("set_sprint", true)
+	elif is_instance_valid(player):
+		player.call("set_sprint", true)
 
 func _sprint_end() -> void:
+	if driving_vehicle and is_instance_valid(current_transport):
+		current_transport.call("set_sprint", false)
 	if is_instance_valid(player):
 		player.call("set_sprint", false)
 
