@@ -1,12 +1,17 @@
 # Wildverse Adventure — mobile 3D asset sources
 
-The build pipeline downloads these models into `assets/models/` before Godot imports the project. Once bundled into the APK, the game uses local GLBs and does not need a network connection to render these assets.
+The build pipeline downloads these models into `assets/models/` before Godot imports the project. Tevy LOD models use Meshopt compression and KHR quantization, so the pipeline uses glTF Transform to decode and dequantize them into standard GLB for Godot 4.3. Once bundled into the APK, the game uses local GLBs and does not need a network connection to render these assets.
 
-All Tevy models below are published under **CC0 1.0 Universal**. The imported LODs are chosen to reduce mobile polygon cost. Source pages publish model-level triangle counts and file formats; actual APK size and device performance still require Android device testing.
+All Tevy and Mint models below are published under **CC0 1.0 Universal**. The imported LODs are chosen to reduce mobile polygon cost. Source pages publish model-level triangle counts and file formats; actual APK size and device performance still require Android device testing.
 
 | File | In-game use | Source |
 |---|---|---|
-| `trail_horse.glb` | Rideable horse mesh | [GraySoft / Quaternius Horse](https://graysoft.dev/3d/h/horse-qvTrSG9pZF.html), CC0 1.0 |
+| `trail_horse.glb` | Rideable horse mesh | [Mint White Horse](https://mint.gg/free-3d-models/white-horse), CC0 1.0 |
+| `african_elephant.glb` | African elephant replacement | [Mint African elephant](https://mint.gg/free-3d-models/african-elephant) |
+| `african_lion.glb` | African lion replacement | [Mint African lion](https://mint.gg/free-3d-models/african-lion) |
+| `giraffe.glb` | Giraffe replacement | [Mint giraffe](https://mint.gg/free-3d-models/giraffe) |
+| `zebra.glb` | Plains zebra replacement | [Mint zebra](https://mint.gg/free-3d-models/zebra) |
+| `hippopotamus.glb` | River hippopotamus replacement | [Mint hippopotamus](https://mint.gg/free-3d-models/hippopotamus) |
 | `pickup_truck_lod1.glb` | Trail jeep replacement | [Tevy pickup truck](https://tevy.dev/models/pickup-truck/) |
 | `speedboat_lod1.glb` | River rescue boat replacement | [Tevy speedboat](https://tevy.dev/models/speedboat/) |
 | `light_aircraft_lod1.glb` | Light aircraft replacement | [Tevy light aircraft](https://tevy.dev/models/light-aircraft/) |
