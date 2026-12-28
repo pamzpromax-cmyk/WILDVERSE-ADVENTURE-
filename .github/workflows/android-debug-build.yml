@@ -10,6 +10,7 @@ on:
       - "scenes/**"
       - "scripts/**"
       - "assets/**"
+      - "scripts/fetch_mobile_assets.sh"
       - ".github/workflows/android-debug-build.yml"
 
 permissions:
@@ -29,6 +30,24 @@ jobs:
     steps:
       - name: Check out game
         uses: actions/checkout@v4
+
+      - name: Set up Node.js for GLB compatibility conversion
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Fetch pinned CC0 3D models for offline build and tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          apt-get update
+          apt-get install -y --no-install-recommends curl ca-certificates
+          npm install --global @gltf-transform/cli
+          node --version
+          npm --version
+          gltf-transform --version
+          chmod +x scripts/fetch_mobile_assets.sh
+          scripts/fetch_mobile_assets.sh
 
       - name: Prepare Godot 4.3 templates and Android toolchain
         shell: bash

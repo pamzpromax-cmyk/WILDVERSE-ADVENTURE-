@@ -11,16 +11,18 @@ var throttle_input := 0.0
 var steering_input := 0.0
 var current_speed := 0.0
 var is_occupied := false
-var tyre_nodes: Array[MeshInstance3D] = []
+var tyre_nodes: Array[Node3D] = []
 
 func _ready() -> void:
 	refresh_components()
 
 func refresh_components() -> void:
 	tyre_nodes.clear()
-	for node in find_children("*", "MeshInstance3D", true, false):
-		if str(node.name).begins_with("Tyre"):
-			tyre_nodes.append(node as MeshInstance3D)
+	for node in find_children("*", "Node3D", true, false):
+		var node_name := str(node.name).to_lower()
+		if node_name.begins_with("tyre") or node_name.begins_with("wheel_"):
+			if node is Node3D:
+				tyre_nodes.append(node as Node3D)
 
 func set_occupied(active: bool) -> void:
 	is_occupied = active

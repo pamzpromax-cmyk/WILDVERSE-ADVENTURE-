@@ -10,9 +10,15 @@ var torso_mesh: MeshInstance3D
 var torso_rest_scale := Vector3.ONE
 var attack_pose := ""
 var attack_pose_timer := 0.0
+var imported_model: Node3D
+var imported_animation_player: AnimationPlayer
+var imported_attack_clip := ""
 
 func _ready() -> void:
 	rest_y = position.y
+	imported_model = get_node_or_null("ImportedPlayerCharacter") as Node3D
+	if imported_model:
+		imported_animation_player = imported_model.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	left_arm_pivot = get_node_or_null("ArmPivotLeft") as Node3D
 	right_arm_pivot = get_node_or_null("ArmPivotRight") as Node3D
 	left_leg_pivot = get_node_or_null("LegPivotLeft") as Node3D
@@ -35,6 +41,10 @@ func _process(delta: float) -> void:
 		var body := parent_node as CharacterBody3D
 		horizontal_speed = Vector2(body.velocity.x, body.velocity.z).length()
 		grounded = body.is_on_floor()
+
+	if is_instance_valid(imported_model) and is_instance_valid(imported_animation_player):
+		_update_imported_animation(horizontal_speed)
+		return
 
 	var moving := horizontal_speed > 0.35
 	var sprinting := horizontal_speed > 8.4
@@ -107,3 +117,31 @@ func _process(delta: float) -> void:
 	var step_bounce := absf(sin(animation_clock * 2.0)) * 0.035 * blend if grounded and moving else 0.0
 	var idle_sway := sin(animation_clock * 0.8) * 0.012 if not moving else 0.0
 	position.y = rest_y + step_bounce + idle_sway
+
+func _find_imported_clip(keywords: Array[String]) -> String:
+	if not is_instance_valid(imported_animation_player):
+		return ""
+	for keyword in keywords:
+		for animation_name in imported_animation_player.get_animation_list():
+			if str(animation_name).to_lower().contains(keyword.to_lower()):
+				return str(animation_name)
+	return ""
+
+func _update_imported_animation(horizontal_speed: float) -> void:
+	var wanted := ""
+	if attack_pose_timer > 0.0:
+		if attack_pose == "punch" or attack_pose == "knife":
+			wanted = _find_imported_clip(["punch", "melee", "attack"])
+		elif attack_pose == "bow":
+			wanted = _find_imported_clip(["aim", "shoot", "bow"])
+		else:
+			wanted = _find_imported_clip(["shoot", "fire", "aim"])
+	if wanted.is_empty():
+		if horizontal_speed > 0.35:
+			wanted = _find_imported_clip(["walk"])
+		else:
+			wanted = _find_imported_clip(["idle", "stand"])
+	if not wanted.is_empty():
+		if imported_animation_player.current_animation != wanted:
+			imported_animation_player.play(wanted, 0.22)
+		imported_animation_player.speed_scale = 1.55 if horizontal_speed > 8.4 else 1.0

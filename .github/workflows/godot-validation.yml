@@ -15,6 +15,24 @@ jobs:
     steps:
       - name: Check out project
         uses: actions/checkout@v4
+      - name: Set up Node.js for GLB compatibility conversion
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Fetch pinned CC0 3D models for offline build and tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          apt-get update
+          apt-get install -y --no-install-recommends curl ca-certificates
+          npm install --global @gltf-transform/cli
+          node --version
+          npm --version
+          gltf-transform --version
+          chmod +x scripts/fetch_mobile_assets.sh
+          scripts/fetch_mobile_assets.sh
+
       - name: Confirm Godot engine version
         run: godot --version
       - name: Import resources and parse scripts
@@ -35,6 +53,14 @@ jobs:
           set -o pipefail
           godot --headless --path . res://scenes/world_3d.tscn --quit-after 180 2>&1 | tee /tmp/world.log
           if grep -E "SCRIPT ERROR:|Failed to load script" /tmp/world.log; then exit 1; fi
+
+      - name: Test real 3D asset imports and world replacements
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path . --script res://tests/mobile_asset_smoke_test.gd 2>&1 | tee /tmp/mobile-assets.log
+          if grep -E "SCRIPT ERROR:|Failed to load script|MOBILE ASSET TEST FAILED" /tmp/mobile-assets.log; then exit 1; fi
+          grep -F "MOBILE ASSET TEST PASSED:" /tmp/mobile-assets.log
 
       - name: Test combat actions and ammunition
         shell: bash
