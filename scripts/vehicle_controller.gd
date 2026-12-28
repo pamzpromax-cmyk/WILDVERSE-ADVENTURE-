@@ -11,7 +11,6 @@ var throttle_input := 0.0
 var steering_input := 0.0
 var current_speed := 0.0
 var tyre_nodes: Array[MeshInstance3D] = []
-var drive_camera: Camera3D
 
 func _ready() -> void:
 	refresh_components()
@@ -21,7 +20,6 @@ func refresh_components() -> void:
 	for node in find_children("*", "MeshInstance3D", true, false):
 		if str(node.name).begins_with("Tyre"):
 			tyre_nodes.append(node as MeshInstance3D)
-	drive_camera = get_node_or_null("VehicleCamera") as Camera3D
 
 func set_drive_input(throttle: float, steering: float) -> void:
 	throttle_input = clampf(throttle, -1.0, 1.0)
