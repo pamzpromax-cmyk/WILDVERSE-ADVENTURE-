@@ -190,12 +190,12 @@ void fragment() {
 	falls.name = "WaterfallCurtain"
 	falls.mesh = falls_mesh
 	falls.material_override = water_mat
-	falls.position = Vector3(38, 9.2, -137)
+	falls.position = Vector3(38, 7.8, -137)
 	add_child(falls)
 
 	var foam_mat := _material("foam", Color(0.72, 0.9, 0.92), 0.25)
 	for i in range(9):
-		_add_mesh(self, "WaterFoam", _sphere_mesh(), foam_mat, Vector3(31 + rng.randf_range(-3, 3), 0.58, -128 + i * 2.4), Vector3(1.1, 0.12, 1.8))
+		_add_mesh(self, "WaterFoam", _sphere_mesh(), foam_mat, Vector3(31 + rng.randf_range(-3, 3), -1.08, -128 + i * 2.4), Vector3(1.1, 0.12, 1.8))
 
 func _build_paths_and_bridge() -> void:
 	var path_mat := _material("trail", Color(0.44, 0.32, 0.20))
@@ -273,6 +273,7 @@ func _build_grass() -> void:
 	var blade := QuadMesh.new()
 	blade.size = Vector2(0.18, 0.85)
 	var grass_mat := _material("grass_blade", Color(0.28, 0.43, 0.16))
+	grass_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = blade
@@ -378,12 +379,12 @@ func _build_ice_region() -> void:
 		snowball.rotation.y = rng.randf_range(0, TAU)
 	_add_mesh(self, "IceCave", _sphere_mesh(), ice_mat, Vector3(-22, 4, -142), Vector3(9, 5, 7))
 	_add_label("FROSTBOUND PEAK", Vector3(0, 6, -87), Color(0.8, 0.95, 1.0))
-	_add_humanoid(self, "Ice Ranger", Vector3(12, 0, -112), Color(0.18, 0.49, 0.68), Color(0.55, 0.34, 0.22), Color(0.92, 0.95, 0.98))
+	_add_humanoid(self, "Ice Ranger", Vector3(12, 0.55, -112), Color(0.18, 0.49, 0.68), Color(0.55, 0.34, 0.22), Color(0.92, 0.95, 0.98))
 
 func _build_vehicles() -> void:
 	_build_jeep(Vector3(56, _terrain_height(56, 36), 36))
 	_build_plane(Vector3(-18, _terrain_height(-18, -64) + 0.4, -64))
-	_build_boat(Vector3(38, 0.7, 26))
+	_build_boat(Vector3(38, -1.0, 26))
 
 func _build_jeep(pos: Vector3) -> void:
 	var vehicle := Node3D.new()
@@ -415,7 +416,6 @@ func _build_plane(pos: Vector3) -> void:
 	var rotor := Node3D.new()
 	rotor.name = "SpinningPropeller"
 	rotor.position = Vector3(0, 1.2, 3.8)
-	rotor.set_script(load("res://scripts/propeller_spin.gd"))
 	plane.add_child(rotor)
 	propellers.append(rotor)
 	_add_mesh(rotor, "PropellerBladeA", _box_mesh(Vector3(0.22, 3.5, 0.25)), _material("propeller", Color(0.08, 0.09, 0.1)), Vector3.ZERO)
@@ -750,8 +750,8 @@ func _add_move_button(parent: Control, caption: String, direction: Vector2) -> v
 	button.custom_minimum_size = Vector2(62, 54)
 	button.focus_mode = Control.FOCUS_NONE
 	parent.add_child(button)
-	button.button_down.connect(func(): player.set_move_input(direction))
-	button.button_up.connect(func(): player.set_move_input(Vector2.ZERO))
+	button.button_down.connect(func(): player.call("set_move_input", direction))
+	button.button_up.connect(func(): player.call("set_move_input", Vector2.ZERO))
 
 func _update_wallet() -> void:
 	if wallet_label:
