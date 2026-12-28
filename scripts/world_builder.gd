@@ -1271,7 +1271,7 @@ func _exit_transport() -> void:
 	current_transport_session_distance = 0.0
 	current_transport_last_position = Vector3.ZERO
 	driving_vehicle = false
-	message_label.text = "YOU LEFT THE " + previous_mode.to_upper() + "."
+	message_label.text = ("TRIP VERIFIED: " + previous_mode.to_upper() + " DISTANCE ADDED TO YOUR CAMPAIGN.") if verified_trip else "YOU LEFT THE " + previous_mode.to_upper() + "."
 
 func _set_move_input(direction: Vector2) -> void:
 	if driving_vehicle and is_instance_valid(current_transport):
