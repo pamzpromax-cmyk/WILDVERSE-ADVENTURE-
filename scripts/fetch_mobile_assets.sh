@@ -25,12 +25,19 @@ download_model() {
 }
 
 # Animated Quaternius horse GLB, hosted by GraySoft; CC0 1.0.
-download_model "trail_horse.glb" "https://static.poly.pizza/d37dbc87-ca61-4b2c-a2da-d2f0c4240bef.glb"
+download_model "trail_horse.glb" "https://mint.gg/free-3d-models/download/white-horse.glb"
 
 # Vehicles: lower polygon LODs chosen for mobile hardware.
 download_model "pickup_truck_lod1.glb" "https://tevy.dev/models/pickup-truck/v1/lod1.glb"
 download_model "speedboat_lod1.glb" "https://tevy.dev/models/speedboat/v1/lod1.glb"
 download_model "light_aircraft_lod1.glb" "https://tevy.dev/models/light-aircraft/v1/lod1.glb"
+
+# African flagship wildlife. These are CC0 Mint originals with embedded PBR textures.
+download_model "african_elephant.glb" "https://mint.gg/free-3d-models/download/african-elephant.glb"
+download_model "african_lion.glb" "https://mint.gg/free-3d-models/download/african-lion.glb"
+download_model "giraffe.glb" "https://mint.gg/free-3d-models/download/giraffe.glb"
+download_model "zebra.glb" "https://mint.gg/free-3d-models/download/zebra.glb"
+download_model "hippopotamus.glb" "https://mint.gg/free-3d-models/download/hippopotamus.glb"
 
 # Regional architecture.
 download_model "village_house_lod1.glb" "https://tevy.dev/models/village-house/v2/lod1.glb"
