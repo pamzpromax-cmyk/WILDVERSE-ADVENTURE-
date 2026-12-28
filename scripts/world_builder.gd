@@ -510,9 +510,11 @@ func _build_frontier_hub() -> void:
 		for side in [-1.0, 1.0]:
 			_add_mesh(self, "SaloonTableLeg", _cylinder_mesh(0.07, 0.07, 0.8), timber, saloon_pos + Vector3(table_x + side * 0.4, 0.43, -1.6))
 	_add_label("MARKET • TRADING • SOCIAL CLUB", saloon_pos + Vector3(0, 7.6, 0), Color(1.0, 0.87, 0.58))
-	_add_humanoid(self, "Mira", saloon_pos + Vector3(2.5, 0, -8.0), Color(0.31, 0.22, 0.36), Color(0.52, 0.30, 0.21), Color(0.76, 0.54, 0.29))
+	var mira_npc := _add_humanoid(self, "Mira", saloon_pos + Vector3(2.5, 0, -8.0), Color(0.31, 0.22, 0.36), Color(0.52, 0.30, 0.21), Color(0.76, 0.54, 0.29))
+	mira_npc.set_meta("character_age", 24)
+	mira_npc.set_meta("social_role", "adult_companion")
 	_add_humanoid(self, "Town Trader", saloon_pos + Vector3(-3.2, 0, -8.0), Color(0.15, 0.29, 0.24), Color(0.47, 0.28, 0.19), Color(0.84, 0.75, 0.54))
-	_add_label("MIRA • FRIENDSHIP & PICNICS", saloon_pos + Vector3(2.5, 3.8, -8.0), Color(1.0, 0.76, 0.85))
+	_add_label("MIRA • FRIENDSHIP & PICNIC DATES", saloon_pos + Vector3(2.5, 3.8, -8.0), Color(1.0, 0.76, 0.85))
 
 func _build_frontier_regions() -> void:
 	var timber := _material("frontier_timber", Color(0.28, 0.17, 0.09), 0.9)
@@ -1090,6 +1092,8 @@ func _interact() -> void:
 		else:
 			message_label.text = "YOU HAD A FRIENDLY CONVERSATION WITH MIRA. BRING A PICNIC BASKET NEXT TIME."
 		var total_relationship := GameState.add_relationship_progress(npc_id, relationship_points)
+		if total_relationship >= 5:
+			message_label.text = "MIRA ACCEPTED A PICNIC DATE. YOU SPENT A PEACEFUL AFTERNOON TOGETHER."
 		message_label.text += "  RELATIONSHIP: " + str(mini(total_relationship, 10)) + "/10."
 		_update_wallet()
 		return
