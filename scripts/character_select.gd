@@ -3,9 +3,9 @@ extends Control
 var chosen_character := "Ranger"
 
 func _ready() -> void:
-	$Page/Content/ChooseRanger.pressed.connect(func(): _choose("Ranger"))
-	$Page/Content/ChooseTracker.pressed.connect(func(): _choose("Tracker"))
-	$Page/Content/ChooseScout.pressed.connect(func(): _choose("Scout"))
+	$Page/Content/Cards/ChooseRanger.pressed.connect(func(): _choose("Ranger"))
+	$Page/Content/Cards/ChooseTracker.pressed.connect(func(): _choose("Tracker"))
+	$Page/Content/Cards/ChooseScout.pressed.connect(func(): _choose("Scout"))
 	$Page/Content/StartButton.pressed.connect(_start)
 	$Page/Content/BackButton.pressed.connect(_back)
 	_update_status()
