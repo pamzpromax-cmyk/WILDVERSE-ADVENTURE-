@@ -14,6 +14,6 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(follow_target):
 		return
 	var desired_position := follow_target.global_position + follow_target.global_basis * follow_offset
-	var blend := 1.0 - exp(-follow_speed * delta)
+	var blend: float = 1.0 - exp(-follow_speed * delta)
 	global_position = global_position.lerp(desired_position, blend)
 	look_at(follow_target.global_position + Vector3.UP * look_height, Vector3.UP)
