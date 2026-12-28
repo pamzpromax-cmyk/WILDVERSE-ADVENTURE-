@@ -1,0 +1,100 @@
+extends SceneTree
+
+func _initialize() -> void:
+	call_deferred("_run_combat_test")
+
+func _fail(reason: String) -> void:
+	push_error("COMBAT TEST FAILED: " + reason)
+	quit(1)
+
+func _run_combat_test() -> void:
+	var packed_world := load("res://scenes/world_3d.tscn") as PackedScene
+	if packed_world == null:
+		_fail("world scene did not load")
+		return
+	var world := packed_world.instantiate() as Node3D
+	if world == null:
+		_fail("world scene did not instantiate")
+		return
+	root.add_child(world)
+	await process_frame
+	await physics_frame
+	await process_frame
+
+	var player := world.get_node_or_null("AmuzahPromax") as CharacterBody3D
+	if player == null:
+		_fail("Amuzah Promax player was not created")
+		return
+	var controller := player.find_child("CombatController", true, false) as Node
+	if controller == null:
+		_fail("combat controller was not attached")
+		return
+	var hostiles := get_nodes_in_group("combat_hostiles")
+	if hostiles.is_empty():
+		_fail("no combat hostiles were created")
+		return
+	var target := hostiles[0] as Node3D
+	if target == null:
+		_fail("first hostile is not a Node3D")
+		return
+	target.set_script(null)
+	target.global_position = player.global_position + Vector3(0.0, 0.0, -5.0)
+	player.rotation.y = 0.0
+	player.velocity = Vector3.ZERO
+	GameState.inventory["Arrows"] = 10
+	GameState.inventory["Stun Rifle Cells"] = 10
+
+	# Bow: projectile must travel and reduce the robot's health.
+	controller.call("cycle_weapon")
+	target.set_meta("combat_health", 100.0)
+	var arrow_result := str(controller.call("attack"))
+	if not arrow_result.begins_with("ARROW RELEASED"):
+		_fail("bow did not fire: " + arrow_result)
+		return
+	await create_timer(0.6).timeout
+	var arrow_health := float(target.get_meta("combat_health", 100.0))
+	if arrow_health >= 100.0:
+		_fail("arrow projectile did not damage a hostile")
+		return
+	if int(GameState.inventory.get("Arrows", 10)) != 9:
+		_fail("arrow ammunition was not consumed")
+		return
+
+	# Rifle: the targeted stun pulse must reduce hostile health.
+	controller.call("cycle_weapon")
+	target.set_meta("combat_health", 100.0)
+	var rifle_result := str(controller.call("attack"))
+	if not rifle_result.begins_with("STUN PULSE HIT"):
+		_fail("stun rifle did not hit the hostile: " + rifle_result)
+		return
+	if float(target.get_meta("combat_health", 100.0)) >= 100.0:
+		_fail("stun rifle damage was not applied")
+		return
+
+	# Sidearm: second firearm option must work and consume a shared cell.
+	await create_timer(0.4).timeout
+	controller.call("cycle_weapon")
+	target.set_meta("combat_health", 100.0)
+	var sidearm_result := str(controller.call("attack"))
+	if not sidearm_result.begins_with("SIDEARM STUN HIT"):
+		_fail("stun sidearm did not hit the hostile: " + sidearm_result)
+		return
+	if int(GameState.inventory.get("Stun Rifle Cells", 10)) != 8:
+		_fail("firearm cells were not consumed by both guns")
+		return
+
+	# Punch: close-range protection must work without ammunition.
+	await create_timer(0.35).timeout
+	controller.call("cycle_weapon")
+	target.global_position = player.global_position + Vector3(0.0, 0.0, -1.4)
+	target.set_meta("combat_health", 100.0)
+	var punch_result := str(controller.call("attack"))
+	if not punch_result.begins_with("PUNCH CONNECTED"):
+		_fail("punch did not connect at close range: " + punch_result)
+		return
+	if float(target.get_meta("combat_health", 100.0)) >= 100.0:
+		_fail("punch damage was not applied")
+		return
+
+	print("COMBAT TEST PASSED: bow projectile, stun rifle, stun sidearm, punch and ammunition.")
+	quit(0)
