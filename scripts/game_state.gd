@@ -28,6 +28,8 @@ var player_stamina := 100.0
 var player_health := 100.0
 var graphics_quality := 1
 var audio_enabled := true
+var master_volume := 0.8
+var touch_control_scale := 1.0
 var daily_reward_last_claim_date := ""
 var daily_reward_streak := 0
 var return_scene_path := "res://scenes/main_menu.tscn"
@@ -222,6 +224,8 @@ func save_game() -> void:
 	config.set_value("player", "health", player_health)
 	config.set_value("settings", "graphics_quality", graphics_quality)
 	config.set_value("settings", "audio_enabled", audio_enabled)
+	config.set_value("settings", "master_volume", master_volume)
+	config.set_value("settings", "touch_control_scale", touch_control_scale)
 	config.set_value("daily", "last_claim_date", daily_reward_last_claim_date)
 	config.set_value("daily", "streak", daily_reward_streak)
 	var error := config.save(SAVE_PATH)
@@ -250,6 +254,8 @@ func load_game() -> void:
 	player_health = clampf(float(config.get_value("player", "health", player_health)), 1.0, 100.0)
 	graphics_quality = clampi(int(config.get_value("settings", "graphics_quality", graphics_quality)), 0, 2)
 	audio_enabled = bool(config.get_value("settings", "audio_enabled", audio_enabled))
+	master_volume = clampf(float(config.get_value("settings", "master_volume", master_volume)), 0.0, 1.0)
+	touch_control_scale = clampf(float(config.get_value("settings", "touch_control_scale", touch_control_scale)), 0.8, 1.4)
 	daily_reward_last_claim_date = str(config.get_value("daily", "last_claim_date", daily_reward_last_claim_date))
 	daily_reward_streak = maxi(0, int(config.get_value("daily", "streak", daily_reward_streak)))
 	if saved_missions is Dictionary:
