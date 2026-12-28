@@ -38,6 +38,10 @@ A GitHub Actions workflow now imports the project, launches the main menu and la
 
 This is still an early playable prototype, not a finished commercial-quality game. Many characters, animals, vehicles and environmental props are procedural stand-in meshes rather than professionally textured, rigged assets. Vehicle driving, advanced combat/AI, voice/music, advanced animation, optimized physics collisions and extended story missions still require production work. The repository's headless checks must pass, and the game still needs visual testing on the target Android device.
 
+## Quality roadmap
+
+The staged production plan, acceptance checks and realistic 3D asset pipeline are documented in docs/QUALITY_ROADMAP.md. External model sources and license tracking are documented in assets/README.md and assets/ASSET_REGISTER.csv.
+
 ## Credits
 
 Game creator: **Amuzah Promax**
