@@ -1,7 +1,7 @@
 extends Control
 
-func _ready() -> void:
-	_refresh_badges()
+func _ready() -> void:	_refresh_badges()
+	UINavigation.add_back_arrow(self)
 	$Page/Content/StarterReward/Row/ClaimButton.pressed.connect(func(): _claim("first_discovery", 1, 25))
 	$Page/Content/NaturalistReward/Row/ClaimButton.pressed.connect(func(): _claim("wildlife_observer", 3, 50))
 	$Page/Content/ExplorerReward/Row/ClaimButton.pressed.connect(func(): _claim("field_expert", 5, 100))
