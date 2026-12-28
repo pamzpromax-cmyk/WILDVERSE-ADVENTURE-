@@ -575,7 +575,10 @@ func _hide_model_meshes_except(root: Node, keep: Node) -> void:
 			_hide_model_meshes_except(child, keep)
 
 func _make_bone_attachment(root: Node3D, attachment_name: String, bone_keywords: Array[String]) -> BoneAttachment3D:
-	var skeleton := root.find_child("*", "Skeleton3D", true, false) as Skeleton3D
+	var skeleton_nodes := root.find_children("*", "Skeleton3D", true, false)
+	var skeleton: Skeleton3D
+	if not skeleton_nodes.is_empty():
+		skeleton = skeleton_nodes[0] as Skeleton3D
 	if skeleton == null:
 		return null
 	var selected_bone := ""
