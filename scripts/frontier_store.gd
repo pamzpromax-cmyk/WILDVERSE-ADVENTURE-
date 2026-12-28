@@ -19,7 +19,7 @@ const PREMIUM_ITEMS := [
 	{"title": "AIRCRAFT HANGAR PACK", "price": "$4.99", "description": "Light aircraft, helicopters and utility aircraft."},
 	{"title": "FRONTIER HOME COLLECTION", "price": "$2.99", "description": "Cabins, ranch homes, interiors and furniture styles."},
 	{"title": "TOWNHOUSE & ESTATE PACK", "price": "$3.99", "description": "Townhomes, larger estate homes, gardens and gates."},
-	{"title": "SALoon & NIGHTLIFE INTERIORS", "price": "$2.49", "description": "Saloon, cafe, dance hall and social venue interiors."},
+	{"title": "SALOON & NIGHTLIFE INTERIORS", "price": "$2.49", "description": "Saloon, cafe, dance hall and social venue interiors."},
 	{"title": "EXPLORER WARDROBE", "price": "$1.99", "description": "Field outfits, jackets, boots and accessories."},
 	{"title": "FRONTIER SOCIAL STORIES", "price": "$2.99", "description": "Additional friendship, picnic and non-explicit adult date storylines."}
 ]
