@@ -112,6 +112,16 @@ layout_mode = 2
 text = "EXPLORER BADGES"
 autowrap_mode = 2
 
+[node name="DailyButton" type="Button" parent="Page/Content"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "DAILY LOGIN REWARD"
+
+[node name="ProfileButton" type="Button" parent="Page/Content"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "PLAYER PROFILE"
+
 [node name="Message" type="Label" parent="Page/Content"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.98, 0.86, 0.55, 1)
