@@ -16,6 +16,8 @@ var health_label: Label
 var hazard_damage_timer := 0.0
 var pause_overlay: Control
 var jeep: CharacterBody3D
+var current_transport: CharacterBody3D
+var current_transport_mode := ""
 var player_camera: Camera3D
 var vehicle_camera: Camera3D
 var driving_vehicle := false
@@ -495,12 +497,15 @@ func _build_ice_region() -> void:
 
 func _build_vehicles() -> void:
 	_build_jeep(Vector3(5.0, _terrain_height(5.0, 56.0), 56.0))
-	_build_plane(Vector3(-18, _terrain_height(-18, -64) + 12.0, -64))
+	_build_horse(Vector3(-8.0, _terrain_height(-8.0, 56.0), 56.0))
+	_build_plane(Vector3(-18, _terrain_height(-18, -64), -64))
 	_build_boat(Vector3(38, -1.0, 26))
 
 func _build_jeep(pos: Vector3) -> void:
 	jeep = CharacterBody3D.new()
 	jeep.name = "TrailJeep"
+	jeep.add_to_group("rideable_transport")
+	jeep.set_meta("transport_mode", "jeep")
 	jeep.position = pos
 	jeep.set_script(load("res://scripts/vehicle_controller.gd"))
 	var body_collision := CollisionShape3D.new()
@@ -535,12 +540,24 @@ func _build_jeep(pos: Vector3) -> void:
 	_add_label("FIELD JEEP", pos + Vector3(0, 4.0, 0), Color(1, 0.9, 0.7))
 
 func _build_plane(pos: Vector3) -> void:
-	var plane := Node3D.new()
+	var runway := _add_mesh(self, "FrontierAirstrip", _box_mesh(Vector3(25, 0.18, 58)), _material("airstrip_concrete", Color(0.24, 0.25, 0.24), 0.94), pos + Vector3(0, 0.08, 4))
+	_add_mesh(self, "AirstripCentreLine", _box_mesh(Vector3(0.28, 0.025, 42)), _material("airstrip_paint", Color(0.86, 0.84, 0.68), 0.82), pos + Vector3(0, 0.19, 4))
+	var plane := CharacterBody3D.new()
 	plane.name = "SkyFriendGyroPlane"
+	plane.add_to_group("rideable_transport")
+	plane.set_meta("transport_mode", "plane")
 	plane.position = pos
-	plane.set_script(load("res://scripts/vehicle_motion.gd"))
-	plane.set("flight_mode", true)
-	plane.set("drift_radius", 7.0)
+	plane.set_script(load("res://scripts/transport_controller.gd"))
+	plane.set("transport_mode", "plane")
+	plane.set("max_forward_speed", 22.0)
+	plane.set("acceleration", 4.4)
+	plane.set("steering_rate", 0.95)
+	var plane_collision := CollisionShape3D.new()
+	var plane_shape := BoxShape3D.new()
+	plane_shape.size = Vector3(5.8, 1.5, 7.2)
+	plane_collision.shape = plane_shape
+	plane_collision.position.y = 1.0
+	plane.add_child(plane_collision)
 	add_child(plane)
 	var body := _material("plane_body", Color(0.85, 0.73, 0.24), 0.38, 0.18)
 	var glass := _material("plane_glass", Color(0.12, 0.4, 0.5), 0.15)
@@ -557,15 +574,108 @@ func _build_plane(pos: Vector3) -> void:
 	_add_mesh(rotor, "PropellerBladeB", _box_mesh(Vector3(3.5, 0.22, 0.25)), _material("propeller", Color(0.08, 0.09, 0.1)), Vector3.ZERO)
 
 func _build_boat(pos: Vector3) -> void:
-	var boat := Node3D.new()
+	var boat := CharacterBody3D.new()
 	boat.name = "RiverRescueBoat"
+	boat.add_to_group("rideable_transport")
+	boat.set_meta("transport_mode", "boat")
 	boat.position = pos
-	boat.set_script(load("res://scripts/vehicle_motion.gd"))
-	boat.set("bob_amplitude", 0.08)
+	boat.set_script(load("res://scripts/transport_controller.gd"))
+	boat.set("transport_mode", "boat")
+	boat.set("surface_height", -1.0)
+	boat.set("max_forward_speed", 12.5)
+	boat.set("max_reverse_speed", 3.0)
+	boat.set("steering_rate", 1.2)
+	var hull_collision := CollisionShape3D.new()
+	var hull_shape := BoxShape3D.new()
+	hull_shape.size = Vector3(3.0, 1.2, 6.8)
+	hull_collision.shape = hull_shape
+	hull_collision.position.y = 0.15
+	boat.add_child(hull_collision)
 	add_child(boat)
-	_add_mesh(boat, "BoatHull", _box_mesh(Vector3(4.5, 0.9, 8)), _material("boat_red", Color(0.7, 0.16, 0.09)), Vector3(0, 0.3, 0))
-	_add_mesh(boat, "BoatSeat", _box_mesh(Vector3(2.3, 0.8, 2.0)), _material("boat_seat", Color(0.18, 0.2, 0.18)), Vector3(0, 1.0, -0.5))
-	_add_mesh(boat, "BoatScreen", _box_mesh(Vector3(2.0, 1.2, 0.15)), _material("boat_glass", Color(0.13, 0.39, 0.48), 0.18), Vector3(0, 1.1, 1.1))
+	var hull_mat := _material("boat_red", Color(0.62, 0.12, 0.075), 0.38, 0.16)
+	var deck_mat := _material("boat_deck", Color(0.66, 0.65, 0.54), 0.78)
+	var dark_trim := _material("boat_trim", Color(0.075, 0.09, 0.095), 0.54, 0.35)
+	var glass := _material("boat_glass", Color(0.11, 0.35, 0.42), 0.16, 0.12)
+	_add_mesh(boat, "BoatHull", _capsule_mesh(0.62, 7.2), hull_mat, Vector3(0, 0.22, 0), Vector3(1.7, 0.72, 0.55), Vector3(PI * 0.5, 0, 0))
+	_add_mesh(boat, "BoatDeck", _box_mesh(Vector3(2.5, 0.12, 5.8)), deck_mat, Vector3(0, 0.82, 0))
+	_add_mesh(boat, "BoatBowNose", _sphere_mesh(), hull_mat, Vector3(0, 0.56, -3.15), Vector3(0.65, 0.38, 0.95))
+	_add_mesh(boat, "BoatSeat", _box_mesh(Vector3(2.0, 0.34, 0.72)), dark_trim, Vector3(0, 1.08, 0.25))
+	_add_mesh(boat, "BoatConsole", _box_mesh(Vector3(1.05, 0.72, 0.72)), dark_trim, Vector3(0, 1.2, -0.7))
+	_add_mesh(boat, "BoatScreen", _box_mesh(Vector3(1.55, 0.72, 0.10)), glass, Vector3(0, 1.63, -1.05))
+	_add_mesh(boat, "BoatRubRailLeft", _cylinder_mesh(0.075, 0.075, 6.6), dark_trim, Vector3(-1.32, 0.9, 0), Vector3.ONE, Vector3(PI * 0.5, 0, 0))
+	_add_mesh(boat, "BoatRubRailRight", _cylinder_mesh(0.075, 0.075, 6.6), dark_trim, Vector3(1.32, 0.9, 0), Vector3.ONE, Vector3(PI * 0.5, 0, 0))
+	_add_mesh(boat, "OutboardMotor", _box_mesh(Vector3(0.72, 1.3, 0.56)), dark_trim, Vector3(0, 0.45, 3.2))
+	_add_mesh(boat, "PropellerHub", _cylinder_mesh(0.13, 0.13, 0.3), dark_trim, Vector3(0, -0.12, 3.45), Vector3.ONE, Vector3(PI * 0.5, 0, 0))
+	_add_label("RIVER RESCUE BOAT", pos + Vector3(0, 2.7, 0), Color(0.9, 0.95, 1.0))
+
+func _build_horse(pos: Vector3) -> void:
+	var horse := CharacterBody3D.new()
+	horse.name = "TrailHorse"
+	horse.add_to_group("rideable_transport")
+	horse.set_meta("transport_mode", "horse")
+	horse.position = pos
+	horse.set_script(load("res://scripts/transport_controller.gd"))
+	horse.set("transport_mode", "horse")
+	horse.set("max_forward_speed", 8.5)
+	horse.set("max_reverse_speed", 1.8)
+	horse.set("acceleration", 5.8)
+	horse.set("steering_rate", 1.5)
+	var horse_collision := CollisionShape3D.new()
+	var horse_shape := CapsuleShape3D.new()
+	horse_shape.radius = 0.58
+	horse_shape.height = 2.35
+	horse_collision.shape = horse_shape
+	horse_collision.position.y = 1.18
+	horse.add_child(horse_collision)
+	add_child(horse)
+	var visual := Node3D.new()
+	visual.name = "HorseVisual"
+	visual.set_script(load("res://scripts/horse_animation.gd"))
+	horse.add_child(visual)
+	var coat := _material("horse_coat", Color(0.34, 0.15, 0.075), 0.88)
+	var dark_coat := _material("horse_lower_legs", Color(0.12, 0.075, 0.045), 0.92)
+	var mane := _material("horse_mane", Color(0.055, 0.038, 0.026), 0.95)
+	var saddle := _material("horse_saddle", Color(0.19, 0.105, 0.055), 0.68)
+	var saddle_trim := _material("horse_saddle_trim", Color(0.66, 0.48, 0.22), 0.48, 0.14)
+	var leather := _material("horse_bridle", Color(0.09, 0.055, 0.035), 0.8)
+	_add_mesh(visual, "HorseBarrel", _sphere_mesh(), coat, Vector3(0, 1.42, 0.05), Vector3(0.67, 0.66, 1.08))
+	_add_mesh(visual, "HorseChest", _sphere_mesh(), coat, Vector3(0, 1.48, -0.66), Vector3(0.57, 0.72, 0.62))
+	var neck := _add_mesh(visual, "HorseNeck", _capsule_mesh(0.3, 1.25), coat, Vector3(0, 1.98, -0.86), Vector3(1.0, 1.0, 0.9), Vector3(-0.48, 0, 0))
+	_add_mesh(visual, "HorseHeadBase", _sphere_mesh(), coat, Vector3(0, 2.47, -1.43), Vector3(0.32, 0.42, 0.43))
+	var head := Node3D.new()
+	head.name = "HorseHead"
+	head.position = Vector3(0, 2.45, -1.45)
+	visual.add_child(head)
+	_add_mesh(head, "Muzzle", _sphere_mesh(), _material("horse_muzzle", Color(0.24, 0.13, 0.09)), Vector3(0, -0.12, -0.31), Vector3(0.24, 0.20, 0.34))
+	for side in [-1.0, 1.0]:
+		_add_mesh(head, "HorseEye", _sphere_mesh(), _material("horse_eye", Color(0.035, 0.022, 0.018)), Vector3(side * 0.27, 0.06, -0.14), Vector3(0.045, 0.055, 0.045))
+		_add_mesh(head, "HorseEar", _capsule_mesh(0.075, 0.34), coat, Vector3(side * 0.15, 0.38, 0.0), Vector3(0.8, 1.0, 0.8), Vector3(-0.18, 0, side * -0.12))
+	_add_mesh(visual, "HorseMane", _capsule_mesh(0.105, 0.95), mane, Vector3(0, 2.3, -1.05), Vector3.ONE, Vector3(-0.52, 0, 0))
+	var tail := Node3D.new()
+	tail.name = "HorseTail"
+	tail.position = Vector3(0, 1.55, 1.03)
+	visual.add_child(tail)
+	_add_mesh(tail, "TailHair", _capsule_mesh(0.10, 0.8), mane, Vector3(0, -0.35, 0.22), Vector3(1.0, 1.1, 0.85), Vector3(0.62, 0, 0))
+	# Western saddle, stirrups and bridle are separate parts for later replacement by a rigged GLB.
+	_add_mesh(visual, "SaddleBlanket", _box_mesh(Vector3(1.1, 0.12, 1.18)), saddle_trim, Vector3(0, 2.03, 0.06))
+	_add_mesh(visual, "SaddleSeat", _sphere_mesh(), saddle, Vector3(0, 2.13, 0.06), Vector3(0.46, 0.20, 0.58))
+	_add_mesh(visual, "SaddleHorn", _cylinder_mesh(0.09, 0.12, 0.22), saddle, Vector3(0, 2.32, -0.24))
+	for side in [-1.0, 1.0]:
+		_add_mesh(visual, "StirrupStrap", _cylinder_mesh(0.025, 0.025, 0.48), leather, Vector3(side * 0.47, 1.82, 0.11))
+		_add_mesh(visual, "Stirrup", _box_mesh(Vector3(0.19, 0.24, 0.09)), saddle_trim, Vector3(side * 0.48, 1.54, 0.11))
+		_add_mesh(head, "BridleCheekStrap", _cylinder_mesh(0.025, 0.025, 0.72), leather, Vector3(side * 0.24, 0.08, -0.10))
+	_add_mesh(head, "NoseBand", _cylinder_mesh(0.028, 0.028, 0.48), leather, Vector3(0, -0.22, -0.28), Vector3.ONE, Vector3(0, 0, PI * 0.5))
+	# Four leg pivots keep the horse's motion readable until the rigged model is imported.
+	var leg_positions := [Vector3(-0.42, 1.1, -0.62), Vector3(0.42, 1.1, -0.62), Vector3(-0.43, 1.1, 0.72), Vector3(0.43, 1.1, 0.72)]
+	for index in range(leg_positions.size()):
+		var leg_pivot := Node3D.new()
+		leg_pivot.name = "LegPivot" + str(index)
+		leg_pivot.position = leg_positions[index]
+		visual.add_child(leg_pivot)
+		_add_mesh(leg_pivot, "UpperLeg", _capsule_mesh(0.14, 0.66), coat, Vector3(0, -0.24, 0))
+		_add_mesh(leg_pivot, "LowerLeg", _capsule_mesh(0.095, 0.58), dark_coat, Vector3(0, -0.68, -0.01))
+		_add_mesh(leg_pivot, "Hoof", _box_mesh(Vector3(0.21, 0.15, 0.26)), _material("horse_hoof", Color(0.075, 0.06, 0.05)), Vector3(0, -0.98, -0.07))
+	_add_label("TRAIL HORSE", pos + Vector3(0, 3.1, 0), Color(0.96, 0.84, 0.61))
 
 func _build_animals() -> void:
 	_add_elephant(Vector3(-18, _terrain_height(-18, 12), 12))
