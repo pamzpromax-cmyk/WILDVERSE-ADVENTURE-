@@ -28,6 +28,8 @@ var player_stamina := 100.0
 var player_health := 100.0
 var graphics_quality := 1
 var audio_enabled := true
+var daily_reward_last_claim_date := ""
+var daily_reward_streak := 0
 var return_scene_path := "res://scenes/main_menu.tscn"
 
 const BADGE_CATALOG := [
@@ -220,6 +222,8 @@ func save_game() -> void:
 	config.set_value("player", "health", player_health)
 	config.set_value("settings", "graphics_quality", graphics_quality)
 	config.set_value("settings", "audio_enabled", audio_enabled)
+	config.set_value("daily", "last_claim_date", daily_reward_last_claim_date)
+	config.set_value("daily", "streak", daily_reward_streak)
 	var error := config.save(SAVE_PATH)
 	if error != OK:
 		push_warning("Wildverse save failed: " + str(error))
@@ -246,6 +250,8 @@ func load_game() -> void:
 	player_health = clampf(float(config.get_value("player", "health", player_health)), 1.0, 100.0)
 	graphics_quality = clampi(int(config.get_value("settings", "graphics_quality", graphics_quality)), 0, 2)
 	audio_enabled = bool(config.get_value("settings", "audio_enabled", audio_enabled))
+	daily_reward_last_claim_date = str(config.get_value("daily", "last_claim_date", daily_reward_last_claim_date))
+	daily_reward_streak = maxi(0, int(config.get_value("daily", "streak", daily_reward_streak)))
 	if saved_missions is Dictionary:
 		completed_missions = saved_missions
 	if saved_rewards is Dictionary:
@@ -263,3 +269,49 @@ func load_game() -> void:
 	_refresh_badges()
 	if saved_inventory is Dictionary:
 		inventory = saved_inventory
+
+
+func get_local_date_key() -> String:
+	var date := Time.get_date_dict_from_system()
+	return "%04d-%02d-%02d" % [int(date.year), int(date.month), int(date.day)]
+
+func get_daily_reward_amount() -> int:
+	var rewards := [20, 25, 30, 40, 50, 65, 100]
+	return int(rewards[mini(daily_reward_streak, rewards.size() - 1)])
+
+func can_claim_daily_reward() -> bool:
+	return daily_reward_last_claim_date != get_local_date_key()
+
+func claim_daily_reward() -> bool:
+	var today := get_local_date_key()
+	if daily_reward_last_claim_date == today:
+		return false
+	if not daily_reward_last_claim_date.is_empty():
+		var previous := daily_reward_last_claim_date.split("-")
+		var current := today.split("-")
+		if previous.size() == 3 and current.size() == 3:
+			var previous_date := {"year": int(previous[0]), "month": int(previous[1]), "day": int(previous[2]), "hour": 0, "minute": 0, "second": 0}
+			var current_date := {"year": int(current[0]), "month": int(current[1]), "day": int(current[2]), "hour": 0, "minute": 0, "second": 0}
+			var day_gap := int((Time.get_unix_time_from_datetime_dict(current_date) - Time.get_unix_time_from_datetime_dict(previous_date)) / 86400.0)
+			daily_reward_streak = daily_reward_streak + 1 if day_gap == 1 else 1
+	else:
+		daily_reward_streak = 1
+	var payout := get_daily_reward_amount()
+	daily_reward_last_claim_date = today
+	award_credits(payout)
+	save_game()
+	return true
+
+func get_profile_summary() -> PackedStringArray:
+	var lines := PackedStringArray()
+	lines.append("PLAYER: " + selected_character)
+	lines.append("CURRENT REGION: " + selected_region)
+	lines.append("CREDITS: " + str(credits) + " CR")
+	lines.append("DISCOVERIES: " + str(discoveries))
+	lines.append("MISSIONS COMPLETED: " + str(completed_missions.size()))
+	lines.append("BADGES UNLOCKED: " + str(unlocked_badges.size()) + " / " + str(BADGE_CATALOG.size()))
+	lines.append("HORSE RIDES: " + str(progression_stats.get("horse_rides", 0)))
+	lines.append("BOAT TRIPS: " + str(progression_stats.get("boat_trips", 0)))
+	lines.append("FLIGHTS: " + str(progression_stats.get("flights", 0)))
+	lines.append("MARKET TRADES: " + str(progression_stats.get("trades", 0)))
+	return lines
