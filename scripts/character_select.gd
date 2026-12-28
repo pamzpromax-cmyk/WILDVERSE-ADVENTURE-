@@ -1,0 +1,24 @@
+extends Control
+
+var chosen_character := "Ranger"
+
+func _ready() -> void:
+	$Page/Content/ChooseRanger.pressed.connect(func(): _choose("Ranger"))
+	$Page/Content/ChooseTracker.pressed.connect(func(): _choose("Tracker"))
+	$Page/Content/ChooseScout.pressed.connect(func(): _choose("Scout"))
+	$Page/Content/StartButton.pressed.connect(_start)
+	$Page/Content/BackButton.pressed.connect(_back)
+	_update_status()
+
+func _choose(character: String) -> void:
+	chosen_character = character
+	_update_status()
+
+func _update_status() -> void:
+	$Page/Content/Status.text = "SELECTED EXPLORER: " + chosen_character.to_upper()
+
+func _start() -> void:
+	get_tree().change_scene_to_file("res://scenes/world_select.tscn")
+
+func _back() -> void:
+	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
