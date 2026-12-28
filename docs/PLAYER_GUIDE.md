@@ -4,9 +4,9 @@
 
 ## Controls
 
-The on-screen D-pad moves your explorer. Hold **SPRINT** to move faster; stamina drains while sprinting and slowly recovers when released. Tap **JUMP** to jump. Tap **INTERACT** only when you are close to a glowing marker. Use **PAUSE** to stop the expedition safely.
+The on-screen D-pad moves your explorer. Hold **SPRINT** to move faster; stamina drains while sprinting and slowly recovers when released. Tap **JUMP** to jump. Tap **INTERACT** only when you are close to a glowing marker. Tap **VEHICLE** near the field jeep to board; tap it again to leave. While seated, the D-pad steers and drives. Use **PAUSE** to stop the expedition safely.
 
-On a keyboard, use **W A S D** or the arrow keys to move. Use **Space/Enter** to jump.
+On foot, use **W A S D** or the arrow keys to move. Use **Space/Enter** to jump. While in the jeep, use **W/S** for forward/reverse and **A/D** to steer.
 
 ## Exploration
 
@@ -24,4 +24,4 @@ The Settings page has Low, Balanced and High 3D rendering scale options. Start w
 
 ## Current prototype limits
 
-The world and characters currently use procedural meshes and simple motion, not final high-detail character/animal assets or motion-captured animation. The jeep, gyro-plane and rescue boat are scenery and are not yet drivable. The project needs successful headless validation and real on-device visual, control and performance testing before it can be called release-ready.
+The world and characters currently use procedural meshes and simple motion, not final high-detail character/animal assets or motion-captured animation. The jeep now has a first-pass drive controller; the gyro-plane and rescue boat are still scenery and are not yet drivable. The project needs successful headless validation and real on-device visual, control and performance testing before it can be called release-ready.
