@@ -1,28 +1,89 @@
 extends Node3D
 
 var rest_y := 0.0
+var animation_clock := 0.0
+var left_arm_pivot: Node3D
+var right_arm_pivot: Node3D
+var left_leg_pivot: Node3D
+var right_leg_pivot: Node3D
+var torso_mesh: MeshInstance3D
+var torso_rest_scale := Vector3.ONE
 
 func _ready() -> void:
 	rest_y = position.y
+	left_arm_pivot = get_node_or_null("ArmPivotLeft") as Node3D
+	right_arm_pivot = get_node_or_null("ArmPivotRight") as Node3D
+	left_leg_pivot = get_node_or_null("LegPivotLeft") as Node3D
+	right_leg_pivot = get_node_or_null("LegPivotRight") as Node3D
+	torso_mesh = get_node_or_null("ExplorerTorso") as MeshInstance3D
+	if torso_mesh == null:
+		torso_mesh = get_node_or_null("Torso") as MeshInstance3D
+	if is_instance_valid(torso_mesh):
+		torso_rest_scale = torso_mesh.scale
 
-func _process(_delta: float) -> void:
-	var t := Time.get_ticks_msec() * 0.001
-	var moving := false
+func _process(delta: float) -> void:
+	var horizontal_speed := 0.0
+	var grounded := true
 	var parent_node := get_parent()
 	if parent_node is CharacterBody3D:
 		var body := parent_node as CharacterBody3D
-		moving = Vector2(body.velocity.x, body.velocity.z).length() > 0.35
+		horizontal_speed = Vector2(body.velocity.x, body.velocity.z).length()
+		grounded = body.is_on_floor()
 
-	var speed := 9.0 if moving else 1.8
-	var amount := 0.34 if moving else 0.025
-	var leg_index := 0
-	var arm_index := 0
+	var moving := horizontal_speed > 0.35
+	var sprinting := horizontal_speed > 8.4
+	var stride_rate := 8.8 if sprinting else 7.0
+	if moving:
+		animation_clock += delta * stride_rate
+	else:
+		animation_clock += delta * 1.8
+
+	var blend := clampf(horizontal_speed / 5.5, 0.0, 1.0) if grounded else 0.0
+	var leg_amount := (0.42 if not sprinting else 0.62) * blend
+	var arm_amount := (0.30 if not sprinting else 0.48) * blend
+	var leg_swing := sin(animation_clock) * leg_amount
+	var arm_swing := -sin(animation_clock) * arm_amount
+	var left_leg_target := leg_swing
+	var right_leg_target := -leg_swing
+	var left_arm_target := arm_swing
+	var right_arm_target := -arm_swing
+
+	if not grounded:
+		left_leg_target = 0.12
+		right_leg_target = -0.12
+		left_arm_target = -0.34
+		right_arm_target = -0.34
+	elif not moving:
+		left_arm_target = sin(animation_clock) * 0.025
+		right_arm_target = -left_arm_target
+
+	var blend_speed := 1.0 - exp(-delta * 13.0)
+	if is_instance_valid(left_leg_pivot):
+		left_leg_pivot.rotation.x = lerpf(left_leg_pivot.rotation.x, left_leg_target, blend_speed)
+	if is_instance_valid(right_leg_pivot):
+		right_leg_pivot.rotation.x = lerpf(right_leg_pivot.rotation.x, right_leg_target, blend_speed)
+	if is_instance_valid(left_arm_pivot):
+		left_arm_pivot.rotation.x = lerpf(left_arm_pivot.rotation.x, left_arm_target, blend_speed)
+		left_arm_pivot.rotation.z = lerpf(left_arm_pivot.rotation.z, -0.035, blend_speed)
+	if is_instance_valid(right_arm_pivot):
+		right_arm_pivot.rotation.x = lerpf(right_arm_pivot.rotation.x, right_arm_target, blend_speed)
+		right_arm_pivot.rotation.z = lerpf(right_arm_pivot.rotation.z, 0.035, blend_speed)
+
+	# Keep the older companion models animated while the player uses shoulder and hip pivots.
+	var legacy_leg_index := 0
+	var legacy_arm_index := 0
 	for part in get_children():
 		if part is MeshInstance3D:
 			if str(part.name).contains("Leg"):
-				part.rotation.x = sin(t * speed + float(leg_index) * PI) * amount
-				leg_index += 1
-			elif part.name.contains("Arm"):
-				part.rotation.x = sin(t * speed + float(arm_index) * PI + PI) * amount * 0.65
-				arm_index += 1
-	position.y = rest_y + sin(t * 2.0) * 0.025
+				part.rotation.x = sin(animation_clock + float(legacy_leg_index) * PI) * 0.32 * blend
+				legacy_leg_index += 1
+			elif str(part.name).contains("Arm"):
+				part.rotation.x = sin(animation_clock + float(legacy_arm_index) * PI + PI) * 0.24 * blend
+				legacy_arm_index += 1
+
+	var idle_breath := sin(animation_clock * 0.5) * 0.008
+	if is_instance_valid(torso_mesh):
+		torso_mesh.scale.y = torso_rest_scale.y * (1.0 + idle_breath)
+	var step_bounce := absf(sin(animation_clock * 2.0)) * 0.035 * blend if grounded and moving else 0.0
+	var idle_sway := sin(animation_clock * 0.8) * 0.012 if not moving else 0.0
+	position.y = rest_y + step_bounce + idle_sway
