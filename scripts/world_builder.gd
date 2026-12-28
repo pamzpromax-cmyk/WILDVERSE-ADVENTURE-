@@ -907,6 +907,20 @@ func _build_horse(pos: Vector3) -> void:
 		_add_mesh(leg_pivot, "UpperLeg", _capsule_mesh(0.14, 0.66), coat, Vector3(0, -0.24, 0))
 		_add_mesh(leg_pivot, "LowerLeg", _capsule_mesh(0.095, 0.58), dark_coat, Vector3(0, -0.68, -0.01))
 		_add_mesh(leg_pivot, "Hoof", _box_mesh(Vector3(0.21, 0.15, 0.26)), _material("horse_hoof", Color(0.075, 0.06, 0.05)), Vector3(0, -0.98, -0.07))
+	var imported_horse := _instance_glb_asset(visual, "res://assets/models/trail_horse.glb", "ImportedHorseModel", Vector3.ZERO, Vector3.ONE * 1.25, PI)
+	if imported_horse:
+		for child in visual.get_children():
+			if child is MeshInstance3D:
+				(child as MeshInstance3D).visible = false
+			elif child is Node3D and not str(child.name).begins_with("ImportedHorseModel") and str(child.name).begins_with("LegPivot"):
+				(child as Node3D).visible = false
+		# Rebuild tack on the imported horse at its native meter scale.
+		_add_mesh(visual, "ImportedSaddleBlanket", _box_mesh(Vector3(0.92, 0.10, 1.0)), saddle_trim, Vector3(0, 1.20, 0.02))
+		_add_mesh(visual, "ImportedSaddleSeat", _sphere_mesh(), saddle, Vector3(0, 1.31, 0.02), Vector3(0.40, 0.16, 0.52))
+		_add_mesh(visual, "ImportedSaddleHorn", _cylinder_mesh(0.075, 0.09, 0.17), saddle, Vector3(0, 1.47, -0.20))
+		for side in [-1.0, 1.0]:
+			_add_mesh(visual, "ImportedStirrupStrap", _cylinder_mesh(0.02, 0.02, 0.40), leather, Vector3(side * 0.42, 1.06, 0.10))
+			_add_mesh(visual, "ImportedStirrup", _box_mesh(Vector3(0.17, 0.20, 0.08)), saddle_trim, Vector3(side * 0.43, 0.84, 0.10))
 	_add_label("TRAIL HORSE", pos + Vector3(0, 3.1, 0), Color(0.96, 0.84, 0.61))
 
 func _build_animals() -> void:
