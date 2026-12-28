@@ -1,7 +1,7 @@
 extends Node3D
 
-const WORLD_SIZE := 280.0
-const GRID_STEPS := 64
+const WORLD_SIZE := 480.0
+const GRID_STEPS := 96
 var rng := RandomNumberGenerator.new()
 var materials: Dictionary = {}
 var player: CharacterBody3D
@@ -38,6 +38,8 @@ func _ready() -> void:
 	_build_rocks()
 	_build_beehives()
 	_build_city()
+	_build_frontier_hub()
+	_build_frontier_regions()
 	_build_professor_lab()
 	_build_ice_region()
 	_build_vehicles()
@@ -456,6 +458,94 @@ func _build_city() -> void:
 			_add_mesh(self, "Window", _box_mesh(Vector3(1.5, 1.7, 0.12)), glass, Vector3(x - 2.7, y + 2.4 + floor_index * 3.0, z - 4.58))
 			_add_mesh(self, "Window", _box_mesh(Vector3(1.5, 1.7, 0.12)), glass, Vector3(x + 2.7, y + 2.4 + floor_index * 3.0, z - 4.58))
 	_add_label("WILDVERSE TOWN", Vector3(96, 12, -2), Color(1, 0.87, 0.55))
+
+func _build_frontier_hub() -> void:
+	var stucco := _material("town_house_stucco", Color(0.68, 0.55, 0.39), 0.94)
+	var plaster := _material("town_house_plaster", Color(0.77, 0.72, 0.60), 0.91)
+	var timber := _material("town_timber", Color(0.22, 0.12, 0.065), 0.9)
+	var roof := _material("town_roof_tiles", Color(0.32, 0.13, 0.08), 0.86)
+	var glass := _material("town_window_glass", Color(0.10, 0.26, 0.29), 0.2, 0.1)
+	var stone := _material("town_stone", Color(0.35, 0.34, 0.29), 0.96)
+	for house_index in range(6):
+		var x := 61.0 + float(house_index % 3) * 21.0
+		var z := 56.0 + floorf(float(house_index) / 3.0) * 22.0
+		var y := _terrain_height(x, z)
+		var wall := stucco if house_index % 2 == 0 else plaster
+		_add_mesh(self, "TownHouse_" + str(house_index), _box_mesh(Vector3(8.0, 4.8, 7.0)), wall, Vector3(x, y + 2.4, z))
+		_add_mesh(self, "HouseFrontGable", _box_mesh(Vector3(8.9, 0.24, 3.9)), roof, Vector3(x, y + 5.0, z - 0.9), Vector3.ONE, Vector3(0, 0, 0.45))
+		_add_mesh(self, "HouseRearGable", _box_mesh(Vector3(8.9, 0.24, 3.9)), roof, Vector3(x, y + 5.0, z + 0.9), Vector3.ONE, Vector3(0, 0, -0.45))
+		_add_mesh(self, "HouseDoor", _box_mesh(Vector3(1.25, 2.7, 0.16)), timber, Vector3(x, y + 1.35, z - 3.58))
+		for side in [-1.0, 1.0]:
+			_add_mesh(self, "HouseWindowFrame", _box_mesh(Vector3(1.75, 1.55, 0.16)), timber, Vector3(x + side * 2.25, y + 2.8, z - 3.62))
+			_add_mesh(self, "HouseWindowGlass", _box_mesh(Vector3(1.42, 1.24, 0.05)), glass, Vector3(x + side * 2.25, y + 2.8, z - 3.73))
+			_add_mesh(self, "HouseShutter", _box_mesh(Vector3(0.22, 1.6, 0.12)), roof, Vector3(x + side * 3.2, y + 2.8, z - 3.68))
+			_add_mesh(self, "PorchPost", _box_mesh(Vector3(0.16, 2.35, 0.16)), timber, Vector3(x + side * 2.1, y + 1.18, z - 4.35))
+		_add_mesh(self, "HousePorch", _box_mesh(Vector3(5.8, 0.2, 1.9)), stone, Vector3(x, y + 0.25, z - 4.25))
+		_add_mesh(self, "HousePorchRoof", _box_mesh(Vector3(6.2, 0.2, 2.2)), roof, Vector3(x, y + 2.55, z - 4.25))
+		_add_mesh(self, "HouseChimney", _box_mesh(Vector3(0.55, 1.7, 0.55)), stone, Vector3(x + 2.8, y + 5.5, z + 1.9))
+
+	# A frontier saloon and common room give the town a recognisable social centre.
+	var saloon_pos := Vector3(116, _terrain_height(116, 53), 53)
+	var saloon_wall := _material("saloon_wall", Color(0.36, 0.20, 0.11), 0.88)
+	var saloon_roof := _material("saloon_roof", Color(0.12, 0.09, 0.065), 0.9)
+	_add_mesh(self, "FrontierSaloon", _box_mesh(Vector3(15, 6.4, 11)), saloon_wall, saloon_pos + Vector3(0, 3.2, 0))
+	_add_mesh(self, "SaloonRoof", _box_mesh(Vector3(16, 0.45, 12)), saloon_roof, saloon_pos + Vector3(0, 6.55, 0))
+	_add_mesh(self, "SaloonPorch", _box_mesh(Vector3(17, 0.2, 2.7)), stone, saloon_pos + Vector3(0, 0.25, -6.0))
+	_add_mesh(self, "SaloonDoubleDoors", _box_mesh(Vector3(2.7, 3.2, 0.18)), timber, saloon_pos + Vector3(0, 1.6, -5.62))
+	for side in [-1.0, 1.0]:
+		_add_mesh(self, "SaloonFrontWindow", _box_mesh(Vector3(2.2, 2.0, 0.16)), glass, saloon_pos + Vector3(side * 4.6, 3.1, -5.62))
+		_add_mesh(self, "SaloonPorchColumn", _cylinder_mesh(0.12, 0.14, 3.2), timber, saloon_pos + Vector3(side * 6.3, 1.7, -6.3))
+	_add_mesh(self, "SaloonSignBoard", _box_mesh(Vector3(7.2, 1.0, 0.25)), timber, saloon_pos + Vector3(0, 5.15, -5.8))
+	_add_label("THE FRONTIER SALOON", saloon_pos + Vector3(0, 5.2, -6.0), Color(1.0, 0.84, 0.51))
+	_add_mesh(self, "SaloonBarCounter", _box_mesh(Vector3(8.0, 1.35, 1.2)), timber, saloon_pos + Vector3(0, 1.0, 2.3))
+	for stool_index in range(4):
+		var stool_x := -3.0 + float(stool_index) * 2.0
+		_add_mesh(self, "SaloonStoolSeat", _cylinder_mesh(0.3, 0.3, 0.18), saddle_trim if materials.has("horse_saddle_trim") else timber, saloon_pos + Vector3(stool_x, 0.85, 1.0))
+		_add_mesh(self, "SaloonStoolLeg", _cylinder_mesh(0.08, 0.08, 0.75), timber, saloon_pos + Vector3(stool_x, 0.42, 1.0))
+	for table_x in [-4.3, 4.3]:
+		_add_mesh(self, "SaloonTableTop", _cylinder_mesh(0.72, 0.72, 0.16), timber, saloon_pos + Vector3(table_x, 0.85, -1.6))
+		for side in [-1.0, 1.0]:
+			_add_mesh(self, "SaloonTableLeg", _cylinder_mesh(0.07, 0.07, 0.8), dark_trim if materials.has("boat_trim") else timber, saloon_pos + Vector3(table_x + side * 0.4, 0.43, -1.6))
+	_add_label("MARKET • TRADING • SOCIAL CLUB", saloon_pos + Vector3(0, 7.6, 0), Color(1.0, 0.87, 0.58))
+	_add_humanoid(self, "Mira", saloon_pos + Vector3(2.5, 0, -8.0), Color(0.31, 0.22, 0.36), Color(0.52, 0.30, 0.21), Color(0.76, 0.54, 0.29))
+	_add_humanoid(self, "Town Trader", saloon_pos + Vector3(-3.2, 0, -8.0), Color(0.15, 0.29, 0.24), Color(0.47, 0.28, 0.19), Color(0.84, 0.75, 0.54))
+	_add_label("MIRA • FRIENDSHIP & PICNICS", saloon_pos + Vector3(2.5, 3.8, -8.0), Color(1.0, 0.76, 0.85))
+
+func _build_frontier_regions() -> void:
+	var timber := _material("frontier_timber", Color(0.28, 0.17, 0.09), 0.9)
+	var plaster := _material("frontier_plaster", Color(0.61, 0.54, 0.40), 0.94)
+	var roof := _material("frontier_roof", Color(0.23, 0.13, 0.08), 0.88)
+	var metal := _material("frontier_metal", Color(0.22, 0.25, 0.23), 0.55, 0.28)
+
+	# Southern ranch: stable, paddock, water trough and hay loft.
+	var ranch := Vector3(-166, _terrain_height(-166, 118), 118)
+	_add_mesh(self, "RanchHouse", _box_mesh(Vector3(13, 5.5, 10)), plaster, ranch + Vector3(0, 2.75, 0))
+	_add_mesh(self, "RanchRoof", _box_mesh(Vector3(14, 0.35, 11)), roof, ranch + Vector3(0, 5.65, 0))
+	_add_mesh(self, "RanchStable", _box_mesh(Vector3(18, 4.2, 9)), timber, ranch + Vector3(17, 2.1, 3))
+	_add_mesh(self, "StableRoof", _box_mesh(Vector3(19, 0.35, 10)), roof, ranch + Vector3(17, 4.35, 3))
+	_add_mesh(self, "RanchWaterTrough", _box_mesh(Vector3(3.6, 0.7, 1.1)), metal, ranch + Vector3(-5, 0.4, 8))
+	for fence_index in range(8):
+		_add_mesh(self, "RanchFencePost", _box_mesh(Vector3(0.18, 1.2, 0.18)), timber, ranch + Vector3(-4 + float(fence_index) * 1.2, 0.6, 11))
+	_add_label("SUNRISE RANCH & STABLES", ranch + Vector3(0, 7.0, -6), Color(1.0, 0.86, 0.6))
+
+	# Red Rock frontier station with watch tower and a small bunkhouse.
+	var canyon := Vector3(182, _terrain_height(182, -132), -132)
+	_add_mesh(self, "CanyonBunkhouse", _box_mesh(Vector3(15, 5.0, 10)), timber, canyon + Vector3(0, 2.5, 0))
+	_add_mesh(self, "CanyonBunkhouseRoof", _box_mesh(Vector3(16, 0.32, 11)), roof, canyon + Vector3(0, 5.1, 0))
+	_add_mesh(self, "CanyonWatchTower", _box_mesh(Vector3(3.0, 12, 3.0)), timber, canyon + Vector3(11, 6, 7))
+	_add_mesh(self, "CanyonWatchDeck", _box_mesh(Vector3(5.0, 0.3, 5.0)), metal, canyon + Vector3(11, 10, 7))
+	_add_mesh(self, "CanyonWatchRoof", _box_mesh(Vector3(5.5, 0.28, 5.5)), roof, canyon + Vector3(11, 12.2, 7))
+	_add_label("RED ROCK OUTPOST", canyon + Vector3(0, 7.0, -6), Color(1.0, 0.72, 0.5))
+
+	# Mangrove delta harbour with a timber jetty and fishery hut.
+	var delta := Vector3(168, _terrain_height(168, 158), 158)
+	_add_mesh(self, "DeltaFisheryHut", _box_mesh(Vector3(10, 4.5, 8)), plaster, delta + Vector3(0, 2.25, 0))
+	_add_mesh(self, "DeltaFisheryRoof", _box_mesh(Vector3(11, 0.3, 9)), roof, delta + Vector3(0, 4.65, 0))
+	_add_mesh(self, "DeltaJetty", _box_mesh(Vector3(5, 0.35, 18)), timber, delta + Vector3(0, 0.1, 10))
+	for rail_side in [-1.0, 1.0]:
+		for post_index in range(5):
+			_add_mesh(self, "JettyPost", _cylinder_mesh(0.12, 0.14, 1.1), timber, delta + Vector3(rail_side * 2.35, 0.2, 2 + float(post_index) * 4))
+	_add_label("MANGROVE DELTA HARBOUR", delta + Vector3(0, 6.2, -5), Color(0.75, 0.9, 0.82))
 
 func _build_professor_lab() -> void:
 	var base := Vector3(-70, _terrain_height(-70, -52), -52)
