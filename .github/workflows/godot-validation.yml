@@ -18,8 +18,20 @@ jobs:
       - name: Confirm Godot engine version
         run: godot --version
       - name: Import resources and parse scripts
-        run: godot --headless --editor --path . --quit
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --editor --path . --quit 2>&1 | tee /tmp/import.log
+          if grep -E "SCRIPT ERROR:|Failed to load script" /tmp/import.log; then exit 1; fi
       - name: Launch main menu smoke test
-        run: godot --headless --path . --quit-after 120
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path . --quit-after 120 2>&1 | tee /tmp/menu.log
+          if grep -E "SCRIPT ERROR:|Failed to load script" /tmp/menu.log; then exit 1; fi
       - name: Launch 3D world smoke test
-        run: godot --headless --path . res://scenes/world_3d.tscn --quit-after 180
+        shell: bash
+        run: |
+          set -o pipefail
+          godot --headless --path . res://scenes/world_3d.tscn --quit-after 180 2>&1 | tee /tmp/world.log
+          if grep -E "SCRIPT ERROR:|Failed to load script" /tmp/world.log; then exit 1; fi
