@@ -49,6 +49,14 @@ jobs:
           chmod +x scripts/fetch_mobile_assets.sh
           scripts/fetch_mobile_assets.sh
 
+      - name: Install system fonts for Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          apt-get update
+          apt-get install -y --no-install-recommends fontconfig fonts-dejavu-core
+          fc-match sans-serif
+
       - name: Prepare Godot 4.8 templates and Android toolchain
         shell: bash
         run: |
@@ -77,11 +85,12 @@ jobs:
             -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Wildverse Debug,O=Wildverse,C=UG"
 
-      - name: Import resources
+      - name: Import resources and check engine logs
         shell: bash
         run: |
           set -euo pipefail
-          godot --headless --editor --path . --quit
+          godot --headless --editor --path . --quit 2>&1 | tee /tmp/android-import.log
+          if grep -E "SCRIPT ERROR:|Failed to load script|^ERROR:" /tmp/android-import.log; then exit 1; fi
 
       - name: Export arm64 Android debug APK
         shell: bash
@@ -90,6 +99,7 @@ jobs:
           mkdir -p build/android
           godot --headless --verbose --path . --export-debug "Android" "build/android/WildverseAdventure-debug.apk" 2>&1 | tee /tmp/android-export.log
           test -s build/android/WildverseAdventure-debug.apk
+          if grep -E "SCRIPT ERROR:|Failed to load script|^ERROR:" /tmp/android-export.log; then exit 1; fi
           ls -lh build/android/WildverseAdventure-debug.apk
 
       - name: Upload installable debug APK

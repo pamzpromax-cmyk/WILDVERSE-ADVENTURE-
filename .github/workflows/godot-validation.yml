@@ -39,6 +39,14 @@ jobs:
           chmod +x scripts/fetch_mobile_assets.sh
           scripts/fetch_mobile_assets.sh
 
+      - name: Install system fonts for headless Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          apt-get update
+          apt-get install -y --no-install-recommends fontconfig fonts-dejavu-core
+          fc-match sans-serif
+
       - name: Confirm Godot engine version
         run: godot --version
       - name: Import resources and parse scripts
