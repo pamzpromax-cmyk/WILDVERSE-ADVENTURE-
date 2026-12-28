@@ -272,8 +272,20 @@ func _add_tree(pos: Vector3, size: float) -> void:
 func _build_grass() -> void:
 	var blade := QuadMesh.new()
 	blade.size = Vector2(0.18, 0.85)
-	var grass_mat := _material("grass_blade", Color(0.28, 0.43, 0.16))
-	grass_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var grass_shader := Shader.new()
+	grass_shader.code = """
+shader_type spatial;
+render_mode cull_disabled;
+void vertex() {
+	VERTEX.x += sin(TIME * 1.7 + VERTEX.y * 2.4) * 0.11 * UV.y;
+}
+void fragment() {
+	ALBEDO = mix(vec3(0.12, 0.25, 0.07), vec3(0.36, 0.52, 0.18), UV.y);
+	ROUGHNESS = 0.95;
+}
+"""
+	var grass_mat := ShaderMaterial.new()
+	grass_mat.shader = grass_shader
 	var multimesh := MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = blade
@@ -291,6 +303,7 @@ func _build_grass() -> void:
 	var grass_instance := MultiMeshInstance3D.new()
 	grass_instance.name = "WindGrass"
 	grass_instance.multimesh = multimesh
+	grass_instance.custom_aabb = AABB(Vector3(-140, -5, -140), Vector3(280, 24, 280))
 	grass_instance.material_override = grass_mat
 	add_child(grass_instance)
 
@@ -333,7 +346,7 @@ func _build_city() -> void:
 	var glass := _material("window_glass", Color(0.15, 0.35, 0.43), 0.2, 0.15)
 	for i in range(8):
 		var x := 72.0 + float(i % 4) * 15.0
-		var z := 3.0 + float(i / 4) * 26.0
+		var z := 3.0 + floori(float(i) / 4.0) * 26.0
 		var y := _terrain_height(x, z)
 		var height := rng.randf_range(7.0, 13.0)
 		_add_mesh(self, "TownBuilding", _box_mesh(Vector3(10, height, 9)), wall, Vector3(x, y + height * 0.5, z))
@@ -568,6 +581,7 @@ func _add_bird(pos: Vector3) -> void:
 	var bird := Node3D.new()
 	bird.name = "ForestBird"
 	bird.position = pos
+	bird.set_script(load("res://scripts/wildlife_controller.gd"))
 	add_child(bird)
 	var plumage := _material("bird_plumage", Color(0.17, 0.36, 0.29))
 	_add_mesh(bird, "Body", _sphere_mesh(), plumage, Vector3.ZERO, Vector3(0.38, 0.3, 0.62))
