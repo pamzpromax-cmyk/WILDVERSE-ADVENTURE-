@@ -16,6 +16,7 @@ var pause_overlay: Control
 
 func _ready() -> void:
 	rng.randomize()
+	_apply_saved_settings()
 	_build_sky()
 	_build_terrain()
 	_build_river_and_waterfall()
@@ -57,6 +58,15 @@ func _process(delta: float) -> void:
 	if interaction_scan_timer <= 0.0:
 		interaction_scan_timer = 0.25
 		_refresh_nearby_interactable()
+		if stamina_label and is_instance_valid(player):
+			stamina_label.text = "STAMINA: " + str(roundi(player.call("get_stamina"))) + "%"
+
+func _apply_saved_settings() -> void:
+	var quality_scales := [0.75, 1.0, 1.15]
+	get_viewport().scaling_3d_scale = quality_scales[clampi(GameState.graphics_quality, 0, 2)]
+	var master_bus := AudioServer.get_bus_index("Master")
+	if master_bus >= 0:
+		AudioServer.set_bus_mute(master_bus, not GameState.audio_enabled)
 
 func _material(key: String, color: Color, roughness := 0.88, metallic := 0.0) -> StandardMaterial3D:
 	if materials.has(key):
