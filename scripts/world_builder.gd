@@ -1088,6 +1088,17 @@ func _build_weapon_models(mount: Node3D) -> void:
 	_add_mesh(sidearm, "SidearmPowerCell", _box_mesh(Vector3(0.07, 0.055, 0.07)), _material("field_sidearm_cell", Color(0.1, 0.66, 0.86), 0.22, 0.4), Vector3(0, 0.09, -0.10))
 	_add_mesh(sidearm, "SidearmSight", _box_mesh(Vector3(0.035, 0.035, 0.035)), dark_metal, Vector3(0, 0.10, -0.12))
 
+	var knife := Node3D.new()
+	knife.name = "FieldKnifeModel"
+	knife.visible = false
+	mount.add_child(knife)
+	var knife_handle := _material("field_knife_handle", Color(0.12, 0.13, 0.11), 0.72)
+	var knife_blade := _material("field_knife_blade", Color(0.56, 0.62, 0.64), 0.24, 0.82)
+	_add_mesh(knife, "KnifeGrip", _box_mesh(Vector3(0.075, 0.09, 0.22)), knife_handle, Vector3(0, -0.01, 0.08))
+	_add_mesh(knife, "KnifeGuard", _box_mesh(Vector3(0.16, 0.045, 0.07)), dark_metal, Vector3(0, 0.025, -0.04))
+	_add_mesh(knife, "KnifeBlade", _box_mesh(Vector3(0.07, 0.035, 0.34)), knife_blade, Vector3(0, 0.025, -0.24))
+	_add_mesh(knife, "KnifeTip", _sphere_mesh(), knife_blade, Vector3(0, 0.025, -0.42), Vector3(0.035, 0.022, 0.07))
+
 	var bow := Node3D.new()
 	bow.name = "BowModel"
 	bow.visible = false
