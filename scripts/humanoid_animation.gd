@@ -70,15 +70,16 @@ func _process(delta: float) -> void:
 		right_arm_pivot.rotation.z = lerpf(right_arm_pivot.rotation.z, 0.035, blend_speed)
 
 	# Keep the older companion models animated while the player uses shoulder and hip pivots.
+	var legacy_blend := maxf(blend, 0.08)
 	var legacy_leg_index := 0
 	var legacy_arm_index := 0
 	for part in get_children():
 		if part is MeshInstance3D:
 			if str(part.name).contains("Leg"):
-				part.rotation.x = sin(animation_clock + float(legacy_leg_index) * PI) * 0.32 * blend
+				part.rotation.x = sin(animation_clock + float(legacy_leg_index) * PI) * 0.32 * legacy_blend
 				legacy_leg_index += 1
 			elif str(part.name).contains("Arm"):
-				part.rotation.x = sin(animation_clock + float(legacy_arm_index) * PI + PI) * 0.24 * blend
+				part.rotation.x = sin(animation_clock + float(legacy_arm_index) * PI + PI) * 0.24 * legacy_blend
 				legacy_arm_index += 1
 
 	var idle_breath := sin(animation_clock * 0.5) * 0.008
