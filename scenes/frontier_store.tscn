@@ -1,0 +1,95 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Theme" path="res://ui/wildverse_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/frontier_store.gd" id="2_script"]
+
+[node name="FrontierStore" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_theme")
+script = ExtResource("2_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.035, 0.12, 0.09, 1)
+
+[node name="Page" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 34.0
+offset_top = 22.0
+offset_right = -34.0
+offset_bottom = -22.0
+
+[node name="Content" type="VBoxContainer" parent="Page"]
+layout_mode = 2
+theme = ExtResource("1_theme")
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Page/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.82, 0.48, 1)
+theme_override_font_sizes/font_size = 38
+text = "WILDVERSE FRONTIER STORE"
+horizontal_alignment = 1
+
+[node name="Wallet" type="Label" parent="Page/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "YOUR WALLET: 0 CR"
+horizontal_alignment = 1
+
+[node name="Status" type="Label" parent="Page/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.86, 0.55, 1)
+text = "Use in-game credits for supplies. Premium checkout is not enabled."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="SupplyHeading" type="Label" parent="Page/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "TRADING POST — IN-GAME CREDITS"
+
+[node name="SupplyScroll" type="ScrollContainer" parent="Page/Content"]
+custom_minimum_size = Vector2(0, 160)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="SupplyList" type="VBoxContainer" parent="Page/Content/SupplyScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="PremiumHeading" type="Label" parent="Page/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "PREMIUM COLLECTIONS — USD"
+
+[node name="PremiumScroll" type="ScrollContainer" parent="Page/Content"]
+custom_minimum_size = Vector2(0, 220)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PremiumList" type="VBoxContainer" parent="Page/Content/PremiumScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="PaymentNotice" type="Label" parent="Page/Content"]
+layout_mode = 2
+text = "Premium prices are proposals only. No payment is collected. Android digital purchases require an approved billing integration and merchant setup."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="BackButton" type="Button" parent="Page/Content"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+text = "BACK TO WILDVERSE"
