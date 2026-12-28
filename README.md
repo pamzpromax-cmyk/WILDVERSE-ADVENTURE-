@@ -6,11 +6,11 @@ An original 3D wildlife exploration adventure built with Godot 4.3 and designed 
 
 ## Current gameplay systems
 
-- Main menu, explorer selection and four expedition-region choices.
+- Main menu, four playable explorer profiles (including Amuzah Promax) and four expedition-region choices.
 - Original colourful explorer cast, Professor Kato and his research lab, sky pilot Zuri, and roaming Rogue Surveyor opponents.
 - Procedurally assembled 3D environment with forest, moving grass and trees, beehives and bees, river, waterfall, bridge, trails, rocks, mountains, town and snowy region.
 - Moving wildlife: elephant, giraffe, zebra, lion, buffalo, hippo, crocodile, monkey, arctic fox and birds.
-- Touch D-pad controls, keyboard movement, sprint with stamina, jump and a pause overlay.
+- Touch D-pad controls, keyboard movement, sprint with stamina, jump, smooth-follow camera and a pause overlay.
 - Seven unique landmark discoveries and four one-time research collectibles. Glowing field markers must be approached before interaction.
 - Saved field journal, collected-item inventory, discovery progress and credits.
 - Mission claims and discovery milestone rewards; unique discoveries and pickups cannot be farmed repeatedly.
@@ -27,6 +27,10 @@ Credits (CR) are fictional in-game points. They are not cash and cannot be withd
 2. Open Godot 4.3 or a compatible Godot 4.x release.
 3. Import the project.godot file.
 4. Press F5 to start from the main menu.
+
+## Visual-quality direction
+
+The next production step is to replace the remaining procedural stand-ins with licensed PBR glTF/GLB assets, rigged character and animal models, physically-based lighting, authored environment materials, animation state machines, vehicle models and collision meshes. See `docs/QUALITY_ROADMAP.md` and `assets/README.md` before adding any external asset. The Amuzah Promax explorer is now selectable in-game with a signature field outfit and name tag; its face and final realistic model are not yet a likeness. A clear reference photo is required before creating that likeness.
 
 ## Validation and development status
 
