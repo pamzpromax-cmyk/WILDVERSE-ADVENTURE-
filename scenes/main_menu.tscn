@@ -103,6 +103,11 @@ custom_minimum_size = Vector2(300, 48)
 layout_mode = 2
 text = "CREDITS & REWARDS"
 
+[node name="StoreButton" type="Button" parent="Content"]
+custom_minimum_size = Vector2(300, 48)
+layout_mode = 2
+text = "FRONTIER STORE"
+
 [node name="ExitButton" type="Button" parent="Content"]
 custom_minimum_size = Vector2(300, 48)
 layout_mode = 2
