@@ -584,14 +584,21 @@ func _play_imported_idle(root: Node) -> void:
 			return
 
 func _add_imported_wildlife(actor_name: String, asset_path: String, pos: Vector3, model_scale := Vector3.ONE) -> Node3D:
+	if not ResourceLoader.exists(asset_path):
+		return null
 	var actor := Node3D.new()
 	actor.name = actor_name
 	actor.position = pos
 	actor.add_to_group("wildlife_actors")
+	if actor_name == "SavannahLion" or actor_name == "RiverCrocodile":
+		actor.add_to_group("dangerous_actors")
+	actor.set_script(load("res://scripts/wildlife_controller.gd"))
+	var model := _instance_glb_asset(actor, asset_path, "RealisticModel", Vector3.ZERO, model_scale, PI)
+	if model == null:
+		actor.free()
+		return null
 	add_child(actor)
-	var model := _instance_glb_asset(actor, asset_path, "RealisticModel", Vector3.ZERO, model_scale, 0.0)
-	if model:
-		_play_imported_idle(model)
+	_play_imported_idle(model)
 	return actor
 
 func _build_frontier_regions() -> void:
@@ -960,6 +967,8 @@ func _new_animal(name: String, pos: Vector3) -> Node3D:
 	return visual
 
 func _add_elephant(pos: Vector3) -> void:
+	if _add_imported_wildlife("AfricanElephant", "res://assets/models/african_elephant.glb", pos, Vector3.ONE * 1.35):
+		return
 	var visual := _new_animal("AfricanElephant", pos)
 	var grey := _material("elephant_skin", Color(0.34, 0.37, 0.36))
 	_add_mesh(visual, "Body", _sphere_mesh(), grey, Vector3(0, 1.5, 0), Vector3(1.9, 1.25, 2.2))
@@ -972,6 +981,8 @@ func _add_elephant(pos: Vector3) -> void:
 	_add_mesh(visual, "EarRight", _sphere_mesh(), grey, Vector3(0.9, 2.5, 1.55), Vector3(0.75, 0.62, 0.16))
 
 func _add_giraffe(pos: Vector3) -> void:
+	if _add_imported_wildlife("Giraffe", "res://assets/models/giraffe.glb", pos, Vector3.ONE * 2.2):
+		return
 	var visual := _new_animal("Giraffe", pos)
 	var coat := _material("giraffe_coat", Color(0.82, 0.61, 0.27))
 	var spots := _material("giraffe_spots", Color(0.35, 0.18, 0.08))
@@ -988,6 +999,8 @@ func _add_giraffe(pos: Vector3) -> void:
 	_add_mesh(visual, "OssiconeRight", _cylinder_mesh(0.07, 0.1, 0.55), spots, Vector3(0.28, 5.45, 1.25))
 
 func _add_zebra(pos: Vector3) -> void:
+	if _add_imported_wildlife("PlainsZebra", "res://assets/models/zebra.glb", pos, Vector3.ONE * 1.35):
+		return
 	var visual := _new_animal("PlainsZebra", pos)
 	var white := _material("zebra_white", Color(0.89, 0.9, 0.84))
 	var black := _material("zebra_black", Color(0.08, 0.09, 0.09))
@@ -1003,6 +1016,8 @@ func _add_zebra(pos: Vector3) -> void:
 			_add_mesh(visual, "Leg", _cylinder_mesh(0.12, 0.15, 1.2), black, Vector3(x, 0.6, z))
 
 func _add_lion(pos: Vector3) -> void:
+	if _add_imported_wildlife("SavannahLion", "res://assets/models/african_lion.glb", pos, Vector3.ONE * 1.25):
+		return
 	var visual := _new_animal("SavannahLion", pos)
 	var tan := _material("lion_tan", Color(0.69, 0.48, 0.25))
 	var mane := _material("lion_mane", Color(0.36, 0.19, 0.09))
@@ -1026,6 +1041,8 @@ func _add_buffalo(pos: Vector3) -> void:
 		_add_mesh(visual, "Leg", _cylinder_mesh(0.15, 0.2, 1.1), coat, Vector3(side * 0.78, 0.55, -1.0))
 
 func _add_hippo(pos: Vector3) -> void:
+	if _add_imported_wildlife("RiverHippo", "res://assets/models/hippopotamus.glb", pos, Vector3.ONE * 1.4):
+		return
 	var visual := _new_animal("RiverHippo", pos)
 	var hide := _material("hippo_hide", Color(0.39, 0.34, 0.36))
 	_add_mesh(visual, "Body", _sphere_mesh(), hide, Vector3(0, 1.0, 0), Vector3(1.35, 0.9, 1.7))
