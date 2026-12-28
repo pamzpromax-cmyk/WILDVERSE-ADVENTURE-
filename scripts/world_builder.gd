@@ -574,6 +574,28 @@ func _hide_model_meshes_except(root: Node, keep: Node) -> void:
 		if child is Node:
 			_hide_model_meshes_except(child, keep)
 
+func _make_bone_attachment(root: Node3D, attachment_name: String, bone_keywords: Array[String]) -> BoneAttachment3D:
+	var skeleton := root.find_child("*", "Skeleton3D", true, false) as Skeleton3D
+	if skeleton == null:
+		return null
+	var selected_bone := ""
+	for bone_index in range(skeleton.get_bone_count()):
+		var bone_name := str(skeleton.get_bone_name(bone_index))
+		var lowered := bone_name.to_lower().replace("_", "").replace(":", "")
+		for keyword in bone_keywords:
+			if lowered.contains(keyword.to_lower().replace("_", "")):
+				selected_bone = bone_name
+				break
+		if not selected_bone.is_empty():
+			break
+	if selected_bone.is_empty():
+		return null
+	var attachment := BoneAttachment3D.new()
+	attachment.name = attachment_name
+	attachment.bone_name = selected_bone
+	skeleton.add_child(attachment)
+	return attachment
+
 func _play_imported_idle(root: Node) -> void:
 	var animation_player := root.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	if animation_player == null:
@@ -1799,13 +1821,40 @@ func _build_player() -> void:
 		_add_mesh(visual, "RightUtilityPouch", _box_mesh(Vector3(0.16, 0.20, 0.14)), leather, Vector3(0.39, 0.91, 0))
 		_add_mesh(visual, "NeckScarf", _cylinder_mesh(0.16, 0.16, 0.12), canvas, Vector3(0, 1.91, 0))
 
-	# Equipment is attached to the right arm when a shoulder pivot exists, otherwise to the visual root.
+	# Use a rigged male field explorer for the playable creator character.
+	# The existing procedural model remains as a safe fallback when assets are absent.
+	var imported_player: Node3D
+	var right_hand_socket: BoneAttachment3D
+	if GameState.selected_character == "Amuzah Promax" and ResourceLoader.exists("res://assets/models/casual_walker_lod1.glb"):
+		imported_player = _instance_glb_asset(visual, "res://assets/models/casual_walker_lod1.glb", "ImportedPlayerCharacter", Vector3.ZERO, Vector3.ONE, PI)
+		if imported_player:
+			_hide_model_meshes_except(visual, imported_player)
+			_play_imported_idle(imported_player)
+			var vest_material := _material("imported_amuzah_vest", Color(0.11, 0.26, 0.19), 0.78)
+			var strap_material := _material("imported_amuzah_leather", Color(0.09, 0.065, 0.04), 0.88)
+			var trim_material := _material("imported_amuzah_trim", Color(0.72, 0.52, 0.20), 0.52, 0.12)
+			_add_mesh(imported_player, "SignatureExpeditionVest", _box_mesh(Vector3(0.58, 0.54, 0.18)), vest_material, Vector3(0, 1.12, 0.24))
+			_add_mesh(imported_player, "VestStrapLeft", _box_mesh(Vector3(0.10, 0.54, 0.08)), strap_material, Vector3(-0.18, 1.18, 0.34))
+			_add_mesh(imported_player, "VestStrapRight", _box_mesh(Vector3(0.10, 0.54, 0.08)), strap_material, Vector3(0.18, 1.18, 0.34))
+			_add_mesh(imported_player, "VestPocketLeft", _box_mesh(Vector3(0.15, 0.16, 0.07)), strap_material, Vector3(-0.18, 0.98, 0.35))
+			_add_mesh(imported_player, "VestPocketRight", _box_mesh(Vector3(0.15, 0.16, 0.07)), strap_material, Vector3(0.18, 0.98, 0.35))
+			_add_mesh(imported_player, "ChestEmblem", _cylinder_mesh(0.065, 0.065, 0.028), trim_material, Vector3(-0.12, 1.31, 0.36), Vector3.ONE, Vector3(PI * 0.5, 0, 0))
+			_add_mesh(imported_player, "ExpeditionBackpack", _box_mesh(Vector3(0.40, 0.48, 0.22)), strap_material, Vector3(0, 1.13, -0.28))
+			_add_mesh(imported_player, "UtilityBelt", _box_mesh(Vector3(0.62, 0.08, 0.40)), trim_material, Vector3(0, 0.86, 0))
+			right_hand_socket = _make_bone_attachment(imported_player, "RightHandWeaponSocket", ["rightHand", "handR", "rHand"])
+	# Equipment is attached to the imported right hand when its skeleton exposes one.
 	var weapon_parent: Node3D = visual
 	var weapon_position := Vector3(0.42, 1.05, -0.18)
-	var right_arm := visual.get_node_or_null("ArmPivotRight") as Node3D
-	if is_instance_valid(right_arm):
-		weapon_parent = right_arm
-		weapon_position = Vector3(0.04, -0.78, -0.08)
+	if is_instance_valid(right_hand_socket):
+		weapon_parent = right_hand_socket
+		weapon_position = Vector3(0.02, 0.0, 0.04)
+	else:
+		var right_arm := visual.get_node_or_null("ArmPivotRight") as Node3D
+		if is_instance_valid(right_arm) and imported_player == null:
+			weapon_parent = right_arm
+			weapon_position = Vector3(0.04, -0.78, -0.08)
+		elif imported_player:
+			weapon_position = Vector3(0.30, 1.02, 0.20)
 	var weapon_mount := Node3D.new()
 	weapon_mount.name = "WeaponMount"
 	weapon_mount.position = weapon_position
@@ -1820,7 +1869,7 @@ func _build_player() -> void:
 	var name_tag := Label3D.new()
 	name_tag.name = "PlayerNameTag"
 	name_tag.text = GameState.selected_character.to_upper()
-	name_tag.position = Vector3(0, 3.05, 0)
+	name_tag.position = Vector3(0, 2.48, 0) if imported_player else Vector3(0, 3.05, 0)
 	name_tag.font_size = 28
 	name_tag.pixel_size = 0.006
 	name_tag.modulate = Color(1.0, 0.89, 0.62)
