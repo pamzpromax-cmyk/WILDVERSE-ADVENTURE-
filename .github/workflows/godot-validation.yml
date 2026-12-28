@@ -15,6 +15,13 @@ jobs:
     steps:
       - name: Check out project
         uses: actions/checkout@v4
+      - name: Fetch pinned CC0 3D models for offline build and tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x scripts/fetch_mobile_assets.sh
+          scripts/fetch_mobile_assets.sh
+
       - name: Confirm Godot engine version
         run: godot --version
       - name: Import resources and parse scripts
