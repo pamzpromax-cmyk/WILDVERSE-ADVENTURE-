@@ -18,6 +18,8 @@ var pause_overlay: Control
 var jeep: CharacterBody3D
 var player_camera: Camera3D
 var driving_vehicle := false
+var saved_player_collision_layer := 1
+var saved_player_collision_mask := 1
 
 func _ready() -> void:
 	rng.randomize()
@@ -878,6 +880,8 @@ func _toggle_vehicle() -> void:
 		player.velocity = Vector3.ZERO
 		player.visible = true
 		player.set_physics_process(true)
+		player.collision_layer = saved_player_collision_layer
+		player.collision_mask = saved_player_collision_mask
 		if vehicle_camera:
 			vehicle_camera.current = false
 		player_camera.current = true
@@ -889,6 +893,10 @@ func _toggle_vehicle() -> void:
 	jeep.global_position = player.global_position
 	jeep.rotation.y = player.rotation.y
 	jeep.velocity = Vector3.ZERO
+	saved_player_collision_layer = player.collision_layer
+	saved_player_collision_mask = player.collision_mask
+	player.collision_layer = 0
+	player.collision_mask = 0
 	player.visible = false
 	player.set_physics_process(false)
 	player_camera.current = false
