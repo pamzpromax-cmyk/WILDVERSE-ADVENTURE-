@@ -20,7 +20,9 @@ jobs:
         run: |
           set -euo pipefail
           apt-get update
-          apt-get install -y --no-install-recommends curl ca-certificates
+          apt-get install -y --no-install-recommends curl ca-certificates nodejs npm
+          npm install --global @gltf-transform/cli
+          gltf-transform --version
           chmod +x scripts/fetch_mobile_assets.sh
           scripts/fetch_mobile_assets.sh
 
