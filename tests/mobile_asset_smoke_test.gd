@@ -82,6 +82,7 @@ func _run_asset_test() -> void:
 		"PlainsZebra/RealisticModel",
 		"SavannahLion/RealisticModel",
 		"RiverHippo/RealisticModel",
+		"AmuzahPromax/PlayerVisual/ImportedPlayerCharacter",
 		"Amani - Player Companion/ImportedHumanCharacter",
 		"Kito - Mechanic/ImportedHumanCharacter",
 		"Nia - Naturalist/ImportedHumanCharacter",
@@ -96,6 +97,20 @@ func _run_asset_test() -> void:
 	var horse_model := horse_visual.get_node("ImportedHorseModel") as Node3D
 	if horse_model == null or horse_model.find_children("*", "MeshInstance3D", true, false).is_empty():
 		_fail("imported horse model has no visible mesh")
+		return
+
+	var player_visual := world.get_node("AmuzahPromax/PlayerVisual") as Node3D
+	var player_model := player_visual.get_node("ImportedPlayerCharacter") as Node3D
+	if player_model == null or player_model.find_children("*", "MeshInstance3D", true, false).is_empty():
+		_fail("realistic playable explorer model has no visible meshes")
+		return
+	var weapon_mount := player_visual.find_child("WeaponMount", true, false) as Node3D
+	if weapon_mount == null:
+		_fail("playable explorer has no attached combat equipment mount")
+		return
+	var player_animation := player_visual.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if player_animation == null:
+		_fail("playable explorer's imported rig has no animation player")
 		return
 
 	print("MOBILE ASSET TEST PASSED: 16 pinned GLBs load in Godot; imported horse, four transports, regional houses, African trees, wildlife and NPCs appear in the world.")
