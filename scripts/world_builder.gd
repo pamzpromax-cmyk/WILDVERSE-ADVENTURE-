@@ -1019,6 +1019,21 @@ func _build_interactables() -> void:
 	_make_field_interactable("medkit_town", "FIRST AID KIT", Vector3(101, _terrain_height(101, 35), 35), "item", 3, "Medkits")
 	_make_field_interactable("arrow_bundle_camp", "ARROW BUNDLE", Vector3(1, _terrain_height(1, 53), 53), "item", 4, "Arrows", 8)
 	_make_field_interactable("stun_cells_camp", "STUN RIFLE CELL CRATE", Vector3(-2, _terrain_height(-2, 53), 53), "item", 4, "Stun Rifle Cells", 12)
+	_make_field_interactable("frontier_supply_trader", "TOWN TRADER — OPEN MARKET", Vector3(112, _terrain_height(112, 53), 53), "trade", 0)
+	_make_field_interactable("mira_picnic_social", "MIRA — CONVERSATION & PICNIC", Vector3(121, _terrain_height(121, 64), 64), "social", 0)
+	_make_field_interactable("sunrise_ranch", "SUNRISE RANCH & STABLES", Vector3(-166, _terrain_height(-166, 118), 118), "site", 25)
+	_make_field_interactable("red_rock_outpost", "RED ROCK OUTPOST", Vector3(182, _terrain_height(182, -132), -132), "site", 25)
+	_make_field_interactable("mangrove_harbour", "MANGROVE DELTA HARBOUR", Vector3(168, _terrain_height(168, 158), 158), "site", 25)
+	_make_field_interactable("cloudridge_observatory", "CLOUDRIDGE OBSERVATORY", Vector3(4, _terrain_height(4, -204), -204), "site", 30)
+	_make_field_interactable("old_mining_camp", "OLD MINING CAMP", Vector3(-205, _terrain_height(-205, -35), -35), "site", 25)
+	_make_field_interactable("windmill_highlands", "WINDMILL HIGHLANDS", Vector3(-178, _terrain_height(-178, 174), 174), "site", 25)
+	_make_field_interactable("red_rock_canyon", "RED ROCK CANYON", Vector3(205, _terrain_height(205, -100), -100), "site", 30)
+	_make_field_interactable("lost_temple", "THE LOST TEMPLE", Vector3(16, _terrain_height(16, -177), -177), "site", 30)
+	_make_field_interactable("cave_entrance", "ECHO CAVE ENTRANCE", Vector3(-132, _terrain_height(-132, -154), -154), "site", 25)
+	_make_field_interactable("canopy_bridge", "CANOPY BRIDGE", Vector3(-200, _terrain_height(-200, 28), 28), "site", 25)
+	_make_field_interactable("wildlife_rehab", "WILDLIFE REHABILITATION CENTRE", Vector3(116, _terrain_height(116, -202), -202), "site", 30)
+	_make_field_interactable("eastern_coast_dock", "EASTERN COAST DOCK", Vector3(214, _terrain_height(214, 46), 46), "site", 25)
+	_make_field_interactable("delta_research_station", "DELTA RESEARCH STATION", Vector3(156, _terrain_height(156, 178), 178), "site", 25)
 
 func _refresh_nearby_interactable() -> void:
 	if not is_instance_valid(player) or not is_instance_valid(message_label):
@@ -1048,6 +1063,22 @@ func _interact() -> void:
 	var kind := str(interaction_target.get_meta("kind"))
 	var payout := int(interaction_target.get_meta("payout"))
 	var success := false
+	if kind == "trade":
+		GameState.return_scene_path = "res://scenes/world_3d.tscn"
+		get_tree().change_scene_to_file("res://scenes/frontier_store.tscn")
+		return
+	if kind == "social":
+		var npc_id := "mira"
+		var relationship_points := 1
+		if GameState.consume_inventory("Picnic baskets"):
+			relationship_points = 3
+			message_label.text = "YOU SHARED A PICNIC WITH MIRA. FRIENDSHIP GROWS."
+		else:
+			message_label.text = "YOU HAD A FRIENDLY CONVERSATION WITH MIRA. BRING A PICNIC BASKET NEXT TIME."
+		var total_relationship := GameState.add_relationship_progress(npc_id, relationship_points)
+		message_label.text += "  RELATIONSHIP: " + str(mini(total_relationship, 10)) + "/10."
+		_update_wallet()
+		return
 	if kind == "site":
 		success = GameState.discover_site(item_id, title, payout)
 		message_label.text = "DISCOVERY LOGGED: " + title + "  +" + str(payout) + " CR" if success else "THIS LOCATION IS ALREADY IN YOUR FIELD JOURNAL."
