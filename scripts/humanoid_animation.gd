@@ -67,6 +67,8 @@ func _process(delta: float) -> void:
 	if attack_pose_timer > 0.0 and grounded:
 		if attack_pose == "punch":
 			right_arm_target = 1.12
+		elif attack_pose == "knife":
+			right_arm_target = 0.82
 		elif attack_pose == "bow":
 			left_arm_target = 0.68
 			right_arm_target = 0.82
