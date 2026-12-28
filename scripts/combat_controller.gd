@@ -65,6 +65,31 @@ func _request_attack_pose(pose_name: String) -> void:
 	if is_instance_valid(visual) and visual.has_method("request_attack"):
 		visual.call("request_attack", pose_name)
 
+func _spawn_hit_flash(position: Vector3) -> void:
+	var flash := MeshInstance3D.new()
+	flash.name = "StunImpactFlash"
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.22
+	mesh.height = 0.44
+	mesh.radial_segments = 12
+	mesh.rings = 8
+	flash.mesh = mesh
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(0.12, 0.78, 0.98)
+	glow.emission_enabled = true
+	glow.emission = Color(0.08, 0.62, 0.95)
+	glow.emission_energy_multiplier = 2.0
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	flash.material_override = glow
+	world_root.add_child(flash)
+	flash.global_position = position
+	var timer := Timer.new()
+	timer.wait_time = 0.14
+	timer.one_shot = true
+	flash.add_child(timer)
+	timer.timeout.connect(flash.queue_free)
+	timer.start()
+
 func _punch() -> String:
 	attack_cooldown = 0.48
 	var target := _find_hostile(2.0, 1.0, 1.15)
@@ -97,6 +122,7 @@ func _fire_stun_rifle() -> String:
 	_request_attack_pose("rifle")
 	var target := _find_hostile(42.0, 1.35, 1.4)
 	if is_instance_valid(target):
+		_spawn_hit_flash(target.global_position + Vector3.UP * 1.25)
 		world_root.call("damage_hostile", target, 42.0)
 		return "STUN PULSE HIT  |  CELLS: " + str(int(GameState.inventory.get("Stun Rifle Cells", 0)))
 	return "STUN PULSE FIRED — NO HOSTILE HIT  |  CELLS: " + str(int(GameState.inventory.get("Stun Rifle Cells", 0)))
@@ -108,6 +134,7 @@ func _fire_stun_sidearm() -> String:
 	_request_attack_pose("sidearm")
 	var target := _find_hostile(26.0, 0.9, 1.35)
 	if is_instance_valid(target):
+		_spawn_hit_flash(target.global_position + Vector3.UP * 1.25)
 		world_root.call("damage_hostile", target, 26.0)
 		return "SIDEARM STUN HIT  |  CELLS: " + str(int(GameState.inventory.get("Stun Rifle Cells", 0)))
 	return "SIDEARM PULSE FIRED — NO HOSTILE HIT  |  CELLS: " + str(int(GameState.inventory.get("Stun Rifle Cells", 0)))
