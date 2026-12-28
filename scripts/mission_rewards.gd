@@ -7,9 +7,9 @@ const MISSIONS := [
 ]
 
 func _ready() -> void:
-	$Page/Content/MissionOne/ClaimButton.pressed.connect(func(): _claim(0))
-	$Page/Content/MissionTwo/ClaimButton.pressed.connect(func(): _claim(1))
-	$Page/Content/MissionThree/ClaimButton.pressed.connect(func(): _claim(2))
+	$Page/Content/MissionOne/Body/ClaimButton.pressed.connect(func(): _claim(0))
+	$Page/Content/MissionTwo/Body/ClaimButton.pressed.connect(func(): _claim(1))
+	$Page/Content/MissionThree/Body/ClaimButton.pressed.connect(func(): _claim(2))
 	$Page/Content/BackButton.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/gameplay.tscn"))
 	_refresh()
 
@@ -32,7 +32,7 @@ func _refresh() -> void:
 
 func _set_mission(node_name: String, mission: Dictionary) -> void:
 	var card: Control = $Page/Content.get_node(node_name)
-	var claim_button: Button = card.get_node("ClaimButton")
+	var claim_button: Button = card.get_node("Body/ClaimButton")
 	var mission_id := str(mission.id)
 	var required := int(mission.required)
 	if GameState.completed_missions.has(mission_id):
