@@ -2,18 +2,19 @@
 
 **Created by Amuzah Promax**
 
-An original 3D open-world wildlife and exploration adventure, built with Godot. It draws on broad family-friendly forest-adventure themes while using original characters, locations, missions and story ideas.
+An original 3D open-world wildlife and exploration adventure built with Godot, with original characters, locations, missions and story ideas.
 
 ## Current project contents
 
-- Godot project configuration and mobile-friendly GL Compatibility renderer.
-- Main menu with navigation buttons.
-- Character selection page with Ranger, Tracker and Scout choices.
-- Expedition map with four fictional regions.
-- Starter exploration HUD with discovery and mission-journal buttons.
-- Mission journal page with three introductory missions.
-- Settings page layout.
-- Shared forest-colour button theme and navigation scripts.
+- Main menu and connected page navigation.
+- Ranger, Tracker and Scout character selection.
+- Four-region expedition map.
+- Shared game state for the selected explorer, destination and discovery counter.
+- Starter exploration HUD with mission, wildlife-guide and inventory shortcuts.
+- Mission journal with three introductory quests.
+- Wildlife field guide with African animal entries.
+- Explorer inventory with starter equipment.
+- Settings page layout and shared forest-colour theme.
 
 ## Run the project
 
@@ -22,18 +23,17 @@ An original 3D open-world wildlife and exploration adventure, built with Godot. 
 3. Select Import and choose the project.godot file.
 4. Open the project and press F5 to run from the main menu.
 
-## Important development status
+## Development status
 
-This is an early interface prototype. The page navigation is connected, but the 3D world, character models, movement, wildlife AI, inventory, vehicles, saving, and real graphics/audio settings still need to be built and tested in Godot. The exploration screen currently uses simple placeholder shapes and colours.
+This is an early interface prototype. Menus and page navigation are connected. The 3D world, character models, player movement, wildlife AI, functional inventory items, persistent save files, and real graphics/audio settings still need to be built and tested in Godot. The current exploration view uses simple placeholder shapes and colours.
 
-## Planned next systems
+## Next development systems
 
 - 3D terrain, forests, rivers, paths, villages and waterfalls.
 - Player movement, camera and touch controls.
-- Original characters, animations and wildlife behaviour.
-- Inventory, equipment, vehicles and collectibles.
-- Quests, rewards, progress saving and achievements.
-- More world regions, sound, effects and performance optimisation.
+- Original character models, animations and wildlife behaviour.
+- Functional equipment, collectibles, vehicles and quest rewards.
+- Save/load, achievements, sound, effects and performance optimisation.
 
 ## Credits
 
