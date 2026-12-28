@@ -24,6 +24,9 @@ download_model() {
   echo "Verified $filename ($(stat -c%s "$destination") bytes)"
 }
 
+# Animated Quaternius horse GLB, hosted by GraySoft; CC0 1.0.
+download_model "trail_horse.glb" "https://static.poly.pizza/d37dbc87-ca61-4b2c-a2da-d2f0c4240bef.glb"
+
 # Vehicles: lower polygon LODs chosen for mobile hardware.
 download_model "pickup_truck_lod1.glb" "https://tevy.dev/models/pickup-truck/v1/lod1.glb"
 download_model "speedboat_lod1.glb" "https://tevy.dev/models/speedboat/v1/lod1.glb"
