@@ -113,5 +113,5 @@ func _run_asset_test() -> void:
 		_fail("playable explorer's imported rig has no animation player")
 		return
 
-	print("MOBILE ASSET TEST PASSED: 16 pinned GLBs load in Godot; imported horse, four transports, regional houses, African trees, wildlife and NPCs appear in the world.")
+	print("MOBILE ASSET TEST PASSED: %d pinned GLBs load in Godot; imported horse, three transports, regional houses, African trees, wildlife and NPCs appear in the world." % MODEL_PATHS.size())
 	quit(0)
