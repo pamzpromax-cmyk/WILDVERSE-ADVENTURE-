@@ -2,38 +2,37 @@
 
 **Created by Amuzah Promax**
 
-An original open-world wildlife and exploration adventure built with Godot.
+An original 3D wildlife exploration adventure built with Godot 4.3 and designed with mobile controls in mind.
 
-## Current project contents
+## Current gameplay systems
 
-- Main menu and connected page navigation.
-- Ranger, Tracker and Scout character selection.
-- Four-region expedition map.
-- Shared game state with selected explorer, destination and discoveries.
-- Credits wallet shown on the main menu and exploration HUD.
-- Mission journal with three credit-paying, one-time mission claims.
-- Credits & Rewards page with one-time discovery milestone rewards.
-- Saved credits, lifetime earnings, discoveries, completed missions and claimed rewards using a local Godot ConfigFile save.
-- Procedurally assembled 3D open world with terrain, forests, grass, river, waterfall, bridge, city, research lab, snowy region, mountains, rocks and paths.
-- Moving wildlife (elephant, giraffe, zebra, lion, buffalo, hippo, crocodile, monkey, arctic fox and birds), buzzing bees, animated trees, flying propeller and roaming opponents.
-- Original colourful explorer cast, Professor Kato, sky pilot Zuri, a trail jeep, gyro-plane and river rescue boat.
-- On-screen mobile movement controls and 3D follow camera.
-- Wildlife field guide, explorer inventory and settings page layouts.
+- Main menu, explorer selection and four expedition-region choices.
+- Original colourful explorer cast, Professor Kato and his research lab, sky pilot Zuri, and roaming Rogue Surveyor opponents.
+- Procedurally assembled 3D environment with forest, moving grass and trees, beehives and bees, river, waterfall, bridge, trails, rocks, mountains, town and snowy region.
+- Moving wildlife: elephant, giraffe, zebra, lion, buffalo, hippo, crocodile, monkey, arctic fox and birds.
+- Touch D-pad controls, keyboard movement, sprint with stamina, jump and a pause overlay.
+- Seven unique landmark discoveries and four one-time research collectibles. Glowing field markers must be approached before interaction.
+- Saved field journal, collected-item inventory, discovery progress and credits.
+- Mission claims and discovery milestone rewards; unique discoveries and pickups cannot be farmed repeatedly.
+- Low, balanced and high 3D rendering scale options plus master audio mute control.
+- Local save data stored on the device using Godot ConfigFile.
 
-## In-game currency and rewards
+## Progress and currency
 
-Credits (CR) are fictional points for use inside the game. They are not cash, cannot be withdrawn and have no real-world monetary value. Players earn them by claiming completed missions and discovery milestone rewards. Each mission and reward can be collected only once. Progress is stored locally on the device.
+Credits (CR) are fictional in-game points. They are not cash and cannot be withdrawn. Landmark discoveries and research items award credits once. Mission and milestone payouts are also one-time. Progress is stored locally on the device.
 
 ## Run the project
 
 1. Download or clone this repository.
-2. Open Godot 4.x.
-3. Select Import and choose the project.godot file.
-4. Open the project and press F5 to run from the main menu.
+2. Open Godot 4.3 or a compatible Godot 4.x release.
+3. Import the project.godot file.
+4. Press F5 to start from the main menu.
 
-## Development status
+## Validation and development status
 
-This remains an early game prototype. The currency wallet, local save data, menu navigation and reward-claim logic have been added to the source, but the project has not yet been launched and tested in the Godot editor. The 3D world is assembled with Godot procedural meshes and dynamic controllers. It is an early 3D prototype rather than a finished high-detail art build: the characters and animals are mesh-built stand-ins, the vehicles are visible but not yet drivable, and the Discover button is still a temporary development trigger. The project still needs to be launched and tested in the Godot editor and needs proper textured models, rigged animations, collision tuning and gameplay interactions.
+A GitHub Actions workflow now imports the project, launches the main menu and launches the 3D world in headless Godot 4.3. Check the Actions tab for the actual result of those tests.
+
+This is still an early playable prototype, not a finished commercial-quality game. Many characters, animals, vehicles and environmental props are procedural stand-in meshes rather than professionally textured, rigged assets. Vehicle driving, advanced combat/AI, voice/music, advanced animation, optimized physics collisions and extended story missions still require production work. The repository's headless checks must pass, and the game still needs visual testing on the target Android device.
 
 ## Credits
 
