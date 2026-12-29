@@ -168,9 +168,9 @@ void fragment() {
 	float broad = noise_value(world_position.xz * 0.055);
 	float detail = noise_value(world_position.xz * 0.31);
 	float pattern = broad * 0.72 + detail * 0.28;
-	vec3 dry_soil = vec3(0.31, 0.25, 0.16);
-	vec3 grass_dark = vec3(0.23, 0.32, 0.14);
-	vec3 grass_light = vec3(0.42, 0.50, 0.23);
+	vec3 dry_soil = vec3(0.36, 0.29, 0.19);
+	vec3 grass_dark = vec3(0.28, 0.38, 0.18);
+	vec3 grass_light = vec3(0.49, 0.58, 0.29);
 	vec3 grass_tone = mix(grass_dark, grass_light, detail);
 	ALBEDO = mix(dry_soil, grass_tone, smoothstep(0.22, 0.68, pattern));
 	ROUGHNESS = 0.96;
@@ -238,7 +238,7 @@ func _build_sky() -> void:
 	sky.sky_material = sky_material
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.ambient_light_energy = 1.0
+	environment.ambient_light_energy = 1.3
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	world_env.environment = environment
 	add_child(world_env)
@@ -246,7 +246,7 @@ func _build_sky() -> void:
 	sun_light = DirectionalLight3D.new()
 	sun_light.name = "MovingSun"
 	sun_light.rotation_degrees = Vector3(-48, -28, 0)
-	sun_light.light_energy = 1.6
+	sun_light.light_energy = 1.8
 	sun_light.light_color = Color(1.0, 0.96, 0.88)
 	sun_light.shadow_enabled = true
 	add_child(sun_light)
@@ -455,7 +455,15 @@ func _build_rocks() -> void:
 		var z := rng.randf_range(-130, 120)
 		if abs(x - 38) < 12:
 			continue
-		var size := rng.randf_range(0.45, 2.5)
+		var spawn_clearance := [Vector2(-16, 56), Vector2(27.5, 26), Vector2(-18, -57), Vector2(5, 64)]
+		var too_close_to_spawn := false
+		for spawn_point in spawn_clearance:
+			if Vector2(x, z).distance_to(spawn_point) < 18.0:
+				too_close_to_spawn = true
+				break
+		if too_close_to_spawn:
+			continue
+		var size := rng.randf_range(0.45, 1.35)
 		var asset_path := "res://assets/models/granite_boulder_lod2.glb" if rock_index % 2 == 0 else "res://assets/models/limestone_boulder_large_lod2.glb"
 		var imported_rock := _instance_glb_asset(self, asset_path, "ImportedRock_" + str(rock_index), Vector3(x, _terrain_height(x, z), z), Vector3.ONE * size, rng.randf_range(0.0, TAU))
 		if imported_rock == null:
