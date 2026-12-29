@@ -93,6 +93,23 @@ jobs:
           set -euo pipefail
           godot --headless --editor --path . --quit
 
+      - name: Capture rendered screenshots of every game page and 3D world
+        shell: bash
+        run: |
+          set -euo pipefail
+          apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri
+          mkdir -p build/scene-captures
+          xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 CAPTURE_DIR="$GITHUB_WORKSPACE/build/scene-captures" godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 --script res://tests/capture_scenes.gd
+          test "$(find build/scene-captures -maxdepth 1 -name '*.png' | wc -l)" -eq 14
+
+      - name: Upload real scene screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wildverse-Adventure-Scene-Screenshots
+          path: build/scene-captures/*.png
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Export arm64 Android debug APK
         shell: bash
         run: |
