@@ -38,9 +38,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -250.0
-offset_top = -310.0
+offset_top = -340.0
 offset_right = 250.0
-offset_bottom = 310.0
+offset_bottom = 340.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("1_theme")
@@ -75,41 +75,46 @@ text = "CREDITS: 0 CR"
 horizontal_alignment = 1
 
 [node name="Spacer" type="Control" parent="Content"]
-custom_minimum_size = Vector2(0, 12)
+custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 
 [node name="PlayButton" type="Button" parent="Content"]
-custom_minimum_size = Vector2(300, 54)
+custom_minimum_size = Vector2(300, 52)
 layout_mode = 2
 text = "PLAY"
 
 [node name="ContinueButton" type="Button" parent="Content"]
-custom_minimum_size = Vector2(300, 48)
+custom_minimum_size = Vector2(300, 46)
 layout_mode = 2
 text = "CONTINUE"
 
 [node name="CharactersButton" type="Button" parent="Content"]
-custom_minimum_size = Vector2(300, 48)
+custom_minimum_size = Vector2(300, 46)
 layout_mode = 2
 text = "CHARACTERS"
 
 [node name="SettingsButton" type="Button" parent="Content"]
-custom_minimum_size = Vector2(300, 48)
+custom_minimum_size = Vector2(300, 46)
 layout_mode = 2
 text = "SETTINGS"
 
 [node name="RewardsButton" type="Button" parent="Content"]
-custom_minimum_size = Vector2(300, 48)
+custom_minimum_size = Vector2(300, 46)
 layout_mode = 2
 text = "CREDITS & REWARDS"
 
 [node name="StoreButton" type="Button" parent="Content"]
-custom_minimum_size = Vector2(300, 48)
+custom_minimum_size = Vector2(300, 46)
 layout_mode = 2
 text = "FRONTIER STORE"
 
+[node name="AboutButton" type="Button" parent="Content"]
+custom_minimum_size = Vector2(300, 46)
+layout_mode = 2
+text = "ABOUT WILDVERSE"
+
 [node name="ExitButton" type="Button" parent="Content"]
-custom_minimum_size = Vector2(300, 48)
+custom_minimum_size = Vector2(300, 46)
 layout_mode = 2
 text = "EXIT"
 
