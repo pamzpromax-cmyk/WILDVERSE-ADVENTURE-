@@ -6,15 +6,18 @@ const SCENES := [
 	{"name": "03_character_select", "path": "res://scenes/character_select.tscn"},
 	{"name": "04_world_select", "path": "res://scenes/world_select.tscn"},
 	{"name": "05_gameplay_hud", "path": "res://scenes/gameplay.tscn"},
-	{"name": "06_world_3d", "path": "res://scenes/world_3d.tscn"},
-	{"name": "07_missions", "path": "res://scenes/missions.tscn"},
-	{"name": "08_inventory", "path": "res://scenes/inventory.tscn"},
-	{"name": "09_profile", "path": "res://scenes/profile.tscn"},
-	{"name": "10_rewards", "path": "res://scenes/rewards.tscn"},
-	{"name": "11_daily_rewards", "path": "res://scenes/daily_rewards.tscn"},
-	{"name": "12_settings", "path": "res://scenes/settings.tscn"},
-	{"name": "13_frontier_store", "path": "res://scenes/frontier_store.tscn"},
-	{"name": "14_wildlife_field_guide", "path": "res://scenes/wildlife.tscn"}
+	{"name": "06_world_3d_emerald_canopy", "path": "res://scenes/world_3d.tscn", "region": "Emerald Canopy"},
+	{"name": "07_world_3d_riverlands", "path": "res://scenes/world_3d.tscn", "region": "Riverlands"},
+	{"name": "08_world_3d_highland_frontier", "path": "res://scenes/world_3d.tscn", "region": "Highland Frontier"},
+	{"name": "09_world_3d_savannah_basin", "path": "res://scenes/world_3d.tscn", "region": "Savannah Basin"},
+	{"name": "10_missions", "path": "res://scenes/missions.tscn"},
+	{"name": "11_inventory", "path": "res://scenes/inventory.tscn"},
+	{"name": "12_profile", "path": "res://scenes/profile.tscn"},
+	{"name": "13_rewards", "path": "res://scenes/rewards.tscn"},
+	{"name": "14_daily_rewards", "path": "res://scenes/daily_rewards.tscn"},
+	{"name": "15_settings", "path": "res://scenes/settings.tscn"},
+	{"name": "16_frontier_store", "path": "res://scenes/frontier_store.tscn"},
+	{"name": "17_wildlife_field_guide", "path": "res://scenes/wildlife.tscn"}
 ]
 
 func _initialize() -> void:
@@ -32,10 +35,13 @@ func _capture_all_scenes() -> void:
 		quit(1)
 		return
 
+	var original_region: String = GameState.selected_region
 	var failures := 0
 	for scene_info in SCENES:
 		var scene_path: String = scene_info["path"]
 		var scene_name: String = scene_info["name"]
+		if scene_info.has("region"):
+			GameState.selected_region = scene_info["region"]
 		var packed_scene := load(scene_path) as PackedScene
 		if packed_scene == null:
 			push_error("Could not load scene for screenshot: " + scene_path)
@@ -63,5 +69,6 @@ func _capture_all_scenes() -> void:
 		instance.queue_free()
 		await process_frame
 
+	GameState.selected_region = original_region
 	print("SCENE SCREENSHOT CAPTURE COMPLETE: %d scenes, %d failures" % [SCENES.size(), failures])
 	quit(1 if failures > 0 else 0)

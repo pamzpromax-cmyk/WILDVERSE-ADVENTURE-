@@ -38,3 +38,15 @@ All Tevy and Mint models below are published under **CC0 1.0 Universal**. The ad
 Run `scripts/fetch_mobile_assets.sh` before opening the project in the editor or exporting an APK. The downloader verifies the GLB binary header and aborts on missing or invalid files. The GitHub Actions workflows perform this step before Godot's import phase.
 
 The asset smoke test verifies every downloaded GLB is importable as a Godot scene, contains mesh nodes, and is actually instanced in the relevant world positions. It also checks that the saloon and town hall replacements, crocodile, monkey and Cape buffalo appear in the world. CI validates import and scene setup; it does not substitute for playtesting on physical Android devices.
+
+
+## Forest canopy and understory additions
+
+The central Emerald Canopy forest now uses imported textured CC0 tree meshes instead of the former sphere-canopy placeholder trees. Both are pinned LOD2 GLBs to keep the Android scene within a mobile-friendly polygon budget.
+
+| In-game asset | Pinned source | Selected mobile LOD | License | Use |
+|---|---|---:|---|---|
+| Forest fern | [Tevy Tree Fern](https://tevy.dev/models/tree-fern) | LOD2, 1,590 triangles | CC0 1.0 | Tropical forest canopy and understory variation |
+| Olive tree | [Tevy Olive Tree](https://tevy.dev/models/olive-tree) | LOD2, 1,062 triangles | CC0 1.0 | Broadleaf forest variation |
+
+These assets are fetched by `scripts/fetch_mobile_assets.sh`, imported by Godot before packaging, and included in the offline Android APK. Procedural tree generation remains as a fallback if a model cannot be loaded.

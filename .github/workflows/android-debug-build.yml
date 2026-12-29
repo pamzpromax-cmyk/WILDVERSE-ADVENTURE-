@@ -100,7 +100,7 @@ jobs:
           apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri
           mkdir -p build/scene-captures
           xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 CAPTURE_DIR="$GITHUB_WORKSPACE/build/scene-captures" godot --path . --rendering-method gl_compatibility --rendering-driver opengl3 --script res://tests/capture_scenes.gd
-          test "$(find build/scene-captures -maxdepth 1 -name '*.png' | wc -l)" -eq 14
+          test "$(find build/scene-captures -maxdepth 1 -name '*.png' | wc -l)" -eq 17
 
       - name: Upload real scene screenshots
         uses: actions/upload-artifact@v4

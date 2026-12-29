@@ -357,6 +357,7 @@ func _build_mountains() -> void:
 		_add_mesh(self, "SnowCap", _cylinder_mesh(0.1, base * 0.34, height * 0.38), snow, Vector3(pos.x, height * 0.79 - 0.5, pos.z))
 
 func _build_forest() -> void:
+	var tree_index := 0
 	for i in range(145):
 		var x := rng.randf_range(-125, 18)
 		var z := rng.randf_range(-95, 112)
@@ -366,12 +367,22 @@ func _build_forest() -> void:
 			continue
 		if z < -112:
 			continue
-		_add_tree(Vector3(x, _terrain_height(x, z), z), rng.randf_range(0.72, 1.4))
+		_add_imported_forest_tree(Vector3(x, _terrain_height(x, z), z), rng.randf_range(0.78, 1.22), tree_index)
+		tree_index += 1
 	for i in range(28):
 		var x := rng.randf_range(72, 130)
 		var z := rng.randf_range(-95, 105)
 		if Vector2(x - 95, z - 25).length() > 34:
-			_add_tree(Vector3(x, _terrain_height(x, z), z), rng.randf_range(0.75, 1.15))
+			_add_imported_forest_tree(Vector3(x, _terrain_height(x, z), z), rng.randf_range(0.78, 1.18), tree_index)
+			tree_index += 1
+
+func _add_imported_forest_tree(pos: Vector3, size: float, tree_index: int) -> void:
+	var asset_path := "res://assets/models/tree_fern_lod2.glb" if tree_index % 3 == 0 else "res://assets/models/olive_tree_lod2.glb"
+	var imported_tree := _instance_glb_asset(self, asset_path, "ForestTree_" + str(tree_index), pos, Vector3.ONE * size, rng.randf_range(0.0, TAU))
+	if imported_tree != null:
+		imported_tree.add_to_group("wind_canopy")
+	else:
+		_add_tree(pos, size)
 
 func _add_tree(pos: Vector3, size: float) -> void:
 	var tree := Node3D.new()
@@ -1935,23 +1946,24 @@ func _build_hud() -> void:
 	wallet_label = Label.new()
 	wallet_label.text = "CREDITS: 0 CR"
 	wallet_label.add_theme_color_override("font_color", Color(1, 0.88, 0.5))
-	wallet_label.add_theme_font_size_override("font_size", 22)
+	wallet_label.add_theme_font_size_override("font_size", 16)
 	top.add_child(wallet_label)
 	health_label = Label.new()
 	health_label.text = "HEALTH: " + str(roundi(GameState.player_health)) + "%"
 	health_label.add_theme_color_override("font_color", Color(1.0, 0.62, 0.56))
-	health_label.add_theme_font_size_override("font_size", 18)
+	health_label.add_theme_font_size_override("font_size", 15)
 	top.add_child(health_label)
 	stamina_label = Label.new()
 	stamina_label.text = "STAMINA: 100%"
 	stamina_label.add_theme_color_override("font_color", Color(0.68, 0.92, 0.82))
-	stamina_label.add_theme_font_size_override("font_size", 18)
+	stamina_label.add_theme_font_size_override("font_size", 15)
 	top.add_child(stamina_label)
-	_add_hud_button(top, "MISSIONS", _open_missions)
-	_add_hud_button(top, "WILDLIFE", _open_wildlife)
-	_add_hud_button(top, "INVENTORY", _open_inventory)
-	_add_hud_button(top, "REWARDS", _open_rewards)
-	_add_hud_button(top, "MENU", _open_menu)
+	top.add_theme_constant_override("separation", 5)
+	_add_topbar_button(top, "MISSIONS", _open_missions)
+	_add_topbar_button(top, "WILDLIFE", _open_wildlife)
+	_add_topbar_button(top, "INVENTORY", _open_inventory)
+	_add_topbar_button(top, "REWARDS", _open_rewards)
+	_add_topbar_button(top, "MENU", _open_menu)
 
 	message_label = Label.new()
 	message_label.text = "Explore the Wildverse. Find your own path."
@@ -1961,7 +1973,7 @@ func _build_hud() -> void:
 	message_label.anchor_bottom = 0.23
 	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	message_label.add_theme_color_override("font_color", Color(1, 0.94, 0.76))
-	message_label.add_theme_font_size_override("font_size", 22)
+	message_label.add_theme_font_size_override("font_size", 18)
 	root.add_child(message_label)
 
 	var pad := GridContainer.new()
@@ -1985,7 +1997,7 @@ func _build_hud() -> void:
 	flight_row.anchor_right = 1.0
 	flight_row.anchor_top = 0.25
 	flight_row.anchor_bottom = 0.35
-	flight_row.offset_left = -250 * clampf(GameState.touch_control_scale, 0.8, 1.4)
+	flight_row.offset_left = -230 * clampf(GameState.touch_control_scale, 0.8, 1.4)
 	flight_row.offset_right = -8 * clampf(GameState.touch_control_scale, 0.8, 1.4)
 	flight_row.add_theme_constant_override("separation", 6)
 	root.add_child(flight_row)
@@ -1997,7 +2009,7 @@ func _build_hud() -> void:
 	combat_row.anchor_right = 1.0
 	combat_row.anchor_top = 0.37
 	combat_row.anchor_bottom = 0.49
-	combat_row.offset_left = -250 * clampf(GameState.touch_control_scale, 0.8, 1.4)
+	combat_row.offset_left = -230 * clampf(GameState.touch_control_scale, 0.8, 1.4)
 	combat_row.offset_right = -8 * clampf(GameState.touch_control_scale, 0.8, 1.4)
 	combat_row.add_theme_constant_override("separation", 6)
 	root.add_child(combat_row)
@@ -2009,7 +2021,7 @@ func _build_hud() -> void:
 	actions.anchor_right = 1.0
 	actions.anchor_top = 0.51
 	actions.anchor_bottom = 0.98
-	actions.offset_left = -145 * clampf(GameState.touch_control_scale, 0.8, 1.4)
+	actions.offset_left = -125 * clampf(GameState.touch_control_scale, 0.8, 1.4)
 	actions.offset_right = -8 * clampf(GameState.touch_control_scale, 0.8, 1.4)
 	actions.add_theme_constant_override("separation", 7)
 	root.add_child(actions)
@@ -2024,10 +2036,19 @@ func _build_hud() -> void:
 	if is_instance_valid(combat_controller):
 		message_label.text = str(combat_controller.call("get_status_text"))
 
+func _add_topbar_button(parent: Control, caption: String, callback: Callable) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(92, 40)
+	button.add_theme_font_size_override("font_size", 14)
+	button.focus_mode = Control.FOCUS_NONE
+	parent.add_child(button)
+	button.pressed.connect(callback)
+
 func _add_hud_button(parent: Control, caption: String, callback: Callable) -> void:
 	var button := Button.new()
 	button.text = caption
-	button.custom_minimum_size = Vector2(118, 46) * clampf(GameState.touch_control_scale, 0.8, 1.4)
+	button.custom_minimum_size = Vector2(106, 42) * clampf(GameState.touch_control_scale, 0.8, 1.4)
 	button.focus_mode = Control.FOCUS_NONE
 	parent.add_child(button)
 	button.pressed.connect(callback)
@@ -2035,7 +2056,7 @@ func _add_hud_button(parent: Control, caption: String, callback: Callable) -> vo
 func _add_hold_hud_button(parent: Control, caption: String, pressed_callback: Callable, released_callback: Callable) -> void:
 	var button := Button.new()
 	button.text = caption
-	button.custom_minimum_size = Vector2(118, 46) * clampf(GameState.touch_control_scale, 0.8, 1.4)
+	button.custom_minimum_size = Vector2(106, 42) * clampf(GameState.touch_control_scale, 0.8, 1.4)
 	button.focus_mode = Control.FOCUS_NONE
 	parent.add_child(button)
 	button.button_down.connect(pressed_callback)
