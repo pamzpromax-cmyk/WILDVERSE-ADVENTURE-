@@ -28,7 +28,11 @@ const MODEL_PATHS := [
 	"res://assets/models/umbrella_acacia_lod2.glb",
 	"res://assets/models/mangrove_tree_lod2.glb",
 	"res://assets/models/tree_fern_lod2.glb",
-	"res://assets/models/olive_tree_lod2.glb"
+	"res://assets/models/olive_tree_lod2.glb",
+	"res://assets/models/mountain_ridge_lod2.glb",
+	"res://assets/models/mountain_peak_lod2.glb",
+	"res://assets/models/granite_boulder_lod2.glb",
+	"res://assets/models/limestone_boulder_large_lod2.glb"
 ]
 
 func _initialize() -> void:
@@ -83,6 +87,10 @@ func _run_asset_test() -> void:
 		"DeltaMangrove_1",
 		"ForestTree_0",
 		"ForestTree_1",
+		"MountainRidge",
+		"MountainPeak",
+		"ImportedRock_0",
+		"ImportedRock_1",
 		"CanopyRoeDeer/RealisticModel",
 		"FrontierRedFox/RealisticModel",
 		"RanchSheep/RealisticModel",
@@ -127,5 +135,5 @@ func _run_asset_test() -> void:
 		_fail("playable explorer's imported rig has no animation player")
 		return
 
-	print("MOBILE ASSET TEST PASSED: 28 pinned GLBs load in Godot; imported player, four transports, frontier buildings, saloon, town hall, African wildlife and NPCs appear in the world.")
+	print("MOBILE ASSET TEST PASSED: 32 pinned GLBs load in Godot; imported player, four transports, frontier buildings, saloon, town hall, African wildlife and NPCs appear in the world.")
 	quit(0)

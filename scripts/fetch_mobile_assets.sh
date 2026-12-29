@@ -82,5 +82,9 @@ download_model "umbrella_acacia_lod2.glb" "https://tevy.dev/models/umbrella-acac
 download_model "mangrove_tree_lod2.glb" "https://tevy.dev/models/mangrove-tree/v1/lod2.glb"
 download_model "tree_fern_lod2.glb" "https://tevy.dev/models/tree-fern/v1/lod2.glb"
 download_model "olive_tree_lod2.glb" "https://tevy.dev/models/olive-tree/v1/lod2.glb"
+download_model "mountain_ridge_lod2.glb" "https://tevy.dev/models/mountain-ridge/v1/lod2.glb"
+download_model "mountain_peak_lod2.glb" "https://tevy.dev/models/mountain-peak/v1/lod2.glb"
+download_model "granite_boulder_lod2.glb" "https://tevy.dev/models/granite-boulder/v1/lod2.glb"
+download_model "limestone_boulder_large_lod2.glb" "https://tevy.dev/models/limestone-boulder-large/v1/lod2.glb"
 
 echo "All pinned CC0 mobile models downloaded successfully."

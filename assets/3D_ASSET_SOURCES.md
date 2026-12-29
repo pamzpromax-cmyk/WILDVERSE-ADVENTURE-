@@ -50,3 +50,17 @@ The central Emerald Canopy forest now uses imported textured CC0 tree meshes ins
 | Olive tree | [Tevy Olive Tree](https://tevy.dev/models/olive-tree) | LOD2, 1,062 triangles | CC0 1.0 | Broadleaf forest variation |
 
 These assets are fetched by `scripts/fetch_mobile_assets.sh`, imported by Godot before packaging, and included in the offline Android APK. Procedural tree generation remains as a fallback if a model cannot be loaded.
+
+
+## Mountain backdrops and natural rock scatter
+
+The distant mountain silhouettes and scattered boulders now use actual CC0 terrain and rock GLBs rather than cylinders and sphere placeholders. The selected LOD2 models are sized for mobile rendering.
+
+| In-game asset | Pinned source | Selected mobile LOD | License | Use |
+|---|---|---:|---|---|
+| Forested mountain ridge | [Tevy Mountain Ridge](https://tevy.dev/models/mountain-ridge) | LOD2, 3,000 triangles | CC0 1.0 | Distant mountain skyline |
+| Alpine mountain peak | [Tevy Mountain Peak](https://tevy.dev/models/mountain-peak) | LOD2, 3,000 triangles | CC0 1.0 | Highland and snow-capped background |
+| Granite boulder | [Tevy Granite Boulder](https://tevy.dev/models/granite-boulder) | LOD2, 350 triangles | CC0 1.0 | Forest and trail rock scatter |
+| Large limestone boulder | [Tevy Large Limestone Boulder](https://tevy.dev/models/limestone-boulder-large) | LOD2, 474 triangles | CC0 1.0 | River and highland rock scatter |
+
+The Android build bundles all four models offline. Procedural mountain and rock fallbacks remain available if a model fails to load.

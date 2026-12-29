@@ -168,9 +168,9 @@ void fragment() {
 	float broad = noise_value(world_position.xz * 0.055);
 	float detail = noise_value(world_position.xz * 0.31);
 	float pattern = broad * 0.72 + detail * 0.28;
-	vec3 dry_soil = vec3(0.26, 0.22, 0.13);
-	vec3 grass_dark = vec3(0.17, 0.25, 0.10);
-	vec3 grass_light = vec3(0.36, 0.40, 0.18);
+	vec3 dry_soil = vec3(0.31, 0.25, 0.16);
+	vec3 grass_dark = vec3(0.23, 0.32, 0.14);
+	vec3 grass_light = vec3(0.42, 0.50, 0.23);
 	vec3 grass_tone = mix(grass_dark, grass_light, detail);
 	ALBEDO = mix(dry_soil, grass_tone, smoothstep(0.22, 0.68, pattern));
 	ROUGHNESS = 0.96;
@@ -238,7 +238,7 @@ func _build_sky() -> void:
 	sky.sky_material = sky_material
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.ambient_light_energy = 0.65
+	environment.ambient_light_energy = 1.0
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	world_env.environment = environment
 	add_child(world_env)
@@ -246,7 +246,8 @@ func _build_sky() -> void:
 	sun_light = DirectionalLight3D.new()
 	sun_light.name = "MovingSun"
 	sun_light.rotation_degrees = Vector3(-48, -28, 0)
-	sun_light.light_energy = 1.35
+	sun_light.light_energy = 1.6
+	sun_light.light_color = Color(1.0, 0.96, 0.88)
 	sun_light.shadow_enabled = true
 	add_child(sun_light)
 
@@ -345,16 +346,19 @@ func _add_path(a: Vector3, b: Vector3, width: float, mat: Material) -> void:
 	slab.rotation.y = atan2(direction.x, direction.z)
 
 func _build_mountains() -> void:
-	var stone := _material("mountain_rock", Color(0.29, 0.31, 0.30))
-	var snow := _material("mountain_snow", Color(0.88, 0.93, 0.96), 0.72)
-	var positions := [Vector3(-105, 0, -142), Vector3(-60, 0, -160), Vector3(5, 0, -166), Vector3(85, 0, -150), Vector3(125, 0, -130)]
-	for i in range(positions.size()):
-		var pos: Vector3 = positions[i]
-		var height := rng.randf_range(32.0, 52.0)
-		var base := rng.randf_range(20.0, 31.0)
-		var peak := _add_mesh(self, "Mountain", _cylinder_mesh(0.2, base, height), stone, Vector3(pos.x, height * 0.5 - 0.5, pos.z))
-		peak.rotation.y = rng.randf_range(0, TAU)
-		_add_mesh(self, "SnowCap", _cylinder_mesh(0.1, base * 0.34, height * 0.38), snow, Vector3(pos.x, height * 0.79 - 0.5, pos.z))
+	var ridge := _instance_glb_asset(self, "res://assets/models/mountain_ridge_lod2.glb", "MountainRidge", Vector3(0, -1.0, -202), Vector3.ONE * 0.11, 0.0)
+	var peak := _instance_glb_asset(self, "res://assets/models/mountain_peak_lod2.glb", "MountainPeak", Vector3(-150, -1.0, -218), Vector3.ONE * 0.08, 0.18)
+	if ridge == null and peak == null:
+		var stone := _material("mountain_rock", Color(0.29, 0.31, 0.30))
+		var snow := _material("mountain_snow", Color(0.88, 0.93, 0.96), 0.72)
+		var positions := [Vector3(-105, 0, -142), Vector3(-60, 0, -160), Vector3(5, 0, -166), Vector3(85, 0, -150), Vector3(125, 0, -130)]
+		for i in range(positions.size()):
+			var pos: Vector3 = positions[i]
+			var height := rng.randf_range(32.0, 52.0)
+			var base := rng.randf_range(20.0, 31.0)
+			var fallback_peak := _add_mesh(self, "Mountain", _cylinder_mesh(0.2, base, height), stone, Vector3(pos.x, height * 0.5 - 0.5, pos.z))
+			fallback_peak.rotation.y = rng.randf_range(0, TAU)
+			_add_mesh(self, "SnowCap", _cylinder_mesh(0.1, base * 0.34, height * 0.38), snow, Vector3(pos.x, height * 0.79 - 0.5, pos.z))
 
 func _build_forest() -> void:
 	var tree_index := 0
@@ -445,14 +449,19 @@ void fragment() {
 func _build_rocks() -> void:
 	var rock_mat := _material("rocks", Color(0.34, 0.34, 0.31))
 	var dark_rock := _material("dark_rock", Color(0.19, 0.22, 0.21))
+	var rock_index := 0
 	for i in range(125):
 		var x := rng.randf_range(-132, 135)
 		var z := rng.randf_range(-130, 120)
 		if abs(x - 38) < 12:
 			continue
 		var size := rng.randf_range(0.45, 2.5)
-		var rock := _add_mesh(self, "WeatheredBoulder", _sphere_mesh(), rock_mat if i % 4 != 0 else dark_rock, Vector3(x, _terrain_height(x, z) + size * 0.35, z), Vector3(size * 1.2, size * 0.65, size))
-		rock.rotation = Vector3(rng.randf_range(-0.3, 0.3), rng.randf_range(0, TAU), rng.randf_range(-0.3, 0.3))
+		var asset_path := "res://assets/models/granite_boulder_lod2.glb" if rock_index % 2 == 0 else "res://assets/models/limestone_boulder_large_lod2.glb"
+		var imported_rock := _instance_glb_asset(self, asset_path, "ImportedRock_" + str(rock_index), Vector3(x, _terrain_height(x, z), z), Vector3.ONE * size, rng.randf_range(0.0, TAU))
+		if imported_rock == null:
+			var fallback_rock := _add_mesh(self, "WeatheredBoulder", _sphere_mesh(), rock_mat if i % 4 != 0 else dark_rock, Vector3(x, _terrain_height(x, z) + size * 0.35, z), Vector3(size * 1.2, size * 0.65, size))
+			fallback_rock.rotation = Vector3(rng.randf_range(-0.3, 0.3), rng.randf_range(0, TAU), rng.randf_range(-0.3, 0.3))
+		rock_index += 1
 
 func _build_beehives() -> void:
 	for pos in [Vector3(-92, 0, 8), Vector3(-112, 0, 40), Vector3(-48, 0, 75), Vector3(-25, 0, -5)]:
