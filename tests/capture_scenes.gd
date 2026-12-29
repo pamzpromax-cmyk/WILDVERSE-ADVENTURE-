@@ -35,13 +35,18 @@ func _capture_all_scenes() -> void:
 		quit(1)
 		return
 
-	var original_region: String = GameState.selected_region
+	var game_state: Node = root_window.get_node_or_null("GameState")
+	if game_state == null:
+		push_error("GameState autoload is unavailable during scene capture")
+		quit(1)
+		return
+	var original_region: String = str(game_state.get("selected_region"))
 	var failures := 0
 	for scene_info in SCENES:
 		var scene_path: String = scene_info["path"]
 		var scene_name: String = scene_info["name"]
 		if scene_info.has("region"):
-			GameState.selected_region = scene_info["region"]
+			game_state.set("selected_region", scene_info["region"])
 		var packed_scene := load(scene_path) as PackedScene
 		if packed_scene == null:
 			push_error("Could not load scene for screenshot: " + scene_path)
@@ -69,6 +74,6 @@ func _capture_all_scenes() -> void:
 		instance.queue_free()
 		await process_frame
 
-	GameState.selected_region = original_region
+	game_state.set("selected_region", original_region)
 	print("SCENE SCREENSHOT CAPTURE COMPLETE: %d scenes, %d failures" % [SCENES.size(), failures])
 	quit(1 if failures > 0 else 0)
