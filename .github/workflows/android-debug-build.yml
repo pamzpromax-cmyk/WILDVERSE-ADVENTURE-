@@ -2,6 +2,16 @@ name: Wildverse Android debug APK
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "project.godot"
+      - "export_presets.cfg"
+      - "scenes/**"
+      - "scripts/**"
+      - "assets/**"
+      - "scripts/fetch_mobile_assets.sh"
+      - ".github/workflows/android-debug-build.yml"
   pull_request:
     branches: [main]
     paths:
