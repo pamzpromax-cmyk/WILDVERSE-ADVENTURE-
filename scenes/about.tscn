@@ -1,0 +1,109 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Theme" path="res://ui/wildverse_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/about.gd" id="2_script"]
+
+[node name="About" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_theme")
+script = ExtResource("2_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.025, 0.085, 0.065, 1)
+
+[node name="TopGlow" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 170.0
+grow_horizontal = 2
+color = Color(0.10, 0.23, 0.15, 0.48)
+
+[node name="Page" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_top = 20.0
+offset_right = -22.0
+offset_bottom = -22.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Content" type="VBoxContainer" parent="Page"]
+layout_mode = 2
+theme = ExtResource("1_theme")
+alignment = 1
+
+[node name="Heading" type="Label" parent="Page/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.82, 0.48, 1)
+theme_override_font_sizes/font_size = 38
+text = "ABOUT WILDVERSE ADVENTURE"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Divider" type="HSeparator" parent="Page/Content"]
+layout_mode = 2
+
+[node name="Story" type="Label" parent="Page/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.96, 0.88, 1)
+theme_override_font_sizes/font_size = 19
+text = "A living frontier built for exploration, discovery and survival. Travel through forests, riverlands, highlands and savannah. Find wildlife, investigate forgotten places, help frontier communities and face rogue surveyor machines."
+autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="FeaturesTitle" type="Label" parent="Page/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.82, 0.48, 1)
+theme_override_font_sizes/font_size = 23
+text = "THE ADVENTURE"
+horizontal_alignment = 1
+
+[node name="Features" type="Label" parent="Page/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.91, 0.82, 1)
+theme_override_font_sizes/font_size = 17
+text = "• Explore a large 3D frontier with changing environments.\n• Travel by horse, jeep, boat and aircraft.\n• Discover landmarks, collect field items and meet characters.\n• Complete difficult, staged regional missions.\n• Defend the frontier and build your explorer's progress."
+autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="CreatorTitle" type="Label" parent="Page/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.82, 0.48, 1)
+theme_override_font_sizes/font_size = 22
+text = "CREATED BY"
+horizontal_alignment = 1
+
+[node name="Creator" type="Label" parent="Page/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.93, 0.72, 1)
+theme_override_font_sizes/font_size = 30
+text = "AMUZAH PROMAX"
+horizontal_alignment = 1
+
+[node name="Notice" type="Label" parent="Page/Content"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.70, 0.82, 0.72, 1)
+theme_override_font_sizes/font_size = 14
+text = "WILDVERSE ADVENTURE is an original project in active development. Visuals, gameplay systems and world content continue to evolve."
+autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="BackButton" type="Button" parent="Page/Content"]
+custom_minimum_size = Vector2(240, 52)
+layout_mode = 2
+text = "BACK TO MENU"
