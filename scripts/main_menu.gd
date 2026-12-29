@@ -7,6 +7,7 @@ func _ready() -> void:
 	$Content/SettingsButton.pressed.connect(_on_settings_pressed)
 	$Content/RewardsButton.pressed.connect(_on_rewards_pressed)
 	$Content/StoreButton.pressed.connect(_on_store_pressed)
+	$Content/AboutButton.pressed.connect(_on_about_pressed)
 	$Content/ExitButton.pressed.connect(_on_exit_pressed)
 	$Content/WalletLabel.text = "CREDITS: " + str(GameState.credits) + " CR"
 
@@ -31,6 +32,10 @@ func _on_rewards_pressed() -> void:
 func _on_store_pressed() -> void:
 	GameState.return_scene_path = "res://scenes/main_menu.tscn"
 	get_tree().change_scene_to_file("res://scenes/frontier_store.tscn")
+
+func _on_about_pressed() -> void:
+	GameState.return_scene_path = "res://scenes/main_menu.tscn"
+	get_tree().change_scene_to_file("res://scenes/about.tscn")
 
 func _on_exit_pressed() -> void:
 	get_tree().quit()
